@@ -1,0 +1,26 @@
+// festivalKeywords.ts
+
+export const FESTIVAL_KEYWORDS: readonly string[] = [
+  'diwali',
+  'deepavali',
+  'dhanteras',
+  'dhan teras',
+  'choti diwali',
+  'narak chaturdashi',
+  'kali chaudas',
+  'lakshmi puja',
+  'lakshmi pooja',
+  'govardhan',
+  'annakut',
+  'bhai dooj',
+  'bhai bij',
+  'bhaubeej',
+  'diwali padwa',
+  'bestu varsh',
+  'gujarati new year',
+  'hindu new year',
+  'new year',
+  'newyear',
+  'saal mubarak',
+  'vikram samvat',
+];

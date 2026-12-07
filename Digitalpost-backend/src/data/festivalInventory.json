@@ -1,0 +1,1719 @@
+[
+  {
+    "originalEventName": "Autumnal Equinox",
+    "festivalKey": "autumnal-equinox",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-09-23",
+      "2027-09-23",
+      "2028-09-22",
+      "2029-09-22",
+      "2030-09-23"
+    ],
+    "datesByYear": {
+      "2026": "2026-09-23",
+      "2027": "2027-09-23",
+      "2028": "2028-09-22",
+      "2029": "2029-09-22",
+      "2030": "2030-09-23"
+    },
+    "assignedBackground": "bg18.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg18.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Baisakhi",
+    "festivalKey": "baisakhi",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-04-14",
+      "2027-04-14",
+      "2028-04-13",
+      "2029-04-14",
+      "2030-04-14"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-14",
+      "2027": "2027-04-14",
+      "2028": "2028-04-13",
+      "2029": "2029-04-14",
+      "2030": "2030-04-14"
+    },
+    "assignedBackground": "bg13.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg13.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Bakrid",
+    "festivalKey": "bakrid",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-05-27",
+      "2027-05-17",
+      "2028-05-05",
+      "2029-04-24"
+    ],
+    "datesByYear": {
+      "2026": "2026-05-27",
+      "2027": "2027-05-17",
+      "2028": "2028-05-05",
+      "2029": "2029-04-24"
+    },
+    "assignedBackground": "bg15.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg15.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Bhaiya Dooj",
+    "festivalKey": "bhai-dooj",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-11-11",
+      "2027-10-31",
+      "2028-10-19",
+      "2029-11-07",
+      "2030-10-28"
+    ],
+    "datesByYear": {
+      "2026": "2026-11-11",
+      "2027": "2027-10-31",
+      "2028": "2028-10-19",
+      "2029": "2029-11-07",
+      "2030": "2030-10-28"
+    },
+    "assignedBackground": "bg16.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg16.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Buddha Purnima",
+    "festivalKey": "buddha-purnima",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-05-20",
+      "2028-05-08",
+      "2029-05-27",
+      "2030-05-17"
+    ],
+    "datesByYear": {
+      "2027": "2027-05-20",
+      "2028": "2028-05-08",
+      "2029": "2029-05-27",
+      "2030": "2030-05-17"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Chaitanya Mahaprabhu Jayanti",
+    "festivalKey": "chaitanya-mahaprabhu-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-03-03",
+      "2028-03-10",
+      "2029-02-28",
+      "2030-03-19"
+    ],
+    "datesByYear": {
+      "2026": "2026-03-03",
+      "2028": "2028-03-10",
+      "2029": "2029-02-28",
+      "2030": "2030-03-19"
+    },
+    "assignedBackground": "bg7.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg7.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Chhath Puja",
+    "festivalKey": "chhath-puja",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-11-15",
+      "2027-11-04",
+      "2028-10-23",
+      "2029-11-11",
+      "2030-11-01"
+    ],
+    "datesByYear": {
+      "2026": "2026-11-15",
+      "2027": "2027-11-04",
+      "2028": "2028-10-23",
+      "2029": "2029-11-11",
+      "2030": "2030-11-01"
+    },
+    "assignedBackground": "bg17.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg17.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Children's Day",
+    "festivalKey": "children-s-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-11-14",
+      "2027-11-14",
+      "2028-11-14",
+      "2029-11-14",
+      "2030-11-14"
+    ],
+    "datesByYear": {
+      "2026": "2026-11-14",
+      "2027": "2027-11-14",
+      "2028": "2028-11-14",
+      "2029": "2029-11-14",
+      "2030": "2030-11-14"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Merry Christmas",
+    "festivalKey": "christmas",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-12-25",
+      "2027-12-25",
+      "2028-12-25",
+      "2029-12-25",
+      "2030-12-25"
+    ],
+    "datesByYear": {
+      "2026": "2026-12-25",
+      "2027": "2027-12-25",
+      "2028": "2028-12-25",
+      "2029": "2029-12-25",
+      "2030": "2030-12-25"
+    },
+    "assignedBackground": "bg2.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg2.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Diwali",
+    "festivalKey": "diwali",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-11-08",
+      "2027-10-29",
+      "2028-10-17",
+      "2029-11-05",
+      "2030-10-26"
+    ],
+    "datesByYear": {
+      "2026": "2026-11-08",
+      "2027": "2027-10-29",
+      "2028": "2028-10-17",
+      "2029": "2029-11-05",
+      "2030": "2030-10-26"
+    },
+    "assignedBackground": "bg1.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg1.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Dussehra",
+    "festivalKey": "dussehra",
+    "category": "Festival",
+    "occurrenceCount": 3,
+    "occurrences": [
+      "2026-10-20",
+      "2027-10-09",
+      "2028-09-27"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-20",
+      "2027": "2027-10-09",
+      "2028": "2028-09-27"
+    },
+    "assignedBackground": "bg11.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg11.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Earth Day",
+    "festivalKey": "earth-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-04-22",
+      "2027-04-22",
+      "2028-04-22",
+      "2029-04-22",
+      "2030-04-22"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-22",
+      "2027": "2027-04-22",
+      "2028": "2028-04-22",
+      "2029": "2029-04-22",
+      "2030": "2030-04-22"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Easter",
+    "festivalKey": "easter",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-04-05",
+      "2027-03-28",
+      "2028-04-16",
+      "2029-04-01",
+      "2030-04-21"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-05",
+      "2027": "2027-03-28",
+      "2028": "2028-04-16",
+      "2029": "2029-04-01",
+      "2030": "2030-04-21"
+    },
+    "assignedBackground": "bg4.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg4.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Ramadan",
+    "festivalKey": "eid",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-03-10",
+      "2028-02-27",
+      "2029-02-15",
+      "2030-02-05"
+    ],
+    "datesByYear": {
+      "2027": "2027-03-10",
+      "2028": "2028-02-27",
+      "2029": "2029-02-15",
+      "2030": "2030-02-05"
+    },
+    "assignedBackground": "bg14.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg14.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Eid-e-Milad",
+    "festivalKey": "eid-e-milad",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-08-26",
+      "2027-08-15",
+      "2028-08-03",
+      "2029-07-24",
+      "2030-07-13"
+    ],
+    "datesByYear": {
+      "2026": "2026-08-26",
+      "2027": "2027-08-15",
+      "2028": "2028-08-03",
+      "2029": "2029-07-24",
+      "2030": "2030-07-13"
+    },
+    "assignedBackground": "bg14.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg14.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Engineer's Day",
+    "festivalKey": "engineer-s-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-09-15",
+      "2027-09-15",
+      "2028-09-15",
+      "2029-09-15",
+      "2030-09-15"
+    ],
+    "datesByYear": {
+      "2026": "2026-09-15",
+      "2027": "2027-09-15",
+      "2028": "2028-09-15",
+      "2029": "2029-09-15",
+      "2030": "2030-09-15"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Father's Day",
+    "festivalKey": "father-s-day",
+    "category": "Awareness",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-06-20",
+      "2028-06-18",
+      "2029-06-17",
+      "2030-06-16"
+    ],
+    "datesByYear": {
+      "2027": "2027-06-20",
+      "2028": "2028-06-18",
+      "2029": "2029-06-17",
+      "2030": "2030-06-16"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Friendship Day",
+    "festivalKey": "friendship-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-08-02",
+      "2027-08-01",
+      "2028-08-06",
+      "2029-08-05",
+      "2030-08-04"
+    ],
+    "datesByYear": {
+      "2026": "2026-08-02",
+      "2027": "2027-08-01",
+      "2028": "2028-08-06",
+      "2029": "2029-08-05",
+      "2030": "2030-08-04"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Gandhi Jayanti",
+    "festivalKey": "gandhi-jayanti",
+    "category": "National",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-10-02",
+      "2027-10-02",
+      "2028-10-02",
+      "2029-10-02",
+      "2030-10-02"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-02",
+      "2027": "2027-10-02",
+      "2028": "2028-10-02",
+      "2029": "2029-10-02",
+      "2030": "2030-10-02"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Gandhi Punyatithi",
+    "festivalKey": "gandhi-punyatithi",
+    "category": "National",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-01-30",
+      "2028-01-30",
+      "2029-01-30",
+      "2030-01-30"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-30",
+      "2028": "2028-01-30",
+      "2029": "2029-01-30",
+      "2030": "2030-01-30"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Ganesh Chaturthi",
+    "festivalKey": "ganesh-chaturthi",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-09-04",
+      "2028-08-23",
+      "2029-09-11",
+      "2030-09-01"
+    ],
+    "datesByYear": {
+      "2027": "2027-09-04",
+      "2028": "2028-08-23",
+      "2029": "2029-09-11",
+      "2030": "2030-09-01"
+    },
+    "assignedBackground": "bg4.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg4.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Good Friday",
+    "festivalKey": "good-friday",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-04-03",
+      "2027-03-26",
+      "2028-04-14",
+      "2029-03-30",
+      "2030-04-19"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-03",
+      "2027": "2027-03-26",
+      "2028": "2028-04-14",
+      "2029": "2029-03-30",
+      "2030": "2030-04-19"
+    },
+    "assignedBackground": "bg17.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg17.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Govardhan Puja",
+    "festivalKey": "govardhan-puja",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-11-10",
+      "2027-10-30",
+      "2028-10-18",
+      "2029-11-06",
+      "2030-10-27"
+    ],
+    "datesByYear": {
+      "2026": "2026-11-10",
+      "2027": "2027-10-30",
+      "2028": "2028-10-18",
+      "2029": "2029-11-06",
+      "2030": "2030-10-27"
+    },
+    "assignedBackground": "bg13.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg13.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Gudi Padwa",
+    "festivalKey": "gudi-padwa",
+    "category": "Festival",
+    "occurrenceCount": 3,
+    "occurrences": [
+      "2026-03-19",
+      "2027-04-07",
+      "2030-04-03"
+    ],
+    "datesByYear": {
+      "2026": "2026-03-19",
+      "2027": "2027-04-07",
+      "2030": "2030-04-03"
+    },
+    "assignedBackground": "bg10.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg10.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Guru Gobind Singh Jayanti",
+    "festivalKey": "guru-gobind-singh-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2028-01-04",
+      "2028-12-23",
+      "2030-01-10",
+      "2030-12-30"
+    ],
+    "datesByYear": {
+      "2028": "2028-12-23",
+      "2030": "2030-12-30"
+    },
+    "assignedBackground": "bg7.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg7.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Guru Nanak Jayanti",
+    "festivalKey": "guru-nanak-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-11-24",
+      "2028-11-02",
+      "2029-11-21",
+      "2030-11-10"
+    ],
+    "datesByYear": {
+      "2026": "2026-11-24",
+      "2028": "2028-11-02",
+      "2029": "2029-11-21",
+      "2030": "2030-11-10"
+    },
+    "assignedBackground": "bg11.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg11.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Guru Purnima",
+    "festivalKey": "guru-purnima",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-07-29",
+      "2027-07-18",
+      "2028-07-06",
+      "2029-07-25",
+      "2030-07-15"
+    ],
+    "datesByYear": {
+      "2026": "2026-07-29",
+      "2027": "2027-07-18",
+      "2028": "2028-07-06",
+      "2029": "2029-07-25",
+      "2030": "2030-07-15"
+    },
+    "assignedBackground": "bg15.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg15.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Guru Ravidas Jayanti",
+    "festivalKey": "guru-ravidas-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-02-01",
+      "2027-02-20",
+      "2028-02-10",
+      "2030-02-18"
+    ],
+    "datesByYear": {
+      "2026": "2026-02-01",
+      "2027": "2027-02-20",
+      "2028": "2028-02-10",
+      "2030": "2030-02-18"
+    },
+    "assignedBackground": "bg15.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg15.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Hazarat Ali's Birthday",
+    "festivalKey": "hazarat-ali-s-birthday",
+    "category": "Festival",
+    "occurrenceCount": 6,
+    "occurrences": [
+      "2026-01-02",
+      "2026-12-23",
+      "2027-12-12",
+      "2028-11-30",
+      "2029-11-20",
+      "2030-11-09"
+    ],
+    "datesByYear": {
+      "2026": "2026-12-23",
+      "2027": "2027-12-12",
+      "2028": "2028-11-30",
+      "2029": "2029-11-20",
+      "2030": "2030-11-09"
+    },
+    "assignedBackground": "bg10.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg10.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Hindi Diwas",
+    "festivalKey": "hindi-diwas",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-09-14",
+      "2027-09-14",
+      "2028-09-14",
+      "2029-09-14",
+      "2030-09-14"
+    ],
+    "datesByYear": {
+      "2026": "2026-09-14",
+      "2027": "2027-09-14",
+      "2028": "2028-09-14",
+      "2029": "2029-09-14",
+      "2030": "2030-09-14"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Holi",
+    "festivalKey": "holi",
+    "category": "Festival",
+    "occurrenceCount": 8,
+    "occurrences": [
+      "2026-03-04",
+      "2026-04-01",
+      "2027-03-22",
+      "2027-04-01",
+      "2028-03-11",
+      "2028-04-01",
+      "2029-03-01",
+      "2030-04-01"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-01",
+      "2027": "2027-04-01",
+      "2028": "2028-04-01",
+      "2029": "2029-03-01",
+      "2030": "2030-04-01"
+    },
+    "assignedBackground": "bg16.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg16.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Independence Day",
+    "festivalKey": "independence-day",
+    "category": "National",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-08-15",
+      "2028-08-15",
+      "2029-08-15",
+      "2030-08-15"
+    ],
+    "datesByYear": {
+      "2026": "2026-08-15",
+      "2028": "2028-08-15",
+      "2029": "2029-08-15",
+      "2030": "2030-08-15"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "International Women's Day",
+    "festivalKey": "international-women-s-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-03-08",
+      "2027-03-08",
+      "2028-03-08",
+      "2029-03-08",
+      "2030-03-08"
+    ],
+    "datesByYear": {
+      "2026": "2026-03-08",
+      "2027": "2027-03-08",
+      "2028": "2028-03-08",
+      "2029": "2029-03-08",
+      "2030": "2030-03-08"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "International Workers' Day",
+    "festivalKey": "international-workers-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-05-01",
+      "2027-05-01",
+      "2028-05-01",
+      "2029-05-01",
+      "2030-05-01"
+    ],
+    "datesByYear": {
+      "2026": "2026-05-01",
+      "2027": "2027-05-01",
+      "2028": "2028-05-01",
+      "2029": "2029-05-01",
+      "2030": "2030-05-01"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "International Yoga Day",
+    "festivalKey": "international-yoga-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-06-21",
+      "2027-06-21",
+      "2028-06-21",
+      "2029-06-21",
+      "2030-06-21"
+    ],
+    "datesByYear": {
+      "2026": "2026-06-21",
+      "2027": "2027-06-21",
+      "2028": "2028-06-21",
+      "2029": "2029-06-21",
+      "2030": "2030-06-21"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Jagannath Rathyatra",
+    "festivalKey": "jagannath-rathyatra",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-07-16",
+      "2027-07-05",
+      "2028-06-24",
+      "2029-07-13",
+      "2030-07-02"
+    ],
+    "datesByYear": {
+      "2026": "2026-07-16",
+      "2027": "2027-07-05",
+      "2028": "2028-06-24",
+      "2029": "2029-07-13",
+      "2030": "2030-07-02"
+    },
+    "assignedBackground": "bg5.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg5.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Jamat Ul-Vida",
+    "festivalKey": "jamat-ul-vida",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-03-05",
+      "2028-02-25",
+      "2029-02-09",
+      "2030-02-01"
+    ],
+    "datesByYear": {
+      "2027": "2027-03-05",
+      "2028": "2028-02-25",
+      "2029": "2029-02-09",
+      "2030": "2030-02-01"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Krishna Janmashtami",
+    "festivalKey": "janmashtami",
+    "category": "Festival",
+    "occurrenceCount": 6,
+    "occurrences": [
+      "2026-09-04",
+      "2027-08-25",
+      "2028-08-13",
+      "2029-09-01",
+      "2030-03-06",
+      "2030-08-21"
+    ],
+    "datesByYear": {
+      "2026": "2026-09-04",
+      "2027": "2027-08-25",
+      "2028": "2028-08-13",
+      "2029": "2029-09-01",
+      "2030": "2030-08-21"
+    },
+    "assignedBackground": "bg12.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg12.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Jhulelal Jayanti",
+    "festivalKey": "jhulelal-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-04-08",
+      "2028-03-27",
+      "2029-04-15",
+      "2030-04-04"
+    ],
+    "datesByYear": {
+      "2027": "2027-04-08",
+      "2028": "2028-03-27",
+      "2029": "2029-04-15",
+      "2030": "2030-04-04"
+    },
+    "assignedBackground": "bg15.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg15.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Kabirdas Jayanti",
+    "festivalKey": "kabirdas-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-06-29",
+      "2027-06-18",
+      "2028-06-07",
+      "2029-06-26",
+      "2030-06-15"
+    ],
+    "datesByYear": {
+      "2026": "2026-06-29",
+      "2027": "2027-06-18",
+      "2028": "2028-06-07",
+      "2029": "2029-06-26",
+      "2030": "2030-06-15"
+    },
+    "assignedBackground": "bg2.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg2.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Karwa Chauth",
+    "festivalKey": "karwa-chauth",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-10-29",
+      "2027-10-18",
+      "2028-10-07",
+      "2029-10-26",
+      "2030-10-15"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-29",
+      "2027": "2027-10-18",
+      "2028": "2028-10-07",
+      "2029": "2029-10-26",
+      "2030": "2030-10-15"
+    },
+    "assignedBackground": "bg14.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg14.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Lohri",
+    "festivalKey": "lohri",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-01-13",
+      "2027-01-14",
+      "2028-01-14",
+      "2029-01-13",
+      "2030-01-13"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-13",
+      "2027": "2027-01-14",
+      "2028": "2028-01-14",
+      "2029": "2029-01-13",
+      "2030": "2030-01-13"
+    },
+    "assignedBackground": "bg1.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg1.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Madhvacharya Jayanti",
+    "festivalKey": "madhvacharya-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-10-21",
+      "2027-10-10",
+      "2028-09-28",
+      "2029-10-16",
+      "2030-10-06"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-21",
+      "2027": "2027-10-10",
+      "2028": "2028-09-28",
+      "2029": "2029-10-16",
+      "2030": "2030-10-06"
+    },
+    "assignedBackground": "bg15.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg15.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Maha Navami",
+    "festivalKey": "maha-navami",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-10-19",
+      "2027-10-08",
+      "2028-09-26",
+      "2029-10-15",
+      "2030-10-05"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-19",
+      "2027": "2027-10-08",
+      "2028": "2028-09-26",
+      "2029": "2029-10-15",
+      "2030": "2030-10-05"
+    },
+    "assignedBackground": "bg6.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg6.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Maharaja Agrasen Jayanti",
+    "festivalKey": "maharaja-agrasen-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-10-11",
+      "2027-09-30",
+      "2028-09-19",
+      "2029-10-08",
+      "2030-09-28"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-11",
+      "2027": "2027-09-30",
+      "2028": "2028-09-19",
+      "2029": "2029-10-08",
+      "2030": "2030-09-28"
+    },
+    "assignedBackground": "bg1.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg1.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Maharana Pratap Jayanti",
+    "festivalKey": "maharana-pratap-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-06-07",
+      "2028-05-27",
+      "2029-06-15",
+      "2030-06-04"
+    ],
+    "datesByYear": {
+      "2027": "2027-06-07",
+      "2028": "2028-05-27",
+      "2029": "2029-06-15",
+      "2030": "2030-06-04"
+    },
+    "assignedBackground": "bg14.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg14.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Maharishi Dayanand Saraswati Jayanti",
+    "festivalKey": "maharishi-dayanand-saraswati-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-02-12",
+      "2027-03-02",
+      "2029-02-08",
+      "2030-02-27"
+    ],
+    "datesByYear": {
+      "2026": "2026-02-12",
+      "2027": "2027-03-02",
+      "2029": "2029-02-08",
+      "2030": "2030-02-27"
+    },
+    "assignedBackground": "bg1.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg1.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Mahavir Swami Jayanti",
+    "festivalKey": "mahavir-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-03-31",
+      "2027-04-19",
+      "2028-04-07",
+      "2029-04-26",
+      "2030-04-16"
+    ],
+    "datesByYear": {
+      "2026": "2026-03-31",
+      "2027": "2027-04-19",
+      "2028": "2028-04-07",
+      "2029": "2029-04-26",
+      "2030": "2030-04-16"
+    },
+    "assignedBackground": "bg10.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg10.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Meerabai Jayanti",
+    "festivalKey": "meerabai-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-10-26",
+      "2027-10-15",
+      "2028-10-03",
+      "2029-10-22",
+      "2030-10-11"
+    ],
+    "datesByYear": {
+      "2026": "2026-10-26",
+      "2027": "2027-10-15",
+      "2028": "2028-10-03",
+      "2029": "2029-10-22",
+      "2030": "2030-10-11"
+    },
+    "assignedBackground": "bg19.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg19.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Mother's Day",
+    "festivalKey": "mother-s-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-05-10",
+      "2027-05-09",
+      "2028-05-14",
+      "2029-05-13",
+      "2030-05-12"
+    ],
+    "datesByYear": {
+      "2026": "2026-05-10",
+      "2027": "2027-05-09",
+      "2028": "2028-05-14",
+      "2029": "2029-05-13",
+      "2030": "2030-05-12"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Muharram",
+    "festivalKey": "muharram",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-06-26",
+      "2027-06-15",
+      "2028-06-03",
+      "2029-05-24",
+      "2030-05-13"
+    ],
+    "datesByYear": {
+      "2026": "2026-06-26",
+      "2027": "2027-06-15",
+      "2028": "2028-06-03",
+      "2029": "2029-05-24",
+      "2030": "2030-05-13"
+    },
+    "assignedBackground": "bg11.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg11.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Narak Chaturdashi",
+    "festivalKey": "narak-chaturdashi",
+    "category": "Festival",
+    "occurrenceCount": 1,
+    "occurrences": [
+      "2027-10-28"
+    ],
+    "datesByYear": {
+      "2027": "2027-10-28"
+    },
+    "assignedBackground": "bg8.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg8.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "National Youth Day",
+    "festivalKey": "national-youth-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-01-12",
+      "2027-01-12",
+      "2028-01-12",
+      "2029-01-12",
+      "2030-01-12"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-12",
+      "2027": "2027-01-12",
+      "2028": "2028-01-12",
+      "2029": "2029-01-12",
+      "2030": "2030-01-12"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Durga Ashtami",
+    "festivalKey": "navratri",
+    "category": "Festival",
+    "occurrenceCount": 3,
+    "occurrences": [
+      "2027-10-07",
+      "2029-10-14",
+      "2030-10-04"
+    ],
+    "datesByYear": {
+      "2027": "2027-10-07",
+      "2029": "2029-10-14",
+      "2030": "2030-10-04"
+    },
+    "assignedBackground": "bg6.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg6.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "English New Year",
+    "festivalKey": "new-year",
+    "category": "Festival",
+    "occurrenceCount": 15,
+    "occurrences": [
+      "2026-01-01",
+      "2026-03-20",
+      "2026-06-17",
+      "2027-01-01",
+      "2027-03-21",
+      "2027-06-06",
+      "2028-01-01",
+      "2028-03-20",
+      "2028-05-25",
+      "2029-01-01",
+      "2029-03-20",
+      "2029-05-15",
+      "2030-01-01",
+      "2030-03-20",
+      "2030-05-04"
+    ],
+    "datesByYear": {
+      "2026": "2026-06-17",
+      "2027": "2027-06-06",
+      "2028": "2028-05-25",
+      "2029": "2029-05-15",
+      "2030": "2030-05-04"
+    },
+    "assignedBackground": "bg19.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg19.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Onam",
+    "festivalKey": "onam",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-09-12",
+      "2028-09-01",
+      "2029-08-22",
+      "2030-09-09"
+    ],
+    "datesByYear": {
+      "2027": "2027-09-12",
+      "2028": "2028-09-01",
+      "2029": "2029-08-22",
+      "2030": "2030-09-09"
+    },
+    "assignedBackground": "bg17.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg17.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Pongal",
+    "festivalKey": "pongal",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-01-14",
+      "2027-01-15",
+      "2028-01-15",
+      "2029-01-14",
+      "2030-01-14"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-14",
+      "2027": "2027-01-15",
+      "2028": "2028-01-15",
+      "2029": "2029-01-14",
+      "2030": "2030-01-14"
+    },
+    "assignedBackground": "bg19.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg19.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Rabindranath Tagore Jayanti",
+    "festivalKey": "rabindranath-tagore-jayanti",
+    "category": "National",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-05-07",
+      "2027-05-07",
+      "2029-05-07",
+      "2030-05-07"
+    ],
+    "datesByYear": {
+      "2026": "2026-05-07",
+      "2027": "2027-05-07",
+      "2029": "2029-05-07",
+      "2030": "2030-05-07"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Rakhi",
+    "festivalKey": "rakhi",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-08-28",
+      "2027-08-17",
+      "2028-08-05",
+      "2029-08-23",
+      "2030-08-13"
+    ],
+    "datesByYear": {
+      "2026": "2026-08-28",
+      "2027": "2027-08-17",
+      "2028": "2028-08-05",
+      "2029": "2029-08-23",
+      "2030": "2030-08-13"
+    },
+    "assignedBackground": "bg16.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg16.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Rama Navami *Smarta",
+    "festivalKey": "rama-navami",
+    "category": "Festival",
+    "occurrenceCount": 7,
+    "occurrences": [
+      "2026-03-26",
+      "2026-03-27",
+      "2027-04-15",
+      "2028-04-03",
+      "2028-04-04",
+      "2029-04-23",
+      "2030-04-12"
+    ],
+    "datesByYear": {
+      "2026": "2026-03-27",
+      "2027": "2027-04-15",
+      "2028": "2028-04-04",
+      "2029": "2029-04-23",
+      "2030": "2030-04-12"
+    },
+    "assignedBackground": "bg7.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg7.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Republic Day",
+    "festivalKey": "republic-day",
+    "category": "National",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-01-26",
+      "2027-01-26",
+      "2028-01-26",
+      "2029-01-26",
+      "2030-01-26"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-26",
+      "2027": "2027-01-26",
+      "2028": "2028-01-26",
+      "2029": "2029-01-26",
+      "2030": "2030-01-26"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Shaheed Diwas",
+    "festivalKey": "shaheed-diwas",
+    "category": "National",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-03-23",
+      "2027-03-23",
+      "2028-03-23",
+      "2029-03-23",
+      "2030-03-23"
+    ],
+    "datesByYear": {
+      "2026": "2026-03-23",
+      "2027": "2027-03-23",
+      "2028": "2028-03-23",
+      "2029": "2029-03-23",
+      "2030": "2030-03-23"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Shortest Day of Year",
+    "festivalKey": "shortest-day-of-year",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-12-22",
+      "2027-12-22",
+      "2028-12-21",
+      "2029-12-21",
+      "2030-12-22"
+    ],
+    "datesByYear": {
+      "2026": "2026-12-22",
+      "2027": "2027-12-22",
+      "2028": "2028-12-21",
+      "2029": "2029-12-21",
+      "2030": "2030-12-22"
+    },
+    "assignedBackground": "bg17.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg17.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Subhas Chandra Bose Jayanti",
+    "festivalKey": "subhas-chandra-bose-jayanti",
+    "category": "National",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-01-23",
+      "2027-01-23",
+      "2028-01-23",
+      "2029-01-23",
+      "2030-01-23"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-23",
+      "2027": "2027-01-23",
+      "2028": "2028-01-23",
+      "2029": "2029-01-23",
+      "2030": "2030-01-23"
+    },
+    "assignedBackground": "bg3.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg3.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Surdas Jayanti",
+    "festivalKey": "surdas-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-04-21",
+      "2027-05-10",
+      "2028-04-29",
+      "2029-05-18",
+      "2030-05-08"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-21",
+      "2027": "2027-05-10",
+      "2028": "2028-04-29",
+      "2029": "2029-05-18",
+      "2030": "2030-05-08"
+    },
+    "assignedBackground": "bg18.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg18.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Tailang Swami Jayanti",
+    "festivalKey": "tailang-swami-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 3,
+    "occurrences": [
+      "2028-01-08",
+      "2028-12-27",
+      "2030-01-15"
+    ],
+    "datesByYear": {
+      "2028": "2028-12-27",
+      "2030": "2030-01-15"
+    },
+    "assignedBackground": "bg4.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg4.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Teachers' Day",
+    "festivalKey": "teachers-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-09-05",
+      "2027-09-05",
+      "2028-09-05",
+      "2029-09-05",
+      "2030-09-05"
+    ],
+    "datesByYear": {
+      "2026": "2026-09-05",
+      "2027": "2027-09-05",
+      "2028": "2028-09-05",
+      "2029": "2029-09-05",
+      "2030": "2030-09-05"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Tulsidas Jayanti",
+    "festivalKey": "tulsidas-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-08-19",
+      "2027-08-08",
+      "2028-07-28",
+      "2029-08-16",
+      "2030-08-06"
+    ],
+    "datesByYear": {
+      "2026": "2026-08-19",
+      "2027": "2027-08-08",
+      "2028": "2028-07-28",
+      "2029": "2029-08-16",
+      "2030": "2030-08-06"
+    },
+    "assignedBackground": "bg5.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg5.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Valentine's Day",
+    "festivalKey": "valentine-s-day",
+    "category": "Awareness",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-02-14",
+      "2028-02-14",
+      "2029-02-14",
+      "2030-02-14"
+    ],
+    "datesByYear": {
+      "2026": "2026-02-14",
+      "2028": "2028-02-14",
+      "2029": "2029-02-14",
+      "2030": "2030-02-14"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Vallabhacharya Jayanti",
+    "festivalKey": "vallabhacharya-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2026-04-13",
+      "2028-04-20",
+      "2029-05-09",
+      "2030-04-28"
+    ],
+    "datesByYear": {
+      "2026": "2026-04-13",
+      "2028": "2028-04-20",
+      "2029": "2029-05-09",
+      "2030": "2030-04-28"
+    },
+    "assignedBackground": "bg18.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg18.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "Vasant Panchami",
+    "festivalKey": "vasant-panchami",
+    "category": "Festival",
+    "occurrenceCount": 4,
+    "occurrences": [
+      "2027-02-11",
+      "2028-01-31",
+      "2029-01-19",
+      "2030-02-07"
+    ],
+    "datesByYear": {
+      "2027": "2027-02-11",
+      "2028": "2028-01-31",
+      "2029": "2029-01-19",
+      "2030": "2030-02-07"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "curated"
+  },
+  {
+    "originalEventName": "Vivekananda Jayanti *Samvat",
+    "festivalKey": "vivekananda-jayanti",
+    "category": "Festival",
+    "occurrenceCount": 3,
+    "occurrences": [
+      "2026-01-09",
+      "2028-01-18",
+      "2029-01-07"
+    ],
+    "datesByYear": {
+      "2026": "2026-01-09",
+      "2028": "2028-01-18",
+      "2029": "2029-01-07"
+    },
+    "assignedBackground": "bg13.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg13.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "World AIDS Day",
+    "festivalKey": "world-aids-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-12-01",
+      "2027-12-01",
+      "2028-12-01",
+      "2029-12-01",
+      "2030-12-01"
+    ],
+    "datesByYear": {
+      "2026": "2026-12-01",
+      "2027": "2027-12-01",
+      "2028": "2028-12-01",
+      "2029": "2029-12-01",
+      "2030": "2030-12-01"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "World Cancer Day",
+    "festivalKey": "world-cancer-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-02-04",
+      "2027-02-04",
+      "2028-02-04",
+      "2029-02-04",
+      "2030-02-04"
+    ],
+    "datesByYear": {
+      "2026": "2026-02-04",
+      "2027": "2027-02-04",
+      "2028": "2028-02-04",
+      "2029": "2029-02-04",
+      "2030": "2030-02-04"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "World Environment Day",
+    "festivalKey": "world-environment-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-06-05",
+      "2027-06-05",
+      "2028-06-05",
+      "2029-06-05",
+      "2030-06-05"
+    ],
+    "datesByYear": {
+      "2026": "2026-06-05",
+      "2027": "2027-06-05",
+      "2028": "2028-06-05",
+      "2029": "2029-06-05",
+      "2030": "2030-06-05"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "World Laughter Day",
+    "festivalKey": "world-laughter-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-05-03",
+      "2027-05-02",
+      "2028-05-07",
+      "2029-05-06",
+      "2030-05-05"
+    ],
+    "datesByYear": {
+      "2026": "2026-05-03",
+      "2027": "2027-05-02",
+      "2028": "2028-05-07",
+      "2029": "2029-05-06",
+      "2030": "2030-05-05"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  },
+  {
+    "originalEventName": "World No Tobacco Day",
+    "festivalKey": "world-no-tobacco-day",
+    "category": "Awareness",
+    "occurrenceCount": 5,
+    "occurrences": [
+      "2026-05-31",
+      "2027-05-31",
+      "2028-05-31",
+      "2029-05-31",
+      "2030-05-31"
+    ],
+    "datesByYear": {
+      "2026": "2026-05-31",
+      "2027": "2027-05-31",
+      "2028": "2028-05-31",
+      "2029": "2029-05-31",
+      "2030": "2030-05-31"
+    },
+    "assignedBackground": "bg9.jpg",
+    "backgroundUrl": "https://res.cloudinary.com/aeonotef/image/upload/v1795756627/bg9.jpg",
+    "configurationType": "category-fallback"
+  }
+]

@@ -1,0 +1,181 @@
+# OSX
+#
+.DS_Store
+
+# Xcode
+#
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+*.xcuserstate
+**/.xcode.env.local
+
+# Android/IntelliJ
+#
+build/
+.idea
+.gradle
+local.properties
+*.iml
+*.hprof
+.cxx/
+*.keystore
+!debug.keystore
+.kotlin/
+
+# node.js
+#
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# fastlane
+#
+# It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the
+# screenshots whenever they are needed.
+# For more information about the recommended setup visit:
+# https://docs.fastlane.tools/best-practices/source-control/
+
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots
+**/fastlane/test_output
+
+# Bundle artifact
+*.jsbundle
+
+# Ruby / CocoaPods
+**/Pods/
+/vendor/bundle/
+
+# Temporary files created by Metro to check the health of the file watcher
+.metro-health-check*
+
+# testing
+/coverage
+/.maestro/test-output/
+
+
+
+
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Firebase credentials and configuration
+google-services.json
+GoogleService-Info.plist
+serviceAccountKey.json
+firebase-adminsdk*.json
+firebase-credentials.json
+*firebase-private-key*
+firebase-private-key.json
+
+# Razorpay / Payment credentials
+*razorpay*
+razorpay.json
+payment-secrets.json
+
+# Node modules
+node_modules/
+**/node_modules/
+
+
+
+# Build files
+dist/
+build/
+coverage/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+
+# Temporary files
+*.tmp
+*.temp
+
+
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.keystore
+secrets/
+credentials/
+
+# Firebase
+google-services.json
+GoogleService-Info.plist
+serviceAccount*.json
+firebase-adminsdk*.json
+
+# Razorpay & Payment
+*razorpay*
+*payment-secret*
+
+
+# Dependencies
+node_modules/
+.bundle/
+
+# Build files
+
+# AI Agent private configurations
+.gemini/
+.agent/
+.agents/
+.gsd/
+.andromity/
+
+# Temporary files
+.DS_Store
+Thumbs.db
+
+# Crash and replay logs
+hs_err_pid*
+replay_pid*
+*.log
+
+# Backend backup ZIP
+Digitalpost-backend.zip
+
+# Temporary bundles
+bundle.js
+
+
+Digitalpost-backend/src/config/digital-content-57da3-firebase-adminsdk-fbsvc-ae516a60c6.json

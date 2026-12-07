@@ -1,0 +1,98 @@
+import type { CatalogStickerCategory, CatalogStickerItem } from './catalogService';
+
+export const EXTRA_STICKER_CATEGORIES: CatalogStickerCategory[] = [
+  { id: 'festivals', name: 'Festivals', emoji: '🪔' },
+  { id: 'spiritual', name: 'Spiritual', emoji: '🕉️' },
+  { id: 'national', name: 'National & Events', emoji: '🇮🇳' },
+  { id: 'celebration', name: 'Celebration', emoji: '🎉' },
+  { id: 'business', name: 'Business & Offers', emoji: '💼' },
+  { id: 'decorative', name: 'Decorative', emoji: '✨' },
+  { id: 'social', name: 'Social', emoji: '👍' },
+  { id: 'morning', name: 'Good Morning', emoji: '🌅' },
+  { id: 'thankyou', name: 'Thank You', emoji: '🙏' },
+];
+
+export const EXTRA_STICKER_ITEMS: CatalogStickerItem[] = [
+  // Festivals & Indian Culture
+  { id: 'ex-f01', name: 'Sacred Lotus', category: 'festivals', tags: ['lotus', 'festival', 'diwali', 'vasant', 'panchami', 'navratri'], source: 'iconify', set: 'twemoji', icon: 'lotus' },
+  { id: 'ex-f02', name: 'Golden Lotus', category: 'festivals', tags: ['lotus', 'spiritual', 'lakshmi', 'festival'], source: 'iconify', set: 'noto', icon: 'lotus' },
+  { id: 'ex-f03', name: 'Uttarayan Kite', category: 'festivals', tags: ['kite', 'sankranti', 'uttarayan', 'makar'], source: 'iconify', set: 'twemoji', icon: 'kite' },
+  { id: 'ex-f04', name: 'Colorful Kite', category: 'festivals', tags: ['kite', 'sankranti', 'uttarayan', 'festival'], source: 'iconify', set: 'noto', icon: 'kite' },
+  { id: 'ex-f05', name: 'Holi Colors Palette', category: 'festivals', tags: ['holi', 'colors', 'gulal', 'dhuleti', 'art'], source: 'iconify', set: 'twemoji', icon: 'artist-palette' },
+  { id: 'ex-f06', name: 'Holi Splash Palette', category: 'festivals', tags: ['holi', 'colors', 'dhuleti', 'festival'], source: 'iconify', set: 'noto', icon: 'artist-palette' },
+  { id: 'ex-f07', name: 'Christmas Tree', category: 'festivals', tags: ['christmas', 'xmas', 'tree', 'winter'], source: 'iconify', set: 'twemoji', icon: 'christmas-tree' },
+  { id: 'ex-f08', name: 'Festive Xmas Tree', category: 'festivals', tags: ['christmas', 'xmas', 'december'], source: 'iconify', set: 'noto', icon: 'christmas-tree' },
+  { id: 'ex-f09', name: 'Santa Claus', category: 'festivals', tags: ['santa', 'christmas', 'xmas', 'gift'], source: 'iconify', set: 'twemoji', icon: 'santa-claus' },
+  { id: 'ex-f10', name: 'Jolly Santa', category: 'festivals', tags: ['santa', 'christmas', 'xmas'], source: 'iconify', set: 'noto', icon: 'santa-claus' },
+  { id: 'ex-f11', name: 'Eid Crescent Moon', category: 'festivals', tags: ['eid', 'ramadan', 'moon', 'mubarak'], source: 'iconify', set: 'twemoji', icon: 'crescent-moon' },
+  { id: 'ex-f12', name: 'Golden Crescent', category: 'festivals', tags: ['eid', 'ramadan', 'moon', 'chand'], source: 'iconify', set: 'noto', icon: 'crescent-moon' },
+  { id: 'ex-f13', name: 'Mosque Dome', category: 'festivals', tags: ['eid', 'mosque', 'ramadan', 'festival'], source: 'iconify', set: 'twemoji', icon: 'mosque' },
+  { id: 'ex-f14', name: 'Grand Mosque', category: 'festivals', tags: ['eid', 'mosque', 'muharram'], source: 'iconify', set: 'noto', icon: 'mosque' },
+  { id: 'ex-f15', name: 'Royal Peacock', category: 'festivals', tags: ['peacock', 'janmashtami', 'krishna', 'feather'], source: 'iconify', set: 'twemoji', icon: 'peacock' },
+  { id: 'ex-f16', name: 'Krishna Peacock', category: 'festivals', tags: ['peacock', 'janmashtami', 'krishna'], source: 'iconify', set: 'noto', icon: 'peacock' },
+  { id: 'ex-f17', name: 'Dhol / Drum', category: 'festivals', tags: ['drum', 'dhol', 'navratri', 'garba', 'celebration'], source: 'iconify', set: 'twemoji', icon: 'drum' },
+  { id: 'ex-f18', name: 'Festive Drum', category: 'festivals', tags: ['drum', 'navratri', 'music', 'ganesh'], source: 'iconify', set: 'noto', icon: 'drum' },
+  { id: 'ex-f19', name: 'Festive Lantern', category: 'festivals', tags: ['lantern', 'diwali', 'light', 'kandil'], source: 'iconify', set: 'twemoji', icon: 'red-paper-lantern' },
+  { id: 'ex-f20', name: 'Glowing Lantern', category: 'festivals', tags: ['lantern', 'diwali', 'light'], source: 'iconify', set: 'noto', icon: 'red-paper-lantern' },
+  { id: 'ex-f21', name: 'Red Hibiscus', category: 'festivals', tags: ['hibiscus', 'flower', 'ganesh', 'durga', 'puja'], source: 'iconify', set: 'twemoji', icon: 'hibiscus' },
+  { id: 'ex-f22', name: 'Puja Hibiscus', category: 'festivals', tags: ['hibiscus', 'flower', 'navratri', 'puja'], source: 'iconify', set: 'noto', icon: 'hibiscus' },
+  { id: 'ex-f23', name: 'Bright Sunflower', category: 'festivals', tags: ['sunflower', 'vasant', 'yellow', 'flower', 'spring'], source: 'iconify', set: 'twemoji', icon: 'sunflower' },
+  { id: 'ex-f24', name: 'Vasant Sunflower', category: 'festivals', tags: ['sunflower', 'vasant', 'panchami', 'flower'], source: 'iconify', set: 'noto', icon: 'sunflower' },
+  { id: 'ex-f25', name: 'Festive Gift Box', category: 'festivals', tags: ['gift', 'rakhi', 'diwali', 'christmas', 'birthday'], source: 'iconify', set: 'twemoji', icon: 'wrapped-gift' },
+  { id: 'ex-f26', name: 'Golden Gift', category: 'festivals', tags: ['gift', 'present', 'celebration'], source: 'iconify', set: 'noto', icon: 'wrapped-gift' },
+
+  // Spiritual
+  { id: 'ex-s01', name: 'Hindu Temple', category: 'spiritual', tags: ['temple', 'mandir', 'puja', 'spiritual'], source: 'iconify', set: 'noto', icon: 'hindu-temple' },
+  { id: 'ex-s03', name: 'Dharma Chakra', category: 'spiritual', tags: ['dharma', 'buddha', 'purnima', 'peace', 'ashoka'], source: 'iconify', set: 'twemoji', icon: 'wheel-of-dharma' },
+  { id: 'ex-s04', name: 'Golden Chakra', category: 'spiritual', tags: ['dharma', 'buddha', 'mahavir', 'spiritual'], source: 'iconify', set: 'noto', icon: 'wheel-of-dharma' },
+  { id: 'ex-s05', name: 'Temple Bell', category: 'spiritual', tags: ['bell', 'temple', 'aarti', 'christmas'], source: 'iconify', set: 'twemoji', icon: 'bell' },
+  { id: 'ex-s06', name: 'Golden Bell', category: 'spiritual', tags: ['bell', 'aarti', 'puja'], source: 'iconify', set: 'noto', icon: 'bell' },
+  { id: 'ex-s07', name: 'Glowing Candle', category: 'spiritual', tags: ['candle', 'light', 'prayer', 'peace'], source: 'iconify', set: 'twemoji', icon: 'candle' },
+  { id: 'ex-s08', name: 'Prayer Candle', category: 'spiritual', tags: ['candle', 'diwali', 'christmas', 'light'], source: 'iconify', set: 'noto', icon: 'candle' },
+
+  // National & Events
+  { id: 'ex-n01', name: 'Indian Flag', category: 'national', tags: ['india', 'flag', 'republic', 'independence', 'tiranga'], source: 'iconify', set: 'twemoji', icon: 'flag-india' },
+  { id: 'ex-n02', name: 'Peace Dove', category: 'national', tags: ['peace', 'gandhi', 'dove', 'international', 'day'], source: 'iconify', set: 'twemoji', icon: 'dove' },
+  { id: 'ex-n03', name: 'White Dove', category: 'national', tags: ['peace', 'dove', 'ahimsa', 'jayanti'], source: 'iconify', set: 'noto', icon: 'dove' },
+  { id: 'ex-n04', name: 'Event Calendar', category: 'national', tags: ['calendar', 'date', 'event', 'upcoming'], source: 'iconify', set: 'twemoji', icon: 'spiral-calendar' },
+  { id: 'ex-n05', name: 'Awareness Ribbon', category: 'national', tags: ['ribbon', 'awareness', 'womens day', 'health', 'aids'], source: 'iconify', set: 'twemoji', icon: 'ribbon' },
+  { id: 'ex-n06', name: 'Festive Ribbon', category: 'national', tags: ['ribbon', 'event', 'honor', 'award'], source: 'iconify', set: 'noto', icon: 'ribbon' },
+  { id: 'ex-n07', name: 'Royal Crown', category: 'national', tags: ['crown', 'king', 'queen', 'womens day', 'award'], source: 'iconify', set: 'twemoji', icon: 'crown' },
+  { id: 'ex-n08', name: 'Golden Crown', category: 'national', tags: ['crown', 'vip', 'winner', 'royal'], source: 'iconify', set: 'noto', icon: 'crown' },
+
+  // Celebration
+  { id: 'ex-c01', name: 'New Year Fireworks', category: 'celebration', tags: ['fireworks', 'new year', 'diwali', 'party'], source: 'iconify', set: 'twemoji', icon: 'fireworks' },
+  { id: 'ex-c02', name: 'Sky Fireworks', category: 'celebration', tags: ['fireworks', 'new year', 'celebration'], source: 'iconify', set: 'noto', icon: 'fireworks' },
+  { id: 'ex-c03', name: 'Birthday Cake', category: 'celebration', tags: ['birthday', 'cake', 'party', 'anniversary'], source: 'iconify', set: 'twemoji', icon: 'birthday-cake' },
+  { id: 'ex-c04', name: 'Party Cake', category: 'celebration', tags: ['birthday', 'cake', 'celebration'], source: 'iconify', set: 'noto', icon: 'birthday-cake' },
+  { id: 'ex-c05', name: 'Party Balloon', category: 'celebration', tags: ['balloon', 'birthday', 'party', 'grand opening'], source: 'iconify', set: 'twemoji', icon: 'balloon' },
+  { id: 'ex-c06', name: 'Celebration Balloon', category: 'celebration', tags: ['balloon', 'party', 'event'], source: 'iconify', set: 'noto', icon: 'balloon' },
+  { id: 'ex-c07', name: 'Confetti Ball', category: 'celebration', tags: ['confetti', 'party', 'new year', 'celebration'], source: 'iconify', set: 'twemoji', icon: 'confetti-ball' },
+  { id: 'ex-c08', name: 'Golden Trophy', category: 'celebration', tags: ['trophy', 'winner', 'award', 'best'], source: 'iconify', set: 'twemoji', icon: 'trophy' },
+  { id: 'ex-c09', name: 'Gold Medal', category: 'celebration', tags: ['medal', 'first', 'winner', 'quality'], source: 'iconify', set: 'twemoji', icon: '1st-place-medal' },
+  { id: 'ex-c10', name: 'Cheers Toast', category: 'celebration', tags: ['cheers', 'new year', 'party', 'toast'], source: 'iconify', set: 'twemoji', icon: 'clinking-glasses' },
+  { id: 'ex-c11', name: 'Music Notes', category: 'celebration', tags: ['music', 'garba', 'dance', 'party'], source: 'iconify', set: 'twemoji', icon: 'musical-notes' },
+  { id: 'ex-c12', name: 'Flower Bouquet', category: 'celebration', tags: ['bouquet', 'flowers', 'womens day', 'mothers day', 'anniversary'], source: 'iconify', set: 'twemoji', icon: 'bouquet' },
+
+  // Business & Offers
+  { id: 'ex-b01', name: 'Promo Megaphone', category: 'business', tags: ['megaphone', 'offer', 'announcement', 'sale'], source: 'iconify', set: 'twemoji', icon: 'megaphone' },
+  { id: 'ex-b02', name: 'Shopping Bags', category: 'business', tags: ['shopping', 'sale', 'store', 'discount'], source: 'iconify', set: 'twemoji', icon: 'shopping-bags' },
+  { id: 'ex-b03', name: 'Price Tag', category: 'business', tags: ['tag', 'price', 'offer', 'discount'], source: 'iconify', set: 'twemoji', icon: 'label' },
+  { id: 'ex-b04', name: 'Premium Diamond', category: 'business', tags: ['diamond', 'luxury', 'quality', 'vip'], source: 'iconify', set: 'twemoji', icon: 'gem-stone' },
+  { id: 'ex-b05', name: 'Growth Rocket', category: 'business', tags: ['rocket', 'launch', 'startup', 'new'], source: 'iconify', set: 'twemoji', icon: 'rocket' },
+  { id: 'ex-b06', name: 'Hot Deal Fire', category: 'business', tags: ['fire', 'hot', 'deal', 'sale'], source: 'iconify', set: 'twemoji', icon: 'fire' },
+  { id: 'ex-b07', name: 'Flash Offer', category: 'business', tags: ['flash', 'lightning', 'offer', 'fast'], source: 'iconify', set: 'twemoji', icon: 'high-voltage' },
+  { id: 'ex-b08', name: 'Express Delivery', category: 'business', tags: ['delivery', 'shipping', 'truck', 'order'], source: 'iconify', set: 'twemoji', icon: 'delivery-truck' },
+  { id: 'ex-b09', name: 'VIP Badge', category: 'business', tags: ['vip', 'premium', 'special', 'member'], source: 'iconify', set: 'flat-color-icons', icon: 'vip' },
+  { id: 'ex-b10', name: 'Sales Bullish', category: 'business', tags: ['growth', 'profit', 'business', 'chart'], source: 'iconify', set: 'flat-color-icons', icon: 'bullish' },
+  { id: 'ex-b11', name: 'Advertising', category: 'business', tags: ['marketing', 'ads', 'promo', 'digital'], source: 'iconify', set: 'flat-color-icons', icon: 'advertising' },
+
+  // Decorative & Social
+  { id: 'ex-d01', name: 'Rainbow', category: 'decorative', tags: ['rainbow', 'holi', 'colors', 'hope'], source: 'iconify', set: 'twemoji', icon: 'rainbow' },
+  { id: 'ex-d02', name: 'Glowing Star', category: 'decorative', tags: ['star', 'sparkle', 'highlight', 'festival'], source: 'iconify', set: 'twemoji', icon: 'glowing-star' },
+  { id: 'ex-d03', name: 'Sparkling Heart', category: 'decorative', tags: ['heart', 'love', 'womens day', 'valentine'], source: 'iconify', set: 'twemoji', icon: 'sparkling-heart' },
+  { id: 'ex-d04', name: 'Verified Check', category: 'social', tags: ['verified', 'check', 'trust', 'approved'], source: 'iconify', set: 'twemoji', icon: 'check-mark-button' },
+  { id: 'ex-d05', name: 'Call Now Phone', category: 'social', tags: ['phone', 'call', 'contact', 'cta'], source: 'iconify', set: 'twemoji', icon: 'telephone-receiver' },
+  { id: 'ex-d06', name: 'Location Pin', category: 'social', tags: ['location', 'address', 'map', 'visit'], source: 'iconify', set: 'twemoji', icon: 'round-pushpin' },
+  { id: 'ex-d07', name: 'India Globe', category: 'social', tags: ['globe', 'india', 'world', 'international'], source: 'iconify', set: 'twemoji', icon: 'globe-showing-asia-australia' },
+];

@@ -1,0 +1,5865 @@
+{
+  "version": 1,
+  "exportedAt": "2026-11-27T07:37:16.806Z",
+  "stickers": {
+    "categories": [
+      {
+        "id": "festivals",
+        "name": "Festivals",
+        "emoji": "🪔"
+      },
+      {
+        "id": "business",
+        "name": "Business",
+        "emoji": "💼"
+      },
+      {
+        "id": "celebration",
+        "name": "Celebration",
+        "emoji": "🎉"
+      },
+      {
+        "id": "decorative",
+        "name": "Decorative",
+        "emoji": "✨"
+      },
+      {
+        "id": "social",
+        "name": "Social",
+        "emoji": "👍"
+      },
+      {
+        "id": "morning",
+        "name": "Good Morning",
+        "emoji": "🌅"
+      },
+      {
+        "id": "thankyou",
+        "name": "Thank You",
+        "emoji": "🙏"
+      }
+    ],
+    "items": [
+      {
+        "id": "s001",
+        "name": "Diwali Diya",
+        "category": "festivals",
+        "tags": [
+          "diwali",
+          "festival",
+          "lamp",
+          "light"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "diya-lamp"
+      },
+      {
+        "id": "s002",
+        "name": "Golden Diya",
+        "category": "festivals",
+        "tags": [
+          "diwali",
+          "lamp",
+          "festival"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "diya-lamp"
+      },
+      {
+        "id": "s003",
+        "name": "Firecracker",
+        "category": "festivals",
+        "tags": [
+          "diwali",
+          "firecracker",
+          "cracker",
+          "celebration"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "firecracker"
+      },
+      {
+        "id": "s004",
+        "name": "Sparkler",
+        "category": "festivals",
+        "tags": [
+          "sparkler",
+          "diwali",
+          "light"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "sparkler"
+      },
+      {
+        "id": "s005",
+        "name": "Festive Popper",
+        "category": "festivals",
+        "tags": [
+          "popper",
+          "festival",
+          "party"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "party-popper"
+      },
+      {
+        "id": "s006",
+        "name": "Auspicious Kalash",
+        "category": "festivals",
+        "tags": [
+          "kalash",
+          "pooja",
+          "auspicious",
+          "hindu"
+        ],
+        "source": "iconify",
+        "set": "openmoji",
+        "icon": "kalash"
+      },
+      {
+        "id": "s007",
+        "name": "Sacred Temple",
+        "category": "festivals",
+        "tags": [
+          "temple",
+          "mandir",
+          "hindu",
+          "worship"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "hindu-temple"
+      },
+      {
+        "id": "s008",
+        "name": "Divine Om",
+        "category": "festivals",
+        "tags": [
+          "om",
+          "spiritual",
+          "peace",
+          "blessing"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "om"
+      },
+      {
+        "id": "s009",
+        "name": "Briefcase",
+        "category": "business",
+        "tags": [
+          "business",
+          "work",
+          "corporate",
+          "office"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "briefcase"
+      },
+      {
+        "id": "s010",
+        "name": "Sales Growth",
+        "category": "business",
+        "tags": [
+          "sales",
+          "chart",
+          "growth",
+          "profit"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "sales-performance"
+      },
+      {
+        "id": "s011",
+        "name": "Online Shop",
+        "category": "business",
+        "tags": [
+          "shop",
+          "store",
+          "ecommerce",
+          "shopping"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "shop"
+      },
+      {
+        "id": "s012",
+        "name": "Secure Payment",
+        "category": "business",
+        "tags": [
+          "payment",
+          "money",
+          "transaction",
+          "cash"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "money-transfer"
+      },
+      {
+        "id": "s013",
+        "name": "Customer Support",
+        "category": "business",
+        "tags": [
+          "support",
+          "help",
+          "agent",
+          "service"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "customer-support"
+      },
+      {
+        "id": "s014",
+        "name": "Verified Check",
+        "category": "business",
+        "tags": [
+          "verified",
+          "check",
+          "trust",
+          "badge"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "checkmark"
+      },
+      {
+        "id": "s015",
+        "name": "5 Star Rating",
+        "category": "business",
+        "tags": [
+          "star",
+          "rating",
+          "review",
+          "quality"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "rating"
+      },
+      {
+        "id": "s016",
+        "name": "Contact Call",
+        "category": "business",
+        "tags": [
+          "phone",
+          "call",
+          "contact",
+          "support"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "phone"
+      },
+      {
+        "id": "s017",
+        "name": "Festive Balloons",
+        "category": "celebration",
+        "tags": [
+          "balloon",
+          "celebration",
+          "party"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "balloon"
+      },
+      {
+        "id": "s018",
+        "name": "Gift Box",
+        "category": "celebration",
+        "tags": [
+          "gift",
+          "present",
+          "box",
+          "surprise"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "wrapped-gift"
+      },
+      {
+        "id": "s019",
+        "name": "Birthday Cake",
+        "category": "celebration",
+        "tags": [
+          "cake",
+          "birthday",
+          "party",
+          "sweet"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "birthday-cake"
+      },
+      {
+        "id": "s020",
+        "name": "Confetti Ball",
+        "category": "celebration",
+        "tags": [
+          "confetti",
+          "party",
+          "celebration"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "confetti-ball"
+      },
+      {
+        "id": "s021",
+        "name": "Cheers Glasses",
+        "category": "celebration",
+        "tags": [
+          "cheers",
+          "celebration",
+          "party",
+          "drink"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "clinking-glasses"
+      },
+      {
+        "id": "s022",
+        "name": "Celebration Sparkle",
+        "category": "celebration",
+        "tags": [
+          "sparkle",
+          "festive",
+          "party"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "party-popper"
+      },
+      {
+        "id": "s023",
+        "name": "Bright Sparkles",
+        "category": "celebration",
+        "tags": [
+          "sparkles",
+          "shine",
+          "glow"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "sparkles"
+      },
+      {
+        "id": "s024",
+        "name": "Celebration Ribbon",
+        "category": "celebration",
+        "tags": [
+          "ribbon",
+          "festive",
+          "decoration"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "ribbon"
+      },
+      {
+        "id": "s025",
+        "name": "Golden Sparkles",
+        "category": "decorative",
+        "tags": [
+          "sparkle",
+          "gold",
+          "shine",
+          "stars"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sparkles"
+      },
+      {
+        "id": "s026",
+        "name": "Golden Star",
+        "category": "decorative",
+        "tags": [
+          "star",
+          "gold",
+          "rating"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "star"
+      },
+      {
+        "id": "s027",
+        "name": "Glowing Star",
+        "category": "decorative",
+        "tags": [
+          "glowing",
+          "star",
+          "shine"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "glowing-star"
+      },
+      {
+        "id": "s028",
+        "name": "Cherry Blossom",
+        "category": "decorative",
+        "tags": [
+          "blossom",
+          "flower",
+          "spring",
+          "flora"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "blossom"
+      },
+      {
+        "id": "s029",
+        "name": "Tropical Hibiscus",
+        "category": "decorative",
+        "tags": [
+          "flower",
+          "hibiscus",
+          "nature"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "hibiscus"
+      },
+      {
+        "id": "s030",
+        "name": "Award Rosette",
+        "category": "decorative",
+        "tags": [
+          "rosette",
+          "badge",
+          "ribbon"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "rosette"
+      },
+      {
+        "id": "s031",
+        "name": "Sunflower",
+        "category": "decorative",
+        "tags": [
+          "flower",
+          "sunflower",
+          "summer",
+          "yellow"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sunflower"
+      },
+      {
+        "id": "s032",
+        "name": "Sakura Bloom",
+        "category": "decorative",
+        "tags": [
+          "sakura",
+          "bloom",
+          "flower"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "cherry-blossom"
+      },
+      {
+        "id": "s033",
+        "name": "Thumbs Up",
+        "category": "social",
+        "tags": [
+          "like",
+          "social",
+          "thumb",
+          "approve"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "like"
+      },
+      {
+        "id": "s034",
+        "name": "Share Post",
+        "category": "social",
+        "tags": [
+          "share",
+          "social",
+          "forward"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "share"
+      },
+      {
+        "id": "s035",
+        "name": "Comments",
+        "category": "social",
+        "tags": [
+          "comment",
+          "chat",
+          "message"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "comments"
+      },
+      {
+        "id": "s036",
+        "name": "Global Web",
+        "category": "social",
+        "tags": [
+          "web",
+          "globe",
+          "internet",
+          "social"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "globe"
+      },
+      {
+        "id": "s037",
+        "name": "Like Reaction",
+        "category": "social",
+        "tags": [
+          "thumbsup",
+          "good",
+          "social"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "thumbs-up"
+      },
+      {
+        "id": "s038",
+        "name": "Love Heart",
+        "category": "social",
+        "tags": [
+          "heart",
+          "love",
+          "like"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "red-heart"
+      },
+      {
+        "id": "s039",
+        "name": "Live Support",
+        "category": "social",
+        "tags": [
+          "online",
+          "chat",
+          "support"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "online-support"
+      },
+      {
+        "id": "s040",
+        "name": "Approval Seal",
+        "category": "social",
+        "tags": [
+          "approval",
+          "badge",
+          "guarantee"
+        ],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "approval"
+      },
+      {
+        "id": "s041",
+        "name": "Golden Sunrise",
+        "category": "morning",
+        "tags": [
+          "sunrise",
+          "morning",
+          "sun",
+          "dawn"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sunrise"
+      },
+      {
+        "id": "s042",
+        "name": "Morning Cloud & Sun",
+        "category": "morning",
+        "tags": [
+          "sun",
+          "cloud",
+          "weather",
+          "morning"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sun-behind-cloud"
+      },
+      {
+        "id": "s043",
+        "name": "Smiling Sun",
+        "category": "morning",
+        "tags": [
+          "sun",
+          "smile",
+          "morning",
+          "happy"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sun-with-face"
+      },
+      {
+        "id": "s044",
+        "name": "Bright Sun",
+        "category": "morning",
+        "tags": [
+          "sun",
+          "day",
+          "bright",
+          "morning"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "sun"
+      },
+      {
+        "id": "s045",
+        "name": "Morning Tea/Coffee",
+        "category": "morning",
+        "tags": [
+          "tea",
+          "coffee",
+          "morning",
+          "cup"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "hot-beverage"
+      },
+      {
+        "id": "s046",
+        "name": "Fresh Morning Flower",
+        "category": "morning",
+        "tags": [
+          "flower",
+          "morning",
+          "fresh",
+          "nature"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "blossom"
+      },
+      {
+        "id": "s047",
+        "name": "Green Sprout",
+        "category": "morning",
+        "tags": [
+          "plant",
+          "sprout",
+          "morning",
+          "growth"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "seedling"
+      },
+      {
+        "id": "s048",
+        "name": "Morning Radiance",
+        "category": "morning",
+        "tags": [
+          "star",
+          "glow",
+          "morning",
+          "shine"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "glowing-star"
+      },
+      {
+        "id": "s049",
+        "name": "Namaste Folded Hands",
+        "category": "thankyou",
+        "tags": [
+          "namaste",
+          "praying",
+          "thankyou",
+          "gratitude"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "folded-hands"
+      },
+      {
+        "id": "s050",
+        "name": "Pranam Hands",
+        "category": "thankyou",
+        "tags": [
+          "pranam",
+          "respect",
+          "thanks"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "folded-hands"
+      },
+      {
+        "id": "s051",
+        "name": "Sparkling Heart",
+        "category": "thankyou",
+        "tags": [
+          "heart",
+          "sparkle",
+          "love",
+          "thanks"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sparkling-heart"
+      },
+      {
+        "id": "s052",
+        "name": "Gratitude Bouquet",
+        "category": "thankyou",
+        "tags": [
+          "bouquet",
+          "flowers",
+          "thankyou"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "bouquet"
+      },
+      {
+        "id": "s053",
+        "name": "Heart Hands",
+        "category": "thankyou",
+        "tags": [
+          "hearthands",
+          "gratitude",
+          "love"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "heart-hands"
+      },
+      {
+        "id": "s054",
+        "name": "Thank You Tulip",
+        "category": "thankyou",
+        "tags": [
+          "tulip",
+          "flower",
+          "gift"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "tulip"
+      },
+      {
+        "id": "s055",
+        "name": "Trust Handshake",
+        "category": "thankyou",
+        "tags": [
+          "handshake",
+          "deal",
+          "partnership",
+          "thanks"
+        ],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "handshake"
+      },
+      {
+        "id": "s056",
+        "name": "Two Hearts",
+        "category": "thankyou",
+        "tags": [
+          "hearts",
+          "love",
+          "gratitude"
+        ],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "two-hearts"
+      }
+    ]
+  },
+  "backgrounds": {
+    "items": [
+      {
+        "id": "bg001",
+        "name": "Festive Orange",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg1.jpg"
+      },
+      {
+        "id": "bg002",
+        "name": "Festive Red",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg2.jpg"
+      },
+      {
+        "id": "bg003",
+        "name": "Golden Festivity",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg3.jpg"
+      },
+      {
+        "id": "bg004",
+        "name": "Royal Mandala",
+        "category": "Mandala",
+        "cloudinaryPath": "v1795756627/bg4.jpg"
+      },
+      {
+        "id": "bg005",
+        "name": "Spiritual Mandala",
+        "category": "Mandala",
+        "cloudinaryPath": "v1795756627/bg5.jpg"
+      },
+      {
+        "id": "bg006",
+        "name": "Ethnic Floral",
+        "category": "Ethnic",
+        "cloudinaryPath": "v1795756627/bg6.jpg"
+      },
+      {
+        "id": "bg007",
+        "name": "Gold Textured",
+        "category": "Textured",
+        "cloudinaryPath": "v1795756627/bg7.jpg"
+      },
+      {
+        "id": "bg008",
+        "name": "Midnight Dark",
+        "category": "Dark",
+        "cloudinaryPath": "v1795756627/bg8.jpg"
+      },
+      {
+        "id": "bg009",
+        "name": "Subtle Light",
+        "category": "Light",
+        "cloudinaryPath": "v1795756627/bg9.jpg"
+      },
+      {
+        "id": "bg010",
+        "name": "Warm Light Paper",
+        "category": "Light",
+        "cloudinaryPath": "v1795756627/bg10.jpg"
+      },
+      {
+        "id": "bg011",
+        "name": "Gilded Gold",
+        "category": "Gold",
+        "cloudinaryPath": "v1795756627/bg11.jpg"
+      },
+      {
+        "id": "bg012",
+        "name": "Royal Navy Blue",
+        "category": "Blue",
+        "cloudinaryPath": "v1795756627/bg12.jpg"
+      },
+      {
+        "id": "bg013",
+        "name": "Emerald Green",
+        "category": "Textured",
+        "cloudinaryPath": "v1795756627/bg13.jpg"
+      },
+      {
+        "id": "bg014",
+        "name": "Imperial Purple",
+        "category": "Purple",
+        "cloudinaryPath": "v1795756627/bg14.jpg"
+      },
+      {
+        "id": "bg015",
+        "name": "Velvet Violet",
+        "category": "Purple",
+        "cloudinaryPath": "v1795756627/bg15.jpg"
+      },
+      {
+        "id": "bg016",
+        "name": "Celebration Pink",
+        "category": "Festive",
+        "cloudinaryPath": "v1795756627/bg16.jpg"
+      },
+      {
+        "id": "bg017",
+        "name": "Sapphire Blue",
+        "category": "Blue",
+        "cloudinaryPath": "v1795756627/bg17.jpg"
+      },
+      {
+        "id": "bg018",
+        "name": "Ocean Blue",
+        "category": "Blue",
+        "cloudinaryPath": "v1795756627/bg18.jpg"
+      },
+      {
+        "id": "bg019",
+        "name": "Sunset Festive Orange",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg19.jpg"
+      }
+    ]
+  },
+  "templates": {
+    "count": 291,
+    "items": [
+      {
+        "id": "auto_holi_en_v2",
+        "title": "Holi Design 2",
+        "category": "Festival",
+        "festivalKey": "holi",
+        "language": "en",
+        "tags": [
+          "holi",
+          "holi",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764953/digitalpost/festivals/holi_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Holi Design 2"
+      },
+      {
+        "id": "auto_navratri_en_v3",
+        "title": "Durga Ashtami Design 3",
+        "category": "Festival",
+        "festivalKey": "navratri",
+        "language": "en",
+        "tags": [
+          "navratri",
+          "durga ashtami",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/navratri_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Durga Ashtami Design 3"
+      },
+      {
+        "id": "auto_navratri_en_v2",
+        "title": "Durga Ashtami Design 2",
+        "category": "Festival",
+        "festivalKey": "navratri",
+        "language": "en",
+        "tags": [
+          "navratri",
+          "durga ashtami",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/navratri_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Durga Ashtami Design 2"
+      },
+      {
+        "id": "auto_diwali_en_v2",
+        "title": "Diwali Design 2",
+        "category": "Festival",
+        "festivalKey": "diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "diwali",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/diwali_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Diwali Design 2"
+      },
+      {
+        "id": "auto_janmashtami_en_v3",
+        "title": "Krishna Janmashtami Design 3",
+        "category": "Festival",
+        "festivalKey": "janmashtami",
+        "language": "en",
+        "tags": [
+          "janmashtami",
+          "krishna janmashtami",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/janmashtami_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Krishna Janmashtami Design 3"
+      },
+      {
+        "id": "auto_janmashtami_en_v2",
+        "title": "Krishna Janmashtami Design 2",
+        "category": "Festival",
+        "festivalKey": "janmashtami",
+        "language": "en",
+        "tags": [
+          "janmashtami",
+          "krishna janmashtami",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/janmashtami_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Krishna Janmashtami Design 2"
+      },
+      {
+        "id": "auto_independence-day_en_v3",
+        "title": "Independence Day Design 3",
+        "category": "National",
+        "festivalKey": "independence-day",
+        "language": "en",
+        "tags": [
+          "independence-day",
+          "independence day",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764953/digitalpost/festivals/independence-day_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Independence Day Design 3"
+      },
+      {
+        "id": "auto_independence-day_en_v2",
+        "title": "Independence Day Design 2",
+        "category": "National",
+        "festivalKey": "independence-day",
+        "language": "en",
+        "tags": [
+          "independence-day",
+          "independence day",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764954/digitalpost/festivals/independence-day_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Independence Day Design 2"
+      },
+      {
+        "id": "auto_holi_en_v3",
+        "title": "Holi Design 3",
+        "category": "Festival",
+        "festivalKey": "holi",
+        "language": "en",
+        "tags": [
+          "holi",
+          "holi",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764953/digitalpost/festivals/holi_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Holi Design 3"
+      },
+      {
+        "id": "auto_christmas_en_v3",
+        "title": "Merry Christmas Design 3",
+        "category": "Festival",
+        "festivalKey": "christmas",
+        "language": "en",
+        "tags": [
+          "christmas",
+          "merry christmas",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764946/digitalpost/festivals/christmas_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Merry Christmas Design 3"
+      },
+      {
+        "id": "auto_ganesh-chaturthi_en_v3",
+        "title": "Ganesh Chaturthi Design 3",
+        "category": "Festival",
+        "festivalKey": "ganesh-chaturthi",
+        "language": "en",
+        "tags": [
+          "ganesh-chaturthi",
+          "ganesh chaturthi",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/ganesh-chaturthi_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Ganesh Chaturthi Design 3"
+      },
+      {
+        "id": "auto_ganesh-chaturthi_en_v2",
+        "title": "Ganesh Chaturthi Design 2",
+        "category": "Festival",
+        "festivalKey": "ganesh-chaturthi",
+        "language": "en",
+        "tags": [
+          "ganesh-chaturthi",
+          "ganesh chaturthi",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/ganesh-chaturthi_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Ganesh Chaturthi Design 2"
+      },
+      {
+        "id": "auto_gandhi-jayanti_en_v3",
+        "title": "Gandhi Jayanti Design 3",
+        "category": "National",
+        "festivalKey": "gandhi-jayanti",
+        "language": "en",
+        "tags": [
+          "gandhi-jayanti",
+          "gandhi jayanti",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764949/digitalpost/festivals/gandhi-jayanti_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Gandhi Jayanti Design 3"
+      },
+      {
+        "id": "auto_gandhi-jayanti_en_v2",
+        "title": "Gandhi Jayanti Design 2",
+        "category": "National",
+        "festivalKey": "gandhi-jayanti",
+        "language": "en",
+        "tags": [
+          "gandhi-jayanti",
+          "gandhi jayanti",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-jayanti_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Gandhi Jayanti Design 2"
+      },
+      {
+        "id": "auto_dussehra_en_v3",
+        "title": "Dussehra Design 3",
+        "category": "Festival",
+        "festivalKey": "dussehra",
+        "language": "en",
+        "tags": [
+          "dussehra",
+          "dussehra",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/dussehra_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Dussehra Design 3"
+      },
+      {
+        "id": "auto_dussehra_en_v2",
+        "title": "Dussehra Design 2",
+        "category": "Festival",
+        "festivalKey": "dussehra",
+        "language": "en",
+        "tags": [
+          "dussehra",
+          "dussehra",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764946/digitalpost/festivals/dussehra_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Dussehra Design 2"
+      },
+      {
+        "id": "auto_diwali_en_v3",
+        "title": "Diwali Design 3",
+        "category": "Festival",
+        "festivalKey": "diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "diwali",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/diwali_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Diwali Design 3"
+      },
+      {
+        "id": "auto_republic-day_en_v3",
+        "title": "Republic Day Design 3",
+        "category": "National",
+        "festivalKey": "republic-day",
+        "language": "en",
+        "tags": [
+          "republic-day",
+          "republic day",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/republic-day_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Republic Day Design 3"
+      },
+      {
+        "id": "auto_bhai-dooj_en_v3",
+        "title": "Bhaiya Dooj Design 3",
+        "category": "Festival",
+        "festivalKey": "bhai-dooj",
+        "language": "en",
+        "tags": [
+          "bhai-dooj",
+          "bhaiya dooj",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bhai-dooj_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Bhaiya Dooj Design 3"
+      },
+      {
+        "id": "auto_christmas_en_v2",
+        "title": "Merry Christmas Design 2",
+        "category": "Festival",
+        "festivalKey": "christmas",
+        "language": "en",
+        "tags": [
+          "christmas",
+          "merry christmas",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/christmas_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Merry Christmas Design 2"
+      },
+      {
+        "id": "auto_vasant-panchami_en_v3",
+        "title": "Vasant Panchami Design 3",
+        "category": "Festival",
+        "festivalKey": "vasant-panchami",
+        "language": "en",
+        "tags": [
+          "vasant-panchami",
+          "vasant panchami",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764967/digitalpost/festivals/vasant-panchami_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Vasant Panchami Design 3"
+      },
+      {
+        "id": "auto_vasant-panchami_en_v2",
+        "title": "Vasant Panchami Design 2",
+        "category": "Festival",
+        "festivalKey": "vasant-panchami",
+        "language": "en",
+        "tags": [
+          "vasant-panchami",
+          "vasant panchami",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764968/digitalpost/festivals/vasant-panchami_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Vasant Panchami Design 2"
+      },
+      {
+        "id": "auto_world-aids-day_en_v2",
+        "title": "World AIDS Day Design 2",
+        "category": "Awareness",
+        "festivalKey": "world-aids-day",
+        "language": "en",
+        "tags": [
+          "world-aids-day",
+          "world aids day",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-aids-day_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World AIDS Day Design 2"
+      },
+      {
+        "id": "auto_bhai-dooj_en_v2",
+        "title": "Bhaiya Dooj Design 2",
+        "category": "Festival",
+        "festivalKey": "bhai-dooj",
+        "language": "en",
+        "tags": [
+          "bhai-dooj",
+          "bhaiya dooj",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bhai-dooj_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Bhaiya Dooj Design 2"
+      },
+      {
+        "id": "auto_world-aids-day_en_v3",
+        "title": "World AIDS Day Design 3",
+        "category": "Awareness",
+        "festivalKey": "world-aids-day",
+        "language": "en",
+        "tags": [
+          "world-aids-day",
+          "world aids day",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-aids-day_v3.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World AIDS Day Design 3"
+      },
+      {
+        "id": "auto_republic-day_en_v2",
+        "title": "Republic Day Design 2",
+        "category": "National",
+        "festivalKey": "republic-day",
+        "language": "en",
+        "tags": [
+          "republic-day",
+          "republic day",
+          "festival",
+          "poster"
+        ],
+        "backgroundCloudinaryPath": "v1795764963/digitalpost/festivals/republic-day_v2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Republic Day Design 2"
+      },
+      {
+        "id": "t_0027",
+        "title": "Diwali Golden Frame",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "deepavali",
+          "festival",
+          "diya",
+          "lights"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/28594.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "t_0028",
+        "title": "Diwali Warm Lights",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "deepavali",
+          "festival",
+          "lights",
+          "greetings"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/64d6c73d8e579c6538be89287920cc6f.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "t_0029",
+        "title": "Traditional Diya",
+        "category": "Diwali",
+        "language": "gu",
+        "tags": [
+          "diwali",
+          "diya",
+          "deepavali",
+          "traditional",
+          "festival"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/8c01875d-fe2c-4a0f-a298-4a37ebd851e8.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "શુભ દિવાળી"
+      },
+      {
+        "id": "auto_world-aids-day_gu_v1",
+        "title": "World AIDS Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "world-aids-day",
+        "language": "gu",
+        "tags": [
+          "world-aids-day",
+          "world aids day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-aids-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World AIDS Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_world-aids-day_hi_v1",
+        "title": "World AIDS Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "world-aids-day",
+        "language": "hi",
+        "tags": [
+          "world-aids-day",
+          "world aids day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-aids-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World AIDS Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_world-aids-day_en_v1",
+        "title": "World AIDS Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "world-aids-day",
+        "language": "en",
+        "tags": [
+          "world-aids-day",
+          "world aids day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-aids-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy World AIDS Day"
+      },
+      {
+        "id": "festival-upcoming-christmas-pinterest-01",
+        "title": "Santa Hat Christmas Greeting",
+        "category": "Christmas",
+        "language": "all",
+        "tags": [
+          "christmas",
+          "xmas",
+          "santa",
+          "pinterest"
+        ],
+        "backgroundCloudinaryPath": "https://i.pinimg.com/736x/84/ae/69/84ae69d0ea81b766d6d8d1cdc49f38b9.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Santa Hat Christmas Greeting"
+      },
+      {
+        "id": "t_0034",
+        "title": "Happy Diwali Rangoli",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "festival",
+          "diya",
+          "rangoli",
+          "lights",
+          "greetings"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/diwali-rangoli.png",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "festival-upcoming-christmas-pinterest-02",
+        "title": "Evergreen Christmas Wishes",
+        "category": "Christmas",
+        "language": "all",
+        "tags": [
+          "christmas",
+          "xmas",
+          "evergreen",
+          "pinterest"
+        ],
+        "backgroundCloudinaryPath": "https://i.pinimg.com/1200x/f6/74/3f/f6743f682d7a91a9482b8dd4feb42875.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Evergreen Christmas Wishes"
+      },
+      {
+        "id": "t_0036",
+        "title": "Dhanteras Lakshmi Footprints",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "dhanteras",
+          "lakshmi",
+          "footprints",
+          "festival"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/b055cf6a-9f5e-4e24-bfdf-960e09395b7c.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Dhanteras"
+      },
+      {
+        "id": "festival-upcoming-christmas-pinterest-03",
+        "title": "Golden Christmas Greeting",
+        "category": "Christmas",
+        "language": "all",
+        "tags": [
+          "christmas",
+          "xmas",
+          "gold",
+          "pinterest"
+        ],
+        "backgroundCloudinaryPath": "https://i.pinimg.com/736x/72/b3/ec/72b3ec426407b615408a3ab96ec1dd34.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Golden Christmas Greeting"
+      },
+      {
+        "id": "t_0038",
+        "title": "Purple Diwali Celebration",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "deepavali",
+          "purple",
+          "diya",
+          "festival"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/14515.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "festival-upcoming-christmas-pinterest-04",
+        "title": "Animated Christmas Tree",
+        "category": "Christmas",
+        "language": "all",
+        "tags": [
+          "christmas",
+          "xmas",
+          "animated",
+          "pinterest"
+        ],
+        "backgroundCloudinaryPath": "https://i.pinimg.com/originals/67/4a/5b/674a5b6732e02413cc2c2f742f5a197e.gif",
+        "textColor": "#FFFFFF",
+        "defaultText": "Merry Christmas"
+      },
+      {
+        "id": "t_0040",
+        "title": "Hanging Diya Design",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "diya",
+          "lights",
+          "festival",
+          "greetings"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/575d954e-5469-4fc5-b767-ada254189296.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "t_0041",
+        "title": "Minimal Diya Greeting",
+        "category": "Diwali",
+        "language": "gu",
+        "tags": [
+          "diwali",
+          "diya",
+          "minimal",
+          "festival",
+          "greetings"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/22298.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "શુભ દિવાળી"
+      },
+      {
+        "id": "t_0045",
+        "title": "Diwali Badge Design",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "deepavali",
+          "badge",
+          "festival",
+          "greetings"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/19483801.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "t_0046",
+        "title": "Saal Mubarak",
+        "category": "Diwali",
+        "language": "gu",
+        "tags": [
+          "diwali",
+          "new year",
+          "saal mubarak",
+          "bestu varsh",
+          "gujarati new year"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/saal-mubarak.png",
+        "textColor": "#FFFFFF",
+        "defaultText": "સાલ મુબારક"
+      },
+      {
+        "id": "t_0047",
+        "title": "Diwali Festival of Lights",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "deepavali",
+          "festival of lights",
+          "diya",
+          "greetings"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/21091.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "t_0048",
+        "title": "Dhanteras Gold Coins",
+        "category": "Diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "dhanteras",
+          "festival",
+          "greetings",
+          "gold",
+          "coins",
+          "diya"
+        ],
+        "backgroundCloudinaryPath": "http://192.168.1.3:5000/static/templates/dhanteras-coins.png",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Dhanteras"
+      },
+      {
+        "id": "festival-upcoming-kali-chaudas-01",
+        "title": "Kali Chaudas Poster 01",
+        "category": "Kali Chaudas",
+        "language": "all",
+        "tags": [
+          "kali chaudas",
+          "narak chaturdashi",
+          "festival",
+          "design 01",
+          "kali-chaudas-01"
+        ],
+        "backgroundCloudinaryPath": "/assets/templates/WhatsApp Image 2026-10-31 at 12.49.00 PM.jpeg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Kali Chaudas"
+      },
+      {
+        "id": "t_0052",
+        "title": "Buy 1 Get 1 Free",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "sale",
+          "offer",
+          "bogo",
+          "buy 1 get 1"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "BUY 1 GET 1\nFREE"
+      },
+      {
+        "id": "t_0053",
+        "title": "Grand Opening",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "opening",
+          "launch",
+          "new store"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "GRAND\nOPENING"
+      },
+      {
+        "id": "t_0054",
+        "title": "Flash Sale",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "sale",
+          "offer",
+          "flash sale",
+          "limited time"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "FLASH SALE\nTODAY ONLY"
+      },
+      {
+        "id": "t_0055",
+        "title": "Summer Sale",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "sale",
+          "offer",
+          "summer"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "SUMMER SALE\nUP TO 70% OFF"
+      },
+      {
+        "id": "t_0056",
+        "title": "Jewellery Offer",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "jewellery",
+          "gold",
+          "offer",
+          "sale"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "EXCLUSIVE\nJEWELLERY SALE"
+      },
+      {
+        "id": "t_0057",
+        "title": "Property Offer",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "real estate",
+          "property",
+          "offer"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "BOOK YOUR\nDREAM HOME"
+      },
+      {
+        "id": "t_0058",
+        "title": "Restaurant Discount",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "food",
+          "restaurant",
+          "offer",
+          "discount"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "FLAT 20% OFF\nON DINING"
+      },
+      {
+        "id": "t_0059",
+        "title": "Gym Membership",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "fitness",
+          "gym",
+          "offer",
+          "sale"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "JOIN TODAY\n50% OFF"
+      },
+      {
+        "id": "t_0060",
+        "title": "IT Services",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "technology",
+          "it",
+          "software",
+          "services"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "DIGITAL\nSOLUTIONS"
+      },
+      {
+        "id": "auto_shortest-day-of-year_hi_v1",
+        "title": "Shortest Day of Year शुभकामना",
+        "category": "Festival",
+        "festivalKey": "shortest-day-of-year",
+        "language": "hi",
+        "tags": [
+          "shortest-day-of-year",
+          "shortest day of year",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/shortest-day-of-year_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Shortest Day of Year की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_shortest-day-of-year_en_v1",
+        "title": "Shortest Day of Year Greeting",
+        "category": "Festival",
+        "festivalKey": "shortest-day-of-year",
+        "language": "en",
+        "tags": [
+          "shortest-day-of-year",
+          "shortest day of year",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/shortest-day-of-year_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Shortest Day of Year"
+      },
+      {
+        "id": "auto_shortest-day-of-year_gu_v1",
+        "title": "Shortest Day of Year શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "shortest-day-of-year",
+        "language": "gu",
+        "tags": [
+          "shortest-day-of-year",
+          "shortest day of year",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/shortest-day-of-year_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Shortest Day of Year ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "t_0064",
+        "title": "Fashion Collection",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "fashion",
+          "clothes",
+          "boutique",
+          "sale"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "NEW\nCOLLECTION"
+      },
+      {
+        "id": "auto_hazarat-ali-s-birthday_en_v1",
+        "title": "Hazarat Ali's Birthday Greeting",
+        "category": "Festival",
+        "festivalKey": "hazarat-ali-s-birthday",
+        "language": "en",
+        "tags": [
+          "hazarat-ali-s-birthday",
+          "hazarat ali's birthday",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764952/digitalpost/festivals/hazarat-ali-s-birthday_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Hazarat Ali's Birthday"
+      },
+      {
+        "id": "auto_hazarat-ali-s-birthday_hi_v1",
+        "title": "Hazarat Ali's Birthday शुभकामना",
+        "category": "Festival",
+        "festivalKey": "hazarat-ali-s-birthday",
+        "language": "hi",
+        "tags": [
+          "hazarat-ali-s-birthday",
+          "hazarat ali's birthday",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764952/digitalpost/festivals/hazarat-ali-s-birthday_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Hazarat Ali's Birthday की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_hazarat-ali-s-birthday_gu_v1",
+        "title": "Hazarat Ali's Birthday શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "hazarat-ali-s-birthday",
+        "language": "gu",
+        "tags": [
+          "hazarat-ali-s-birthday",
+          "hazarat ali's birthday",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764952/digitalpost/festivals/hazarat-ali-s-birthday_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Hazarat Ali's Birthday ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "t_0068",
+        "title": "Admission Open",
+        "category": "Business",
+        "language": "en",
+        "tags": [
+          "business",
+          "education",
+          "school",
+          "admission"
+        ],
+        "backgroundCloudinaryPath": "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900",
+        "textColor": "#FFFFFF",
+        "defaultText": "ADMISSION\nOPEN"
+      },
+      {
+        "id": "auto_christmas_gu_v1",
+        "title": "Merry Christmas શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "christmas",
+        "language": "gu",
+        "tags": [
+          "christmas",
+          "merry christmas",
+          "festival",
+          "gu",
+          "xmas",
+          "holiday",
+          "winter",
+          "december"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/christmas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "નાતાલની શુભેચ્છાઓ"
+      },
+      {
+        "id": "auto_christmas_hi_v1",
+        "title": "Merry Christmas शुभकामना",
+        "category": "Festival",
+        "festivalKey": "christmas",
+        "language": "hi",
+        "tags": [
+          "christmas",
+          "merry christmas",
+          "festival",
+          "hi",
+          "xmas",
+          "holiday",
+          "winter",
+          "december"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/christmas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "क्रिसमस की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_christmas_en_v1",
+        "title": "Merry Christmas Greeting",
+        "category": "Festival",
+        "festivalKey": "christmas",
+        "language": "en",
+        "tags": [
+          "christmas",
+          "merry christmas",
+          "festival",
+          "en",
+          "xmas",
+          "holiday",
+          "winter",
+          "december"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/christmas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Merry Christmas"
+      },
+      {
+        "id": "auto_new-year_gu_v1",
+        "title": "English New Year શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "new-year",
+        "language": "gu",
+        "tags": [
+          "new-year",
+          "english new year",
+          "festival",
+          "gu",
+          "celebration",
+          "fresh-start",
+          "welcome"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/new-year_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "નવા વર્ષની હાર્દિક શુભકામનાઓ"
+      },
+      {
+        "id": "auto_new-year_hi_v1",
+        "title": "English New Year शुभकामना",
+        "category": "Festival",
+        "festivalKey": "new-year",
+        "language": "hi",
+        "tags": [
+          "new-year",
+          "english new year",
+          "festival",
+          "hi",
+          "celebration",
+          "fresh-start",
+          "welcome"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/new-year_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "नव वर्ष की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_new-year_en_v1",
+        "title": "English New Year Greeting",
+        "category": "Festival",
+        "festivalKey": "new-year",
+        "language": "en",
+        "tags": [
+          "new-year",
+          "english new year",
+          "festival",
+          "en",
+          "celebration",
+          "fresh-start",
+          "welcome"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/new-year_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy New Year"
+      },
+      {
+        "id": "festival-upcoming-new-year-02",
+        "title": "New Year Poster 02",
+        "category": "New Year",
+        "language": "all",
+        "tags": [
+          "new year",
+          "new beginnings",
+          "festival",
+          "design 02",
+          "new-year-golden-02"
+        ],
+        "backgroundCloudinaryPath": "/assets/templates/new-year-golden-02.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy New Year"
+      },
+      {
+        "id": "auto_national-youth-day_en_v1",
+        "title": "National Youth Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "national-youth-day",
+        "language": "en",
+        "tags": [
+          "national-youth-day",
+          "national youth day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/national-youth-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy National Youth Day"
+      },
+      {
+        "id": "auto_national-youth-day_gu_v1",
+        "title": "National Youth Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "national-youth-day",
+        "language": "gu",
+        "tags": [
+          "national-youth-day",
+          "national youth day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/national-youth-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "National Youth Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_national-youth-day_hi_v1",
+        "title": "National Youth Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "national-youth-day",
+        "language": "hi",
+        "tags": [
+          "national-youth-day",
+          "national youth day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/national-youth-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "National Youth Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_lohri_en_v1",
+        "title": "Lohri Greeting",
+        "category": "Festival",
+        "festivalKey": "lohri",
+        "language": "en",
+        "tags": [
+          "lohri",
+          "festival",
+          "en",
+          "bonfire",
+          "punjabi",
+          "harvest"
+        ],
+        "backgroundCloudinaryPath": "v1795764957/digitalpost/festivals/lohri_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Lohri"
+      },
+      {
+        "id": "auto_lohri_hi_v1",
+        "title": "Lohri शुभकामना",
+        "category": "Festival",
+        "festivalKey": "lohri",
+        "language": "hi",
+        "tags": [
+          "lohri",
+          "festival",
+          "hi",
+          "bonfire",
+          "punjabi",
+          "harvest"
+        ],
+        "backgroundCloudinaryPath": "v1795764957/digitalpost/festivals/lohri_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "लोहड़ी की लख लख बधाईयाँ"
+      },
+      {
+        "id": "auto_lohri_gu_v1",
+        "title": "Lohri શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "lohri",
+        "language": "gu",
+        "tags": [
+          "lohri",
+          "festival",
+          "gu",
+          "bonfire",
+          "punjabi",
+          "harvest"
+        ],
+        "backgroundCloudinaryPath": "v1795764957/digitalpost/festivals/lohri_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "લોહરીની શુભેચ્છાઓ"
+      },
+      {
+        "id": "auto_pongal_en_v1",
+        "title": "Pongal Greeting",
+        "category": "Festival",
+        "festivalKey": "pongal",
+        "language": "en",
+        "tags": [
+          "pongal",
+          "festival",
+          "en",
+          "harvest",
+          "tamil",
+          "sankranti"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/pongal_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Pongal"
+      },
+      {
+        "id": "auto_pongal_hi_v1",
+        "title": "Pongal शुभकामना",
+        "category": "Festival",
+        "festivalKey": "pongal",
+        "language": "hi",
+        "tags": [
+          "pongal",
+          "festival",
+          "hi",
+          "harvest",
+          "tamil",
+          "sankranti"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/pongal_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "पोंगल की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_pongal_gu_v1",
+        "title": "Pongal શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "pongal",
+        "language": "gu",
+        "tags": [
+          "pongal",
+          "festival",
+          "gu",
+          "harvest",
+          "tamil",
+          "sankranti"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/pongal_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "પોંગલની હાર્દિક શુભેચ્છાઓ"
+      },
+      {
+        "id": "auto_tailang-swami-jayanti_gu_v1",
+        "title": "Tailang Swami Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "tailang-swami-jayanti",
+        "language": "gu",
+        "tags": [
+          "tailang-swami-jayanti",
+          "tailang swami jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764965/digitalpost/festivals/tailang-swami-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Tailang Swami Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_tailang-swami-jayanti_hi_v1",
+        "title": "Tailang Swami Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "tailang-swami-jayanti",
+        "language": "hi",
+        "tags": [
+          "tailang-swami-jayanti",
+          "tailang swami jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764965/digitalpost/festivals/tailang-swami-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Tailang Swami Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_tailang-swami-jayanti_en_v1",
+        "title": "Tailang Swami Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "tailang-swami-jayanti",
+        "language": "en",
+        "tags": [
+          "tailang-swami-jayanti",
+          "tailang swami jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764965/digitalpost/festivals/tailang-swami-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Tailang Swami Jayanti"
+      },
+      {
+        "id": "auto_subhas-chandra-bose-jayanti_gu_v1",
+        "title": "Subhas Chandra Bose Jayanti શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "subhas-chandra-bose-jayanti",
+        "language": "gu",
+        "tags": [
+          "subhas-chandra-bose-jayanti",
+          "subhas chandra bose jayanti",
+          "national",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/subhas-chandra-bose-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Subhas Chandra Bose Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_subhas-chandra-bose-jayanti_hi_v1",
+        "title": "Subhas Chandra Bose Jayanti शुभकामना",
+        "category": "National",
+        "festivalKey": "subhas-chandra-bose-jayanti",
+        "language": "hi",
+        "tags": [
+          "subhas-chandra-bose-jayanti",
+          "subhas chandra bose jayanti",
+          "national",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/subhas-chandra-bose-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Subhas Chandra Bose Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_subhas-chandra-bose-jayanti_en_v1",
+        "title": "Subhas Chandra Bose Jayanti Greeting",
+        "category": "National",
+        "festivalKey": "subhas-chandra-bose-jayanti",
+        "language": "en",
+        "tags": [
+          "subhas-chandra-bose-jayanti",
+          "subhas chandra bose jayanti",
+          "national",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/subhas-chandra-bose-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Subhas Chandra Bose Jayanti"
+      },
+      {
+        "id": "auto_republic-day_en_v1",
+        "title": "Republic Day Greeting",
+        "category": "National",
+        "festivalKey": "republic-day",
+        "language": "en",
+        "tags": [
+          "republic-day",
+          "republic day",
+          "national",
+          "en",
+          "india",
+          "patriotism",
+          "26-january"
+        ],
+        "backgroundCloudinaryPath": "v1795764963/digitalpost/festivals/republic-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Republic Day"
+      },
+      {
+        "id": "auto_republic-day_hi_v1",
+        "title": "Republic Day शुभकामना",
+        "category": "National",
+        "festivalKey": "republic-day",
+        "language": "hi",
+        "tags": [
+          "republic-day",
+          "republic day",
+          "national",
+          "hi",
+          "india",
+          "patriotism",
+          "26-january"
+        ],
+        "backgroundCloudinaryPath": "v1795764963/digitalpost/festivals/republic-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "गणतंत्र दिवस की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_republic-day_gu_v1",
+        "title": "Republic Day શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "republic-day",
+        "language": "gu",
+        "tags": [
+          "republic-day",
+          "republic day",
+          "national",
+          "gu",
+          "india",
+          "patriotism",
+          "26-january"
+        ],
+        "backgroundCloudinaryPath": "v1795764963/digitalpost/festivals/republic-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "પ્રજાસત્તાક દિનની શુભકામના"
+      },
+      {
+        "id": "auto_vivekananda-jayanti_en_v1",
+        "title": "Vivekananda Jayanti *Samvat Greeting",
+        "category": "Festival",
+        "festivalKey": "vivekananda-jayanti",
+        "language": "en",
+        "tags": [
+          "vivekananda-jayanti",
+          "vivekananda jayanti *samvat",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/vivekananda-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Vivekananda Jayanti"
+      },
+      {
+        "id": "auto_vivekananda-jayanti_hi_v1",
+        "title": "Vivekananda Jayanti *Samvat शुभकामना",
+        "category": "Festival",
+        "festivalKey": "vivekananda-jayanti",
+        "language": "hi",
+        "tags": [
+          "vivekananda-jayanti",
+          "vivekananda jayanti *samvat",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/vivekananda-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Vivekananda Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_vivekananda-jayanti_gu_v1",
+        "title": "Vivekananda Jayanti *Samvat શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "vivekananda-jayanti",
+        "language": "gu",
+        "tags": [
+          "vivekananda-jayanti",
+          "vivekananda jayanti *samvat",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/vivekananda-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Vivekananda Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_gandhi-punyatithi_hi_v1",
+        "title": "Gandhi Punyatithi शुभकामना",
+        "category": "National",
+        "festivalKey": "gandhi-punyatithi",
+        "language": "hi",
+        "tags": [
+          "gandhi-punyatithi",
+          "gandhi punyatithi",
+          "national",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-punyatithi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Gandhi Punyatithi की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_gandhi-punyatithi_en_v1",
+        "title": "Gandhi Punyatithi Greeting",
+        "category": "National",
+        "festivalKey": "gandhi-punyatithi",
+        "language": "en",
+        "tags": [
+          "gandhi-punyatithi",
+          "gandhi punyatithi",
+          "national",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-punyatithi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Gandhi Punyatithi"
+      },
+      {
+        "id": "auto_gandhi-punyatithi_gu_v1",
+        "title": "Gandhi Punyatithi શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "gandhi-punyatithi",
+        "language": "gu",
+        "tags": [
+          "gandhi-punyatithi",
+          "gandhi punyatithi",
+          "national",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-punyatithi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Gandhi Punyatithi ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_world-cancer-day_en_v1",
+        "title": "World Cancer Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "world-cancer-day",
+        "language": "en",
+        "tags": [
+          "world-cancer-day",
+          "world cancer day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-cancer-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy World Cancer Day"
+      },
+      {
+        "id": "auto_world-cancer-day_hi_v1",
+        "title": "World Cancer Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "world-cancer-day",
+        "language": "hi",
+        "tags": [
+          "world-cancer-day",
+          "world cancer day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-cancer-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World Cancer Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_world-cancer-day_gu_v1",
+        "title": "World Cancer Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "world-cancer-day",
+        "language": "gu",
+        "tags": [
+          "world-cancer-day",
+          "world cancer day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764969/digitalpost/festivals/world-cancer-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World Cancer Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_vasant-panchami_gu_v1",
+        "title": "Vasant Panchami શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "vasant-panchami",
+        "language": "gu",
+        "tags": [
+          "vasant-panchami",
+          "vasant panchami",
+          "festival",
+          "gu",
+          "saraswati",
+          "spring",
+          "knowledge"
+        ],
+        "backgroundCloudinaryPath": "v1795764967/digitalpost/festivals/vasant-panchami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "વસંત પંચમી અને સરસ્વતી પૂજાની શુભેચ્છા"
+      },
+      {
+        "id": "auto_vasant-panchami_hi_v1",
+        "title": "Vasant Panchami शुभकामना",
+        "category": "Festival",
+        "festivalKey": "vasant-panchami",
+        "language": "hi",
+        "tags": [
+          "vasant-panchami",
+          "vasant panchami",
+          "festival",
+          "hi",
+          "saraswati",
+          "spring",
+          "knowledge"
+        ],
+        "backgroundCloudinaryPath": "v1795764967/digitalpost/festivals/vasant-panchami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "बसंत पंचमी एवं सरस्वती पूजा की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_vasant-panchami_en_v1",
+        "title": "Vasant Panchami Greeting",
+        "category": "Festival",
+        "festivalKey": "vasant-panchami",
+        "language": "en",
+        "tags": [
+          "vasant-panchami",
+          "vasant panchami",
+          "festival",
+          "en",
+          "saraswati",
+          "spring",
+          "knowledge"
+        ],
+        "backgroundCloudinaryPath": "v1795764967/digitalpost/festivals/vasant-panchami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Vasant Panchami"
+      },
+      {
+        "id": "auto_valentine-s-day_en_v1",
+        "title": "Valentine's Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "valentine-s-day",
+        "language": "en",
+        "tags": [
+          "valentine-s-day",
+          "valentine's day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/valentine-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Valentine's Day"
+      },
+      {
+        "id": "auto_valentine-s-day_hi_v1",
+        "title": "Valentine's Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "valentine-s-day",
+        "language": "hi",
+        "tags": [
+          "valentine-s-day",
+          "valentine's day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/valentine-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Valentine's Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_valentine-s-day_gu_v1",
+        "title": "Valentine's Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "valentine-s-day",
+        "language": "gu",
+        "tags": [
+          "valentine-s-day",
+          "valentine's day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/valentine-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Valentine's Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_guru-ravidas-jayanti_en_v1",
+        "title": "Guru Ravidas Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "guru-ravidas-jayanti",
+        "language": "en",
+        "tags": [
+          "guru-ravidas-jayanti",
+          "guru ravidas jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764952/digitalpost/festivals/guru-ravidas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Guru Ravidas Jayanti"
+      },
+      {
+        "id": "auto_guru-ravidas-jayanti_hi_v1",
+        "title": "Guru Ravidas Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "guru-ravidas-jayanti",
+        "language": "hi",
+        "tags": [
+          "guru-ravidas-jayanti",
+          "guru ravidas jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764952/digitalpost/festivals/guru-ravidas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Guru Ravidas Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_guru-ravidas-jayanti_gu_v1",
+        "title": "Guru Ravidas Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "guru-ravidas-jayanti",
+        "language": "gu",
+        "tags": [
+          "guru-ravidas-jayanti",
+          "guru ravidas jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764952/digitalpost/festivals/guru-ravidas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Guru Ravidas Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_maharishi-dayanand-saraswati-jayanti_hi_v1",
+        "title": "Maharishi Dayanand Saraswati Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "maharishi-dayanand-saraswati-jayanti",
+        "language": "hi",
+        "tags": [
+          "maharishi-dayanand-saraswati-jayanti",
+          "maharishi dayanand saraswati jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/maharishi-dayanand-saraswati-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maharishi Dayanand Saraswati Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_maharishi-dayanand-saraswati-jayanti_gu_v1",
+        "title": "Maharishi Dayanand Saraswati Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "maharishi-dayanand-saraswati-jayanti",
+        "language": "gu",
+        "tags": [
+          "maharishi-dayanand-saraswati-jayanti",
+          "maharishi dayanand saraswati jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/maharishi-dayanand-saraswati-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maharishi Dayanand Saraswati Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_maharishi-dayanand-saraswati-jayanti_en_v1",
+        "title": "Maharishi Dayanand Saraswati Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "maharishi-dayanand-saraswati-jayanti",
+        "language": "en",
+        "tags": [
+          "maharishi-dayanand-saraswati-jayanti",
+          "maharishi dayanand saraswati jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/maharishi-dayanand-saraswati-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Maharishi Dayanand Saraswati Jayanti"
+      },
+      {
+        "id": "auto_jamat-ul-vida_en_v1",
+        "title": "Jamat Ul-Vida Greeting",
+        "category": "Festival",
+        "festivalKey": "jamat-ul-vida",
+        "language": "en",
+        "tags": [
+          "jamat-ul-vida",
+          "jamat ul-vida",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/jamat-ul-vida_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Jamat Ul-Vida"
+      },
+      {
+        "id": "auto_jamat-ul-vida_hi_v1",
+        "title": "Jamat Ul-Vida शुभकामना",
+        "category": "Festival",
+        "festivalKey": "jamat-ul-vida",
+        "language": "hi",
+        "tags": [
+          "jamat-ul-vida",
+          "jamat ul-vida",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/jamat-ul-vida_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Jamat Ul-Vida की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_jamat-ul-vida_gu_v1",
+        "title": "Jamat Ul-Vida શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "jamat-ul-vida",
+        "language": "gu",
+        "tags": [
+          "jamat-ul-vida",
+          "jamat ul-vida",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/jamat-ul-vida_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Jamat Ul-Vida ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_international-women-s-day_en_v1",
+        "title": "International Women's Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "international-women-s-day",
+        "language": "en",
+        "tags": [
+          "international-women-s-day",
+          "international women's day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-women-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy International Women's Day"
+      },
+      {
+        "id": "auto_international-women-s-day_gu_v1",
+        "title": "International Women's Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "international-women-s-day",
+        "language": "gu",
+        "tags": [
+          "international-women-s-day",
+          "international women's day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-women-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "International Women's Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_international-women-s-day_hi_v1",
+        "title": "International Women's Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "international-women-s-day",
+        "language": "hi",
+        "tags": [
+          "international-women-s-day",
+          "international women's day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-women-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "International Women's Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_eid_gu_v1",
+        "title": "Ramadan શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "eid",
+        "language": "gu",
+        "tags": [
+          "eid",
+          "ramadan",
+          "festival",
+          "gu",
+          "mubarak",
+          "islamic",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/eid_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ઈદ મુબારક"
+      },
+      {
+        "id": "auto_eid_hi_v1",
+        "title": "Ramadan शुभकामना",
+        "category": "Festival",
+        "festivalKey": "eid",
+        "language": "hi",
+        "tags": [
+          "eid",
+          "ramadan",
+          "festival",
+          "hi",
+          "mubarak",
+          "islamic",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/eid_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ईद मुबारक"
+      },
+      {
+        "id": "auto_eid_en_v1",
+        "title": "Ramadan Greeting",
+        "category": "Festival",
+        "festivalKey": "eid",
+        "language": "en",
+        "tags": [
+          "eid",
+          "ramadan",
+          "festival",
+          "en",
+          "mubarak",
+          "islamic",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/eid_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Eid Mubarak"
+      },
+      {
+        "id": "auto_holi_gu_v1",
+        "title": "Holi શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "holi",
+        "language": "gu",
+        "tags": [
+          "holi",
+          "festival",
+          "gu",
+          "colors",
+          "dhuleti",
+          "spring"
+        ],
+        "backgroundCloudinaryPath": "v1795764953/digitalpost/festivals/holi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "હોળીની શુભેચ્છા"
+      },
+      {
+        "id": "auto_holi_hi_v1",
+        "title": "Holi शुभकामना",
+        "category": "Festival",
+        "festivalKey": "holi",
+        "language": "hi",
+        "tags": [
+          "holi",
+          "festival",
+          "hi",
+          "colors",
+          "dhuleti",
+          "spring"
+        ],
+        "backgroundCloudinaryPath": "v1795764953/digitalpost/festivals/holi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "होली की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_holi_en_v1",
+        "title": "Holi Greeting",
+        "category": "Festival",
+        "festivalKey": "holi",
+        "language": "en",
+        "tags": [
+          "holi",
+          "festival",
+          "en",
+          "colors",
+          "dhuleti",
+          "spring"
+        ],
+        "backgroundCloudinaryPath": "v1795764953/digitalpost/festivals/holi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Holi"
+      },
+      {
+        "id": "auto_shaheed-diwas_en_v1",
+        "title": "Shaheed Diwas Greeting",
+        "category": "National",
+        "festivalKey": "shaheed-diwas",
+        "language": "en",
+        "tags": [
+          "shaheed-diwas",
+          "shaheed diwas",
+          "national",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/shaheed-diwas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Shaheed Diwas"
+      },
+      {
+        "id": "auto_shaheed-diwas_hi_v1",
+        "title": "Shaheed Diwas शुभकामना",
+        "category": "National",
+        "festivalKey": "shaheed-diwas",
+        "language": "hi",
+        "tags": [
+          "shaheed-diwas",
+          "shaheed diwas",
+          "national",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/shaheed-diwas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Shaheed Diwas की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_shaheed-diwas_gu_v1",
+        "title": "Shaheed Diwas શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "shaheed-diwas",
+        "language": "gu",
+        "tags": [
+          "shaheed-diwas",
+          "shaheed diwas",
+          "national",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/shaheed-diwas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Shaheed Diwas ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_good-friday_en_v1",
+        "title": "Good Friday Greeting",
+        "category": "Festival",
+        "festivalKey": "good-friday",
+        "language": "en",
+        "tags": [
+          "good-friday",
+          "good friday",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/good-friday_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Good Friday"
+      },
+      {
+        "id": "auto_good-friday_hi_v1",
+        "title": "Good Friday शुभकामना",
+        "category": "Festival",
+        "festivalKey": "good-friday",
+        "language": "hi",
+        "tags": [
+          "good-friday",
+          "good friday",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/good-friday_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Good Friday की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_good-friday_gu_v1",
+        "title": "Good Friday શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "good-friday",
+        "language": "gu",
+        "tags": [
+          "good-friday",
+          "good friday",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/good-friday_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Good Friday ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_easter_hi_v1",
+        "title": "Easter शुभकामना",
+        "category": "Festival",
+        "festivalKey": "easter",
+        "language": "hi",
+        "tags": [
+          "easter",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/easter_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Easter की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_easter_en_v1",
+        "title": "Easter Greeting",
+        "category": "Festival",
+        "festivalKey": "easter",
+        "language": "en",
+        "tags": [
+          "easter",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/easter_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Easter"
+      },
+      {
+        "id": "auto_easter_gu_v1",
+        "title": "Easter શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "easter",
+        "language": "gu",
+        "tags": [
+          "easter",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/easter_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Easter ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_gudi-padwa_en_v1",
+        "title": "Gudi Padwa Greeting",
+        "category": "Festival",
+        "festivalKey": "gudi-padwa",
+        "language": "en",
+        "tags": [
+          "gudi-padwa",
+          "gudi padwa",
+          "festival",
+          "en",
+          "new-year",
+          "maharashtra",
+          "chaitra"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/gudi-padwa_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Gudi Padwa"
+      },
+      {
+        "id": "auto_gudi-padwa_hi_v1",
+        "title": "Gudi Padwa शुभकामना",
+        "category": "Festival",
+        "festivalKey": "gudi-padwa",
+        "language": "hi",
+        "tags": [
+          "gudi-padwa",
+          "gudi padwa",
+          "festival",
+          "hi",
+          "new-year",
+          "maharashtra",
+          "chaitra"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/gudi-padwa_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "गुड़ी पड़वा की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_gudi-padwa_gu_v1",
+        "title": "Gudi Padwa શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "gudi-padwa",
+        "language": "gu",
+        "tags": [
+          "gudi-padwa",
+          "gudi padwa",
+          "festival",
+          "gu",
+          "new-year",
+          "maharashtra",
+          "chaitra"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/gudi-padwa_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ગુડી પડવાની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_jhulelal-jayanti_en_v1",
+        "title": "Jhulelal Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "jhulelal-jayanti",
+        "language": "en",
+        "tags": [
+          "jhulelal-jayanti",
+          "jhulelal jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/jhulelal-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Jhulelal Jayanti"
+      },
+      {
+        "id": "auto_jhulelal-jayanti_hi_v1",
+        "title": "Jhulelal Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "jhulelal-jayanti",
+        "language": "hi",
+        "tags": [
+          "jhulelal-jayanti",
+          "jhulelal jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/jhulelal-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Jhulelal Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_jhulelal-jayanti_gu_v1",
+        "title": "Jhulelal Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "jhulelal-jayanti",
+        "language": "gu",
+        "tags": [
+          "jhulelal-jayanti",
+          "jhulelal jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764956/digitalpost/festivals/jhulelal-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Jhulelal Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_baisakhi_en_v1",
+        "title": "Baisakhi Greeting",
+        "category": "Festival",
+        "festivalKey": "baisakhi",
+        "language": "en",
+        "tags": [
+          "baisakhi",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/baisakhi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Baisakhi"
+      },
+      {
+        "id": "auto_baisakhi_hi_v1",
+        "title": "Baisakhi शुभकामना",
+        "category": "Festival",
+        "festivalKey": "baisakhi",
+        "language": "hi",
+        "tags": [
+          "baisakhi",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/baisakhi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Baisakhi की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_baisakhi_gu_v1",
+        "title": "Baisakhi શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "baisakhi",
+        "language": "gu",
+        "tags": [
+          "baisakhi",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/baisakhi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Baisakhi ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_rama-navami_gu_v1",
+        "title": "Rama Navami *Smarta શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "rama-navami",
+        "language": "gu",
+        "tags": [
+          "rama-navami",
+          "rama navami *smarta",
+          "festival",
+          "gu",
+          "ram-navami",
+          "shri-ram",
+          "ayodhya",
+          "divine"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rama-navami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "રામનવમીની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_rama-navami_en_v1",
+        "title": "Rama Navami *Smarta Greeting",
+        "category": "Festival",
+        "festivalKey": "rama-navami",
+        "language": "en",
+        "tags": [
+          "rama-navami",
+          "rama navami *smarta",
+          "festival",
+          "en",
+          "ram-navami",
+          "shri-ram",
+          "ayodhya",
+          "divine"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rama-navami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Rama Navami"
+      },
+      {
+        "id": "auto_rama-navami_hi_v1",
+        "title": "Rama Navami *Smarta शुभकामना",
+        "category": "Festival",
+        "festivalKey": "rama-navami",
+        "language": "hi",
+        "tags": [
+          "rama-navami",
+          "rama navami *smarta",
+          "festival",
+          "hi",
+          "ram-navami",
+          "shri-ram",
+          "ayodhya",
+          "divine"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rama-navami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "रामनवमी की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_mahavir-jayanti_hi_v1",
+        "title": "Mahavir Swami Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "mahavir-jayanti",
+        "language": "hi",
+        "tags": [
+          "mahavir-jayanti",
+          "mahavir swami jayanti",
+          "festival",
+          "hi",
+          "jain",
+          "ahimsa",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/mahavir-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "महावीर जयंती की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_mahavir-jayanti_en_v1",
+        "title": "Mahavir Swami Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "mahavir-jayanti",
+        "language": "en",
+        "tags": [
+          "mahavir-jayanti",
+          "mahavir swami jayanti",
+          "festival",
+          "en",
+          "jain",
+          "ahimsa",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/mahavir-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Mahavir Swami Jayanti"
+      },
+      {
+        "id": "auto_mahavir-jayanti_gu_v1",
+        "title": "Mahavir Swami Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "mahavir-jayanti",
+        "language": "gu",
+        "tags": [
+          "mahavir-jayanti",
+          "mahavir swami jayanti",
+          "festival",
+          "gu",
+          "jain",
+          "ahimsa",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/mahavir-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ભગવાન મહાવીર જયંતીની શુભકામના"
+      },
+      {
+        "id": "auto_earth-day_en_v1",
+        "title": "Earth Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "earth-day",
+        "language": "en",
+        "tags": [
+          "earth-day",
+          "earth day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/earth-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Earth Day"
+      },
+      {
+        "id": "auto_earth-day_hi_v1",
+        "title": "Earth Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "earth-day",
+        "language": "hi",
+        "tags": [
+          "earth-day",
+          "earth day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/earth-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Earth Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_earth-day_gu_v1",
+        "title": "Earth Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "earth-day",
+        "language": "gu",
+        "tags": [
+          "earth-day",
+          "earth day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/earth-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Earth Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_international-workers-day_en_v1",
+        "title": "International Workers' Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "international-workers-day",
+        "language": "en",
+        "tags": [
+          "international-workers-day",
+          "international workers' day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-workers-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy International Workers' Day"
+      },
+      {
+        "id": "auto_international-workers-day_hi_v1",
+        "title": "International Workers' Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "international-workers-day",
+        "language": "hi",
+        "tags": [
+          "international-workers-day",
+          "international workers' day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-workers-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "International Workers' Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_international-workers-day_gu_v1",
+        "title": "International Workers' Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "international-workers-day",
+        "language": "gu",
+        "tags": [
+          "international-workers-day",
+          "international workers' day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-workers-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "International Workers' Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_world-laughter-day_gu_v1",
+        "title": "World Laughter Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "world-laughter-day",
+        "language": "gu",
+        "tags": [
+          "world-laughter-day",
+          "world laughter day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-laughter-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World Laughter Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_world-laughter-day_hi_v1",
+        "title": "World Laughter Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "world-laughter-day",
+        "language": "hi",
+        "tags": [
+          "world-laughter-day",
+          "world laughter day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-laughter-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World Laughter Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_world-laughter-day_en_v1",
+        "title": "World Laughter Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "world-laughter-day",
+        "language": "en",
+        "tags": [
+          "world-laughter-day",
+          "world laughter day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-laughter-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy World Laughter Day"
+      },
+      {
+        "id": "auto_rabindranath-tagore-jayanti_en_v1",
+        "title": "Rabindranath Tagore Jayanti Greeting",
+        "category": "National",
+        "festivalKey": "rabindranath-tagore-jayanti",
+        "language": "en",
+        "tags": [
+          "rabindranath-tagore-jayanti",
+          "rabindranath tagore jayanti",
+          "national",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rabindranath-tagore-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Rabindranath Tagore Jayanti"
+      },
+      {
+        "id": "auto_rabindranath-tagore-jayanti_hi_v1",
+        "title": "Rabindranath Tagore Jayanti शुभकामना",
+        "category": "National",
+        "festivalKey": "rabindranath-tagore-jayanti",
+        "language": "hi",
+        "tags": [
+          "rabindranath-tagore-jayanti",
+          "rabindranath tagore jayanti",
+          "national",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rabindranath-tagore-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Rabindranath Tagore Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_rabindranath-tagore-jayanti_gu_v1",
+        "title": "Rabindranath Tagore Jayanti શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "rabindranath-tagore-jayanti",
+        "language": "gu",
+        "tags": [
+          "rabindranath-tagore-jayanti",
+          "rabindranath tagore jayanti",
+          "national",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rabindranath-tagore-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Rabindranath Tagore Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_mother-s-day_gu_v1",
+        "title": "Mother's Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "mother-s-day",
+        "language": "gu",
+        "tags": [
+          "mother-s-day",
+          "mother's day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/mother-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Mother's Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_mother-s-day_hi_v1",
+        "title": "Mother's Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "mother-s-day",
+        "language": "hi",
+        "tags": [
+          "mother-s-day",
+          "mother's day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/mother-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Mother's Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_mother-s-day_en_v1",
+        "title": "Mother's Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "mother-s-day",
+        "language": "en",
+        "tags": [
+          "mother-s-day",
+          "mother's day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/mother-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Mother's Day"
+      },
+      {
+        "id": "auto_surdas-jayanti_gu_v1",
+        "title": "Surdas Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "surdas-jayanti",
+        "language": "gu",
+        "tags": [
+          "surdas-jayanti",
+          "surdas jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/surdas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Surdas Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_surdas-jayanti_hi_v1",
+        "title": "Surdas Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "surdas-jayanti",
+        "language": "hi",
+        "tags": [
+          "surdas-jayanti",
+          "surdas jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/surdas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Surdas Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_surdas-jayanti_en_v1",
+        "title": "Surdas Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "surdas-jayanti",
+        "language": "en",
+        "tags": [
+          "surdas-jayanti",
+          "surdas jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764964/digitalpost/festivals/surdas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Surdas Jayanti"
+      },
+      {
+        "id": "auto_bakrid_hi_v1",
+        "title": "Bakrid शुभकामना",
+        "category": "Festival",
+        "festivalKey": "bakrid",
+        "language": "hi",
+        "tags": [
+          "bakrid",
+          "festival",
+          "hi",
+          "eid",
+          "adha",
+          "sacrifice"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bakrid_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "बकरीद मुबारक"
+      },
+      {
+        "id": "auto_bakrid_en_v1",
+        "title": "Bakrid Greeting",
+        "category": "Festival",
+        "festivalKey": "bakrid",
+        "language": "en",
+        "tags": [
+          "bakrid",
+          "festival",
+          "en",
+          "eid",
+          "adha",
+          "sacrifice"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bakrid_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Bakrid Mubarak"
+      },
+      {
+        "id": "auto_bakrid_gu_v1",
+        "title": "Bakrid શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "bakrid",
+        "language": "gu",
+        "tags": [
+          "bakrid",
+          "festival",
+          "gu",
+          "eid",
+          "adha",
+          "sacrifice"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bakrid_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "બકરીદ મુબારક"
+      },
+      {
+        "id": "auto_buddha-purnima_hi_v1",
+        "title": "Buddha Purnima शुभकामना",
+        "category": "Festival",
+        "festivalKey": "buddha-purnima",
+        "language": "hi",
+        "tags": [
+          "buddha-purnima",
+          "buddha purnima",
+          "festival",
+          "hi",
+          "buddhism",
+          "peace",
+          "enlightenment"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/buddha-purnima_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "बुद्ध पूर्णिमा की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_buddha-purnima_en_v1",
+        "title": "Buddha Purnima Greeting",
+        "category": "Festival",
+        "festivalKey": "buddha-purnima",
+        "language": "en",
+        "tags": [
+          "buddha-purnima",
+          "buddha purnima",
+          "festival",
+          "en",
+          "buddhism",
+          "peace",
+          "enlightenment"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/buddha-purnima_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Buddha Purnima"
+      },
+      {
+        "id": "auto_buddha-purnima_gu_v1",
+        "title": "Buddha Purnima શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "buddha-purnima",
+        "language": "gu",
+        "tags": [
+          "buddha-purnima",
+          "buddha purnima",
+          "festival",
+          "gu",
+          "buddhism",
+          "peace",
+          "enlightenment"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/buddha-purnima_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "બુદ્ધ પૂર્ણિમાની હાર્દિક શુભેચ્છા"
+      },
+      {
+        "id": "auto_world-no-tobacco-day_en_v1",
+        "title": "World No Tobacco Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "world-no-tobacco-day",
+        "language": "en",
+        "tags": [
+          "world-no-tobacco-day",
+          "world no tobacco day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-no-tobacco-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy World No Tobacco Day"
+      },
+      {
+        "id": "auto_world-no-tobacco-day_hi_v1",
+        "title": "World No Tobacco Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "world-no-tobacco-day",
+        "language": "hi",
+        "tags": [
+          "world-no-tobacco-day",
+          "world no tobacco day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-no-tobacco-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World No Tobacco Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_world-no-tobacco-day_gu_v1",
+        "title": "World No Tobacco Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "world-no-tobacco-day",
+        "language": "gu",
+        "tags": [
+          "world-no-tobacco-day",
+          "world no tobacco day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-no-tobacco-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World No Tobacco Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_world-environment-day_en_v1",
+        "title": "World Environment Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "world-environment-day",
+        "language": "en",
+        "tags": [
+          "world-environment-day",
+          "world environment day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-environment-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy World Environment Day"
+      },
+      {
+        "id": "auto_world-environment-day_hi_v1",
+        "title": "World Environment Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "world-environment-day",
+        "language": "hi",
+        "tags": [
+          "world-environment-day",
+          "world environment day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-environment-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World Environment Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_world-environment-day_gu_v1",
+        "title": "World Environment Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "world-environment-day",
+        "language": "gu",
+        "tags": [
+          "world-environment-day",
+          "world environment day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764970/digitalpost/festivals/world-environment-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "World Environment Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_maharana-pratap-jayanti_en_v1",
+        "title": "Maharana Pratap Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "maharana-pratap-jayanti",
+        "language": "en",
+        "tags": [
+          "maharana-pratap-jayanti",
+          "maharana pratap jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/maharana-pratap-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Maharana Pratap Jayanti"
+      },
+      {
+        "id": "auto_maharana-pratap-jayanti_hi_v1",
+        "title": "Maharana Pratap Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "maharana-pratap-jayanti",
+        "language": "hi",
+        "tags": [
+          "maharana-pratap-jayanti",
+          "maharana pratap jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/maharana-pratap-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maharana Pratap Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_maharana-pratap-jayanti_gu_v1",
+        "title": "Maharana Pratap Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "maharana-pratap-jayanti",
+        "language": "gu",
+        "tags": [
+          "maharana-pratap-jayanti",
+          "maharana pratap jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/maharana-pratap-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maharana Pratap Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_muharram_gu_v1",
+        "title": "Muharram શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "muharram",
+        "language": "gu",
+        "tags": [
+          "muharram",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/muharram_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Muharram ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_muharram_hi_v1",
+        "title": "Muharram शुभकामना",
+        "category": "Festival",
+        "festivalKey": "muharram",
+        "language": "hi",
+        "tags": [
+          "muharram",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/muharram_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Muharram की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_muharram_en_v1",
+        "title": "Muharram Greeting",
+        "category": "Festival",
+        "festivalKey": "muharram",
+        "language": "en",
+        "tags": [
+          "muharram",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/muharram_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Muharram"
+      },
+      {
+        "id": "auto_kabirdas-jayanti_gu_v1",
+        "title": "Kabirdas Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "kabirdas-jayanti",
+        "language": "gu",
+        "tags": [
+          "kabirdas-jayanti",
+          "kabirdas jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764957/digitalpost/festivals/kabirdas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Kabirdas Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_kabirdas-jayanti_hi_v1",
+        "title": "Kabirdas Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "kabirdas-jayanti",
+        "language": "hi",
+        "tags": [
+          "kabirdas-jayanti",
+          "kabirdas jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764957/digitalpost/festivals/kabirdas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Kabirdas Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_kabirdas-jayanti_en_v1",
+        "title": "Kabirdas Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "kabirdas-jayanti",
+        "language": "en",
+        "tags": [
+          "kabirdas-jayanti",
+          "kabirdas jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764957/digitalpost/festivals/kabirdas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Kabirdas Jayanti"
+      },
+      {
+        "id": "auto_father-s-day_en_v1",
+        "title": "Father's Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "father-s-day",
+        "language": "en",
+        "tags": [
+          "father-s-day",
+          "father's day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764949/digitalpost/festivals/father-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Father's Day"
+      },
+      {
+        "id": "auto_father-s-day_hi_v1",
+        "title": "Father's Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "father-s-day",
+        "language": "hi",
+        "tags": [
+          "father-s-day",
+          "father's day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764949/digitalpost/festivals/father-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Father's Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_father-s-day_gu_v1",
+        "title": "Father's Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "father-s-day",
+        "language": "gu",
+        "tags": [
+          "father-s-day",
+          "father's day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764949/digitalpost/festivals/father-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Father's Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_international-yoga-day_hi_v1",
+        "title": "International Yoga Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "international-yoga-day",
+        "language": "hi",
+        "tags": [
+          "international-yoga-day",
+          "international yoga day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-yoga-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "International Yoga Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_international-yoga-day_en_v1",
+        "title": "International Yoga Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "international-yoga-day",
+        "language": "en",
+        "tags": [
+          "international-yoga-day",
+          "international yoga day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-yoga-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy International Yoga Day"
+      },
+      {
+        "id": "auto_international-yoga-day_gu_v1",
+        "title": "International Yoga Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "international-yoga-day",
+        "language": "gu",
+        "tags": [
+          "international-yoga-day",
+          "international yoga day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/international-yoga-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "International Yoga Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_jagannath-rathyatra_en_v1",
+        "title": "Jagannath Rathyatra Greeting",
+        "category": "Festival",
+        "festivalKey": "jagannath-rathyatra",
+        "language": "en",
+        "tags": [
+          "jagannath-rathyatra",
+          "jagannath rathyatra",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/jagannath-rathyatra_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Jagannath Rathyatra"
+      },
+      {
+        "id": "auto_jagannath-rathyatra_hi_v1",
+        "title": "Jagannath Rathyatra शुभकामना",
+        "category": "Festival",
+        "festivalKey": "jagannath-rathyatra",
+        "language": "hi",
+        "tags": [
+          "jagannath-rathyatra",
+          "jagannath rathyatra",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/jagannath-rathyatra_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Jagannath Rathyatra की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_jagannath-rathyatra_gu_v1",
+        "title": "Jagannath Rathyatra શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "jagannath-rathyatra",
+        "language": "gu",
+        "tags": [
+          "jagannath-rathyatra",
+          "jagannath rathyatra",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/jagannath-rathyatra_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Jagannath Rathyatra ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_guru-purnima_en_v1",
+        "title": "Guru Purnima Greeting",
+        "category": "Festival",
+        "festivalKey": "guru-purnima",
+        "language": "en",
+        "tags": [
+          "guru-purnima",
+          "guru purnima",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-purnima_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Guru Purnima"
+      },
+      {
+        "id": "auto_guru-purnima_hi_v1",
+        "title": "Guru Purnima शुभकामना",
+        "category": "Festival",
+        "festivalKey": "guru-purnima",
+        "language": "hi",
+        "tags": [
+          "guru-purnima",
+          "guru purnima",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-purnima_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Guru Purnima की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_guru-purnima_gu_v1",
+        "title": "Guru Purnima શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "guru-purnima",
+        "language": "gu",
+        "tags": [
+          "guru-purnima",
+          "guru purnima",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-purnima_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Guru Purnima ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_friendship-day_en_v1",
+        "title": "Friendship Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "friendship-day",
+        "language": "en",
+        "tags": [
+          "friendship-day",
+          "friendship day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/friendship-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Friendship Day"
+      },
+      {
+        "id": "auto_friendship-day_hi_v1",
+        "title": "Friendship Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "friendship-day",
+        "language": "hi",
+        "tags": [
+          "friendship-day",
+          "friendship day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/friendship-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Friendship Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_friendship-day_gu_v1",
+        "title": "Friendship Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "friendship-day",
+        "language": "gu",
+        "tags": [
+          "friendship-day",
+          "friendship day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/friendship-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Friendship Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_tulsidas-jayanti_hi_v1",
+        "title": "Tulsidas Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "tulsidas-jayanti",
+        "language": "hi",
+        "tags": [
+          "tulsidas-jayanti",
+          "tulsidas jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/tulsidas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Tulsidas Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_tulsidas-jayanti_gu_v1",
+        "title": "Tulsidas Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "tulsidas-jayanti",
+        "language": "gu",
+        "tags": [
+          "tulsidas-jayanti",
+          "tulsidas jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/tulsidas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Tulsidas Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_tulsidas-jayanti_en_v1",
+        "title": "Tulsidas Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "tulsidas-jayanti",
+        "language": "en",
+        "tags": [
+          "tulsidas-jayanti",
+          "tulsidas jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/tulsidas-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Tulsidas Jayanti"
+      },
+      {
+        "id": "auto_independence-day_hi_v1",
+        "title": "Independence Day शुभकामना",
+        "category": "National",
+        "festivalKey": "independence-day",
+        "language": "hi",
+        "tags": [
+          "independence-day",
+          "independence day",
+          "national",
+          "hi",
+          "freedom",
+          "15-august",
+          "india"
+        ],
+        "backgroundCloudinaryPath": "v1795764954/digitalpost/festivals/independence-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "स्वतंत्रता दिवस की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_independence-day_gu_v1",
+        "title": "Independence Day શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "independence-day",
+        "language": "gu",
+        "tags": [
+          "independence-day",
+          "independence day",
+          "national",
+          "gu",
+          "freedom",
+          "15-august",
+          "india"
+        ],
+        "backgroundCloudinaryPath": "v1795764954/digitalpost/festivals/independence-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "સ્વાતંત્ર્ય દિનની શુભકામના"
+      },
+      {
+        "id": "auto_independence-day_en_v1",
+        "title": "Independence Day Greeting",
+        "category": "National",
+        "festivalKey": "independence-day",
+        "language": "en",
+        "tags": [
+          "independence-day",
+          "independence day",
+          "national",
+          "en",
+          "freedom",
+          "15-august",
+          "india"
+        ],
+        "backgroundCloudinaryPath": "v1795764954/digitalpost/festivals/independence-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Independence Day"
+      },
+      {
+        "id": "auto_eid-e-milad_en_v1",
+        "title": "Eid-e-Milad Greeting",
+        "category": "Festival",
+        "festivalKey": "eid-e-milad",
+        "language": "en",
+        "tags": [
+          "eid-e-milad",
+          "festival",
+          "en",
+          "eid",
+          "milad",
+          "prophet",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/eid-e-milad_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Eid-e-Milad Mubarak"
+      },
+      {
+        "id": "auto_eid-e-milad_hi_v1",
+        "title": "Eid-e-Milad शुभकामना",
+        "category": "Festival",
+        "festivalKey": "eid-e-milad",
+        "language": "hi",
+        "tags": [
+          "eid-e-milad",
+          "festival",
+          "hi",
+          "eid",
+          "milad",
+          "prophet",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/eid-e-milad_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ईद-ए-मिलाद मुबारक"
+      },
+      {
+        "id": "auto_eid-e-milad_gu_v1",
+        "title": "Eid-e-Milad શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "eid-e-milad",
+        "language": "gu",
+        "tags": [
+          "eid-e-milad",
+          "festival",
+          "gu",
+          "eid",
+          "milad",
+          "prophet",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/eid-e-milad_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ઈદ-એ-મિલાદ મુબારક"
+      },
+      {
+        "id": "auto_rakhi_gu_v1",
+        "title": "Rakhi શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "rakhi",
+        "language": "gu",
+        "tags": [
+          "rakhi",
+          "festival",
+          "gu",
+          "raksha-bandhan",
+          "brother-sister",
+          "love"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rakhi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "રક્ષાબંધનની હાર્દિક શુભકામનાઓ"
+      },
+      {
+        "id": "auto_rakhi_hi_v1",
+        "title": "Rakhi शुभकामना",
+        "category": "Festival",
+        "festivalKey": "rakhi",
+        "language": "hi",
+        "tags": [
+          "rakhi",
+          "festival",
+          "hi",
+          "raksha-bandhan",
+          "brother-sister",
+          "love"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rakhi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "रक्षाबंधन की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_rakhi_en_v1",
+        "title": "Rakhi Greeting",
+        "category": "Festival",
+        "festivalKey": "rakhi",
+        "language": "en",
+        "tags": [
+          "rakhi",
+          "festival",
+          "en",
+          "raksha-bandhan",
+          "brother-sister",
+          "love"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/rakhi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Raksha Bandhan"
+      },
+      {
+        "id": "auto_janmashtami_en_v1",
+        "title": "Krishna Janmashtami Greeting",
+        "category": "Festival",
+        "festivalKey": "janmashtami",
+        "language": "en",
+        "tags": [
+          "janmashtami",
+          "krishna janmashtami",
+          "festival",
+          "en",
+          "krishna",
+          "dahi-handi",
+          "kanha"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/janmashtami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Krishna Janmashtami"
+      },
+      {
+        "id": "auto_janmashtami_hi_v1",
+        "title": "Krishna Janmashtami शुभकामना",
+        "category": "Festival",
+        "festivalKey": "janmashtami",
+        "language": "hi",
+        "tags": [
+          "janmashtami",
+          "krishna janmashtami",
+          "festival",
+          "hi",
+          "krishna",
+          "dahi-handi",
+          "kanha"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/janmashtami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "श्री कृष्ण जन्माष्टमी की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_janmashtami_gu_v1",
+        "title": "Krishna Janmashtami શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "janmashtami",
+        "language": "gu",
+        "tags": [
+          "janmashtami",
+          "krishna janmashtami",
+          "festival",
+          "gu",
+          "krishna",
+          "dahi-handi",
+          "kanha"
+        ],
+        "backgroundCloudinaryPath": "v1795764955/digitalpost/festivals/janmashtami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "શ્રી કૃષ્ણ જન્માષ્ટમીની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_ganesh-chaturthi_gu_v1",
+        "title": "Ganesh Chaturthi શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "ganesh-chaturthi",
+        "language": "gu",
+        "tags": [
+          "ganesh-chaturthi",
+          "ganesh chaturthi",
+          "festival",
+          "gu",
+          "ganpati-bappa",
+          "vinayaka",
+          "modak"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/ganesh-chaturthi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ગણેશ ચતુર્થીની હાર્દિક શુભકામનાઓ"
+      },
+      {
+        "id": "auto_ganesh-chaturthi_hi_v1",
+        "title": "Ganesh Chaturthi शुभकामना",
+        "category": "Festival",
+        "festivalKey": "ganesh-chaturthi",
+        "language": "hi",
+        "tags": [
+          "ganesh-chaturthi",
+          "ganesh chaturthi",
+          "festival",
+          "hi",
+          "ganpati-bappa",
+          "vinayaka",
+          "modak"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/ganesh-chaturthi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "गणेश चतुर्थी की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_ganesh-chaturthi_en_v1",
+        "title": "Ganesh Chaturthi Greeting",
+        "category": "Festival",
+        "festivalKey": "ganesh-chaturthi",
+        "language": "en",
+        "tags": [
+          "ganesh-chaturthi",
+          "ganesh chaturthi",
+          "festival",
+          "en",
+          "ganpati-bappa",
+          "vinayaka",
+          "modak"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/ganesh-chaturthi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Ganesh Chaturthi"
+      },
+      {
+        "id": "auto_teachers-day_hi_v1",
+        "title": "Teachers' Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "teachers-day",
+        "language": "hi",
+        "tags": [
+          "teachers-day",
+          "teachers' day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/teachers-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Teachers' Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_teachers-day_en_v1",
+        "title": "Teachers' Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "teachers-day",
+        "language": "en",
+        "tags": [
+          "teachers-day",
+          "teachers' day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/teachers-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Teachers' Day"
+      },
+      {
+        "id": "auto_teachers-day_gu_v1",
+        "title": "Teachers' Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "teachers-day",
+        "language": "gu",
+        "tags": [
+          "teachers-day",
+          "teachers' day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/teachers-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Teachers' Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_onam_en_v1",
+        "title": "Onam Greeting",
+        "category": "Festival",
+        "festivalKey": "onam",
+        "language": "en",
+        "tags": [
+          "onam",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/onam_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Onam"
+      },
+      {
+        "id": "auto_onam_hi_v1",
+        "title": "Onam शुभकामना",
+        "category": "Festival",
+        "festivalKey": "onam",
+        "language": "hi",
+        "tags": [
+          "onam",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/onam_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Onam की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_onam_gu_v1",
+        "title": "Onam શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "onam",
+        "language": "gu",
+        "tags": [
+          "onam",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764962/digitalpost/festivals/onam_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Onam ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_hindi-diwas_en_v1",
+        "title": "Hindi Diwas Greeting",
+        "category": "Awareness",
+        "festivalKey": "hindi-diwas",
+        "language": "en",
+        "tags": [
+          "hindi-diwas",
+          "hindi diwas",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/hindi-diwas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Hindi Diwas"
+      },
+      {
+        "id": "auto_hindi-diwas_hi_v1",
+        "title": "Hindi Diwas शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "hindi-diwas",
+        "language": "hi",
+        "tags": [
+          "hindi-diwas",
+          "hindi diwas",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/hindi-diwas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Hindi Diwas की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_hindi-diwas_gu_v1",
+        "title": "Hindi Diwas શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "hindi-diwas",
+        "language": "gu",
+        "tags": [
+          "hindi-diwas",
+          "hindi diwas",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/hindi-diwas_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Hindi Diwas ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_engineer-s-day_hi_v1",
+        "title": "Engineer's Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "engineer-s-day",
+        "language": "hi",
+        "tags": [
+          "engineer-s-day",
+          "engineer's day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/engineer-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Engineer's Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_engineer-s-day_en_v1",
+        "title": "Engineer's Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "engineer-s-day",
+        "language": "en",
+        "tags": [
+          "engineer-s-day",
+          "engineer's day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/engineer-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Engineer's Day"
+      },
+      {
+        "id": "auto_engineer-s-day_gu_v1",
+        "title": "Engineer's Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "engineer-s-day",
+        "language": "gu",
+        "tags": [
+          "engineer-s-day",
+          "engineer's day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764947/digitalpost/festivals/engineer-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Engineer's Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_autumnal-equinox_en_v1",
+        "title": "Autumnal Equinox Greeting",
+        "category": "Festival",
+        "festivalKey": "autumnal-equinox",
+        "language": "en",
+        "tags": [
+          "autumnal-equinox",
+          "autumnal equinox",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/autumnal-equinox_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Autumnal Equinox"
+      },
+      {
+        "id": "auto_autumnal-equinox_hi_v1",
+        "title": "Autumnal Equinox शुभकामना",
+        "category": "Festival",
+        "festivalKey": "autumnal-equinox",
+        "language": "hi",
+        "tags": [
+          "autumnal-equinox",
+          "autumnal equinox",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/autumnal-equinox_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Autumnal Equinox की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_autumnal-equinox_gu_v1",
+        "title": "Autumnal Equinox શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "autumnal-equinox",
+        "language": "gu",
+        "tags": [
+          "autumnal-equinox",
+          "autumnal equinox",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/autumnal-equinox_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Autumnal Equinox ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_maharaja-agrasen-jayanti_en_v1",
+        "title": "Maharaja Agrasen Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "maharaja-agrasen-jayanti",
+        "language": "en",
+        "tags": [
+          "maharaja-agrasen-jayanti",
+          "maharaja agrasen jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/maharaja-agrasen-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Maharaja Agrasen Jayanti"
+      },
+      {
+        "id": "auto_maharaja-agrasen-jayanti_hi_v1",
+        "title": "Maharaja Agrasen Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "maharaja-agrasen-jayanti",
+        "language": "hi",
+        "tags": [
+          "maharaja-agrasen-jayanti",
+          "maharaja agrasen jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/maharaja-agrasen-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maharaja Agrasen Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_maharaja-agrasen-jayanti_gu_v1",
+        "title": "Maharaja Agrasen Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "maharaja-agrasen-jayanti",
+        "language": "gu",
+        "tags": [
+          "maharaja-agrasen-jayanti",
+          "maharaja agrasen jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/maharaja-agrasen-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maharaja Agrasen Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_gandhi-jayanti_en_v1",
+        "title": "Gandhi Jayanti Greeting",
+        "category": "National",
+        "festivalKey": "gandhi-jayanti",
+        "language": "en",
+        "tags": [
+          "gandhi-jayanti",
+          "gandhi jayanti",
+          "national",
+          "en",
+          "bapu",
+          "non-violence",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Gandhi Jayanti"
+      },
+      {
+        "id": "auto_gandhi-jayanti_hi_v1",
+        "title": "Gandhi Jayanti शुभकामना",
+        "category": "National",
+        "festivalKey": "gandhi-jayanti",
+        "language": "hi",
+        "tags": [
+          "gandhi-jayanti",
+          "gandhi jayanti",
+          "national",
+          "hi",
+          "bapu",
+          "non-violence",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "गांधी जयंती पर शत्-शत् नमन"
+      },
+      {
+        "id": "auto_gandhi-jayanti_gu_v1",
+        "title": "Gandhi Jayanti શુભેચ્છા",
+        "category": "National",
+        "festivalKey": "gandhi-jayanti",
+        "language": "gu",
+        "tags": [
+          "gandhi-jayanti",
+          "gandhi jayanti",
+          "national",
+          "gu",
+          "bapu",
+          "non-violence",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764948/digitalpost/festivals/gandhi-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ગાંધી જયંતીની શુભકામનાઓ"
+      },
+      {
+        "id": "auto_navratri_gu_v1",
+        "title": "Durga Ashtami શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "navratri",
+        "language": "gu",
+        "tags": [
+          "navratri",
+          "durga ashtami",
+          "festival",
+          "gu",
+          "durga-ashtami",
+          "garba",
+          "dandiya",
+          "ambemaa"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/navratri_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "નવરાત્રિ અને દુર્ગાષ્ટમીની શુભકામના"
+      },
+      {
+        "id": "auto_navratri_hi_v1",
+        "title": "Durga Ashtami शुभकामना",
+        "category": "Festival",
+        "festivalKey": "navratri",
+        "language": "hi",
+        "tags": [
+          "navratri",
+          "durga ashtami",
+          "festival",
+          "hi",
+          "durga-ashtami",
+          "garba",
+          "dandiya",
+          "ambemaa"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/navratri_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "नवरात्रि एवं दुर्गा अष्टमी की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_navratri_en_v1",
+        "title": "Durga Ashtami Greeting",
+        "category": "Festival",
+        "festivalKey": "navratri",
+        "language": "en",
+        "tags": [
+          "navratri",
+          "durga ashtami",
+          "festival",
+          "en",
+          "durga-ashtami",
+          "garba",
+          "dandiya",
+          "ambemaa"
+        ],
+        "backgroundCloudinaryPath": "v1795764961/digitalpost/festivals/navratri_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Navratri & Durga Ashtami"
+      },
+      {
+        "id": "auto_maha-navami_hi_v1",
+        "title": "Maha Navami शुभकामना",
+        "category": "Festival",
+        "festivalKey": "maha-navami",
+        "language": "hi",
+        "tags": [
+          "maha-navami",
+          "maha navami",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/maha-navami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maha Navami की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_maha-navami_gu_v1",
+        "title": "Maha Navami શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "maha-navami",
+        "language": "gu",
+        "tags": [
+          "maha-navami",
+          "maha navami",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/maha-navami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Maha Navami ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_maha-navami_en_v1",
+        "title": "Maha Navami Greeting",
+        "category": "Festival",
+        "festivalKey": "maha-navami",
+        "language": "en",
+        "tags": [
+          "maha-navami",
+          "maha navami",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/maha-navami_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Maha Navami"
+      },
+      {
+        "id": "auto_dussehra_gu_v1",
+        "title": "Dussehra શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "dussehra",
+        "language": "gu",
+        "tags": [
+          "dussehra",
+          "festival",
+          "gu",
+          "vijayadashami",
+          "victory",
+          "ram"
+        ],
+        "backgroundCloudinaryPath": "v1795764946/digitalpost/festivals/dussehra_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "વિજયાદશમી (દશેરા) ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_dussehra_hi_v1",
+        "title": "Dussehra शुभकामना",
+        "category": "Festival",
+        "festivalKey": "dussehra",
+        "language": "hi",
+        "tags": [
+          "dussehra",
+          "festival",
+          "hi",
+          "vijayadashami",
+          "victory",
+          "ram"
+        ],
+        "backgroundCloudinaryPath": "v1795764946/digitalpost/festivals/dussehra_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "विजयादशमी (दशहरा) की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_dussehra_en_v1",
+        "title": "Dussehra Greeting",
+        "category": "Festival",
+        "festivalKey": "dussehra",
+        "language": "en",
+        "tags": [
+          "dussehra",
+          "festival",
+          "en",
+          "vijayadashami",
+          "victory",
+          "ram"
+        ],
+        "backgroundCloudinaryPath": "v1795764946/digitalpost/festivals/dussehra_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Dussehra & Vijayadashami"
+      },
+      {
+        "id": "auto_madhvacharya-jayanti_en_v1",
+        "title": "Madhvacharya Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "madhvacharya-jayanti",
+        "language": "en",
+        "tags": [
+          "madhvacharya-jayanti",
+          "madhvacharya jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/madhvacharya-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Madhvacharya Jayanti"
+      },
+      {
+        "id": "auto_madhvacharya-jayanti_hi_v1",
+        "title": "Madhvacharya Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "madhvacharya-jayanti",
+        "language": "hi",
+        "tags": [
+          "madhvacharya-jayanti",
+          "madhvacharya jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/madhvacharya-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Madhvacharya Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_madhvacharya-jayanti_gu_v1",
+        "title": "Madhvacharya Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "madhvacharya-jayanti",
+        "language": "gu",
+        "tags": [
+          "madhvacharya-jayanti",
+          "madhvacharya jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764959/digitalpost/festivals/madhvacharya-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Madhvacharya Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_meerabai-jayanti_hi_v1",
+        "title": "Meerabai Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "meerabai-jayanti",
+        "language": "hi",
+        "tags": [
+          "meerabai-jayanti",
+          "meerabai jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/meerabai-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Meerabai Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_meerabai-jayanti_gu_v1",
+        "title": "Meerabai Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "meerabai-jayanti",
+        "language": "gu",
+        "tags": [
+          "meerabai-jayanti",
+          "meerabai jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/meerabai-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Meerabai Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_meerabai-jayanti_en_v1",
+        "title": "Meerabai Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "meerabai-jayanti",
+        "language": "en",
+        "tags": [
+          "meerabai-jayanti",
+          "meerabai jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/meerabai-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Meerabai Jayanti"
+      },
+      {
+        "id": "auto_karwa-chauth_en_v1",
+        "title": "Karwa Chauth Greeting",
+        "category": "Festival",
+        "festivalKey": "karwa-chauth",
+        "language": "en",
+        "tags": [
+          "karwa-chauth",
+          "karwa chauth",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/karwa-chauth_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Karwa Chauth"
+      },
+      {
+        "id": "auto_karwa-chauth_hi_v1",
+        "title": "Karwa Chauth शुभकामना",
+        "category": "Festival",
+        "festivalKey": "karwa-chauth",
+        "language": "hi",
+        "tags": [
+          "karwa-chauth",
+          "karwa chauth",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/karwa-chauth_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Karwa Chauth की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_karwa-chauth_gu_v1",
+        "title": "Karwa Chauth શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "karwa-chauth",
+        "language": "gu",
+        "tags": [
+          "karwa-chauth",
+          "karwa chauth",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764958/digitalpost/festivals/karwa-chauth_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Karwa Chauth ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_narak-chaturdashi_gu_v1",
+        "title": "Narak Chaturdashi શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "narak-chaturdashi",
+        "language": "gu",
+        "tags": [
+          "narak-chaturdashi",
+          "narak chaturdashi",
+          "festival",
+          "gu",
+          "kali-chaudas",
+          "diwali"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/narak-chaturdashi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "કાળી ચૌદશની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_narak-chaturdashi_en_v1",
+        "title": "Narak Chaturdashi Greeting",
+        "category": "Festival",
+        "festivalKey": "narak-chaturdashi",
+        "language": "en",
+        "tags": [
+          "narak-chaturdashi",
+          "narak chaturdashi",
+          "festival",
+          "en",
+          "kali-chaudas",
+          "diwali"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/narak-chaturdashi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Kali Chaudas"
+      },
+      {
+        "id": "auto_narak-chaturdashi_hi_v1",
+        "title": "Narak Chaturdashi शुभकामना",
+        "category": "Festival",
+        "festivalKey": "narak-chaturdashi",
+        "language": "hi",
+        "tags": [
+          "narak-chaturdashi",
+          "narak chaturdashi",
+          "festival",
+          "hi",
+          "kali-chaudas",
+          "diwali"
+        ],
+        "backgroundCloudinaryPath": "v1795764960/digitalpost/festivals/narak-chaturdashi_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "नरक चतुर्दशी की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_diwali_en_v1",
+        "title": "Diwali Greeting",
+        "category": "Festival",
+        "festivalKey": "diwali",
+        "language": "en",
+        "tags": [
+          "diwali",
+          "festival",
+          "en",
+          "deepavali",
+          "lights",
+          "lakshmi"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/diwali_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Diwali"
+      },
+      {
+        "id": "auto_diwali_hi_v1",
+        "title": "Diwali शुभकामना",
+        "category": "Festival",
+        "festivalKey": "diwali",
+        "language": "hi",
+        "tags": [
+          "diwali",
+          "festival",
+          "hi",
+          "deepavali",
+          "lights",
+          "lakshmi"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/diwali_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "शुभ दीपावली"
+      },
+      {
+        "id": "auto_diwali_gu_v1",
+        "title": "Diwali શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "diwali",
+        "language": "gu",
+        "tags": [
+          "diwali",
+          "festival",
+          "gu",
+          "deepavali",
+          "lights",
+          "lakshmi"
+        ],
+        "backgroundCloudinaryPath": "v1795764945/digitalpost/festivals/diwali_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "શુભ દિવાળી"
+      },
+      {
+        "id": "auto_govardhan-puja_gu_v1",
+        "title": "Govardhan Puja શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "govardhan-puja",
+        "language": "gu",
+        "tags": [
+          "govardhan-puja",
+          "govardhan puja",
+          "festival",
+          "gu",
+          "govardhan",
+          "annakut",
+          "krishna",
+          "puja"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/govardhan-puja_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ગોવર્ધન પૂજા અને અન્નકૂટ દર્શન"
+      },
+      {
+        "id": "auto_govardhan-puja_en_v1",
+        "title": "Govardhan Puja Greeting",
+        "category": "Festival",
+        "festivalKey": "govardhan-puja",
+        "language": "en",
+        "tags": [
+          "govardhan-puja",
+          "govardhan puja",
+          "festival",
+          "en",
+          "govardhan",
+          "annakut",
+          "krishna",
+          "puja"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/govardhan-puja_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Govardhan Puja & Annakut"
+      },
+      {
+        "id": "auto_govardhan-puja_hi_v1",
+        "title": "Govardhan Puja शुभकामना",
+        "category": "Festival",
+        "festivalKey": "govardhan-puja",
+        "language": "hi",
+        "tags": [
+          "govardhan-puja",
+          "govardhan puja",
+          "festival",
+          "hi",
+          "govardhan",
+          "annakut",
+          "krishna",
+          "puja"
+        ],
+        "backgroundCloudinaryPath": "v1795764950/digitalpost/festivals/govardhan-puja_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "गोवर्धन पूजा एवं अन्नकूट की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_bhai-dooj_gu_v1",
+        "title": "Bhaiya Dooj શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "bhai-dooj",
+        "language": "gu",
+        "tags": [
+          "bhai-dooj",
+          "bhaiya dooj",
+          "festival",
+          "gu",
+          "siblings",
+          "bhaiya-dooj",
+          "family"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bhai-dooj_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ભાઈબીજની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_bhai-dooj_hi_v1",
+        "title": "Bhaiya Dooj शुभकामना",
+        "category": "Festival",
+        "festivalKey": "bhai-dooj",
+        "language": "hi",
+        "tags": [
+          "bhai-dooj",
+          "bhaiya dooj",
+          "festival",
+          "hi",
+          "siblings",
+          "bhaiya-dooj",
+          "family"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bhai-dooj_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "भाई दूज की शुभकामनाएँ"
+      },
+      {
+        "id": "auto_bhai-dooj_en_v1",
+        "title": "Bhaiya Dooj Greeting",
+        "category": "Festival",
+        "festivalKey": "bhai-dooj",
+        "language": "en",
+        "tags": [
+          "bhai-dooj",
+          "bhaiya dooj",
+          "festival",
+          "en",
+          "siblings",
+          "bhaiya-dooj",
+          "family"
+        ],
+        "backgroundCloudinaryPath": "v1795764943/digitalpost/festivals/bhai-dooj_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Bhai Dooj"
+      },
+      {
+        "id": "auto_chhath-puja_en_v1",
+        "title": "Chhath Puja Greeting",
+        "category": "Festival",
+        "festivalKey": "chhath-puja",
+        "language": "en",
+        "tags": [
+          "chhath-puja",
+          "chhath puja",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/chhath-puja_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Chhath Puja"
+      },
+      {
+        "id": "auto_chhath-puja_gu_v1",
+        "title": "Chhath Puja શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "chhath-puja",
+        "language": "gu",
+        "tags": [
+          "chhath-puja",
+          "chhath puja",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/chhath-puja_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Chhath Puja ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_chhath-puja_hi_v1",
+        "title": "Chhath Puja शुभकामना",
+        "category": "Festival",
+        "festivalKey": "chhath-puja",
+        "language": "hi",
+        "tags": [
+          "chhath-puja",
+          "chhath puja",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/chhath-puja_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Chhath Puja की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_children-s-day_hi_v1",
+        "title": "Children's Day शुभकामना",
+        "category": "Awareness",
+        "festivalKey": "children-s-day",
+        "language": "hi",
+        "tags": [
+          "children-s-day",
+          "children's day",
+          "awareness",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/children-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Children's Day की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_children-s-day_gu_v1",
+        "title": "Children's Day શુભેચ્છા",
+        "category": "Awareness",
+        "festivalKey": "children-s-day",
+        "language": "gu",
+        "tags": [
+          "children-s-day",
+          "children's day",
+          "awareness",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/children-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Children's Day ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_children-s-day_en_v1",
+        "title": "Children's Day Greeting",
+        "category": "Awareness",
+        "festivalKey": "children-s-day",
+        "language": "en",
+        "tags": [
+          "children-s-day",
+          "children's day",
+          "awareness",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/children-s-day_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Children's Day"
+      },
+      {
+        "id": "auto_guru-gobind-singh-jayanti_gu_v1",
+        "title": "Guru Gobind Singh Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "guru-gobind-singh-jayanti",
+        "language": "gu",
+        "tags": [
+          "guru-gobind-singh-jayanti",
+          "guru gobind singh jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-gobind-singh-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Guru Gobind Singh Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_guru-gobind-singh-jayanti_hi_v1",
+        "title": "Guru Gobind Singh Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "guru-gobind-singh-jayanti",
+        "language": "hi",
+        "tags": [
+          "guru-gobind-singh-jayanti",
+          "guru gobind singh jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-gobind-singh-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Guru Gobind Singh Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_guru-gobind-singh-jayanti_en_v1",
+        "title": "Guru Gobind Singh Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "guru-gobind-singh-jayanti",
+        "language": "en",
+        "tags": [
+          "guru-gobind-singh-jayanti",
+          "guru gobind singh jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-gobind-singh-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Guru Gobind Singh Jayanti"
+      },
+      {
+        "id": "auto_chaitanya-mahaprabhu-jayanti_en_v1",
+        "title": "Chaitanya Mahaprabhu Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "chaitanya-mahaprabhu-jayanti",
+        "language": "en",
+        "tags": [
+          "chaitanya-mahaprabhu-jayanti",
+          "chaitanya mahaprabhu jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/chaitanya-mahaprabhu-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Chaitanya Mahaprabhu Jayanti"
+      },
+      {
+        "id": "auto_chaitanya-mahaprabhu-jayanti_hi_v1",
+        "title": "Chaitanya Mahaprabhu Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "chaitanya-mahaprabhu-jayanti",
+        "language": "hi",
+        "tags": [
+          "chaitanya-mahaprabhu-jayanti",
+          "chaitanya mahaprabhu jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/chaitanya-mahaprabhu-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Chaitanya Mahaprabhu Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_chaitanya-mahaprabhu-jayanti_gu_v1",
+        "title": "Chaitanya Mahaprabhu Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "chaitanya-mahaprabhu-jayanti",
+        "language": "gu",
+        "tags": [
+          "chaitanya-mahaprabhu-jayanti",
+          "chaitanya mahaprabhu jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764944/digitalpost/festivals/chaitanya-mahaprabhu-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Chaitanya Mahaprabhu Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_vallabhacharya-jayanti_gu_v1",
+        "title": "Vallabhacharya Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "vallabhacharya-jayanti",
+        "language": "gu",
+        "tags": [
+          "vallabhacharya-jayanti",
+          "vallabhacharya jayanti",
+          "festival",
+          "gu",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/vallabhacharya-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Vallabhacharya Jayanti ની હાર્દિક શુભકામના"
+      },
+      {
+        "id": "auto_vallabhacharya-jayanti_hi_v1",
+        "title": "Vallabhacharya Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "vallabhacharya-jayanti",
+        "language": "hi",
+        "tags": [
+          "vallabhacharya-jayanti",
+          "vallabhacharya jayanti",
+          "festival",
+          "hi",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/vallabhacharya-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Vallabhacharya Jayanti की हार्दिक शुभकामनाएँ"
+      },
+      {
+        "id": "auto_vallabhacharya-jayanti_en_v1",
+        "title": "Vallabhacharya Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "vallabhacharya-jayanti",
+        "language": "en",
+        "tags": [
+          "vallabhacharya-jayanti",
+          "vallabhacharya jayanti",
+          "festival",
+          "en",
+          "celebration"
+        ],
+        "backgroundCloudinaryPath": "v1795764966/digitalpost/festivals/vallabhacharya-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Vallabhacharya Jayanti"
+      },
+      {
+        "id": "auto_guru-nanak-jayanti_hi_v1",
+        "title": "Guru Nanak Jayanti शुभकामना",
+        "category": "Festival",
+        "festivalKey": "guru-nanak-jayanti",
+        "language": "hi",
+        "tags": [
+          "guru-nanak-jayanti",
+          "guru nanak jayanti",
+          "festival",
+          "hi",
+          "guru-nanak",
+          "gurpurab",
+          "sikh",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-nanak-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "गुरु नानक जयंती की लख लख बधाई"
+      },
+      {
+        "id": "auto_guru-nanak-jayanti_gu_v1",
+        "title": "Guru Nanak Jayanti શુભેચ્છા",
+        "category": "Festival",
+        "festivalKey": "guru-nanak-jayanti",
+        "language": "gu",
+        "tags": [
+          "guru-nanak-jayanti",
+          "guru nanak jayanti",
+          "festival",
+          "gu",
+          "guru-nanak",
+          "gurpurab",
+          "sikh",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-nanak-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "ગુરુ નાનક જયંતીની હાર્દિક શુભેચ્છા"
+      },
+      {
+        "id": "auto_guru-nanak-jayanti_en_v1",
+        "title": "Guru Nanak Jayanti Greeting",
+        "category": "Festival",
+        "festivalKey": "guru-nanak-jayanti",
+        "language": "en",
+        "tags": [
+          "guru-nanak-jayanti",
+          "guru nanak jayanti",
+          "festival",
+          "en",
+          "guru-nanak",
+          "gurpurab",
+          "sikh",
+          "peace"
+        ],
+        "backgroundCloudinaryPath": "v1795764951/digitalpost/festivals/guru-nanak-jayanti_v1.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": "Happy Guru Nanak Jayanti"
+      }
+    ]
+  }
+}

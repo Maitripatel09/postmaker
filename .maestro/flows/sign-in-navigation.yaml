@@ -1,0 +1,22 @@
+appId: com.digitalpost
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "WELCOME TO IIQT DIGITAL CONTENT"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Open debugger to view warnings."
+    commands:
+      - tapOn:
+          point: "92%,92%"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 15000
+- assertVisible: "Enter your email"
+- assertVisible: "Enter 6 digit password"
+- assertVisible: "Forgot Password?"
+- takeScreenshot: "sign-in-screen"

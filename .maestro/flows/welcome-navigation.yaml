@@ -1,0 +1,16 @@
+appId: com.digitalpost
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "WELCOME TO IIQT DIGITAL CONTENT"
+    timeout: 60000
+- assertVisible: "WELCOME TO IIQT DIGITAL CONTENT"
+- assertVisible: "Get Started"
+- takeScreenshot: "welcome-screen"
+- tapOn: "Get Started"
+- waitForAnimationToEnd
+- assertVisible: "Create Account"
+- assertVisible: "Enter your full name"
+- takeScreenshot: "create-account-screen"

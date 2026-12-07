@@ -1,0 +1,985 @@
+{
+  "version": 1,
+  "stickers": {
+    "categories": [
+      { "id": "festivals", "name": "Festivals", "emoji": "🪔" },
+      { "id": "business", "name": "Business", "emoji": "💼" },
+      { "id": "celebration", "name": "Celebration", "emoji": "🎉" },
+      { "id": "decorative", "name": "Decorative", "emoji": "✨" },
+      { "id": "social", "name": "Social", "emoji": "👍" },
+      { "id": "morning", "name": "Good Morning", "emoji": "🌅" },
+      { "id": "thankyou", "name": "Thank You", "emoji": "🙏" }
+    ],
+    "items": [
+      {
+        "id": "s001",
+        "name": "Diwali Diya",
+        "category": "festivals",
+        "tags": ["diwali", "festival", "lamp", "light"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "diya-lamp"
+      },
+      {
+        "id": "s002",
+        "name": "Golden Diya",
+        "category": "festivals",
+        "tags": ["diwali", "lamp", "festival"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "diya-lamp"
+      },
+      {
+        "id": "s003",
+        "name": "Firecracker",
+        "category": "festivals",
+        "tags": ["diwali", "firecracker", "cracker", "celebration"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "firecracker"
+      },
+      {
+        "id": "s004",
+        "name": "Sparkler",
+        "category": "festivals",
+        "tags": ["sparkler", "diwali", "light"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "sparkler"
+      },
+      {
+        "id": "s005",
+        "name": "Festive Popper",
+        "category": "festivals",
+        "tags": ["popper", "festival", "party"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "party-popper"
+      },
+      {
+        "id": "s006",
+        "name": "Auspicious Kalash",
+        "category": "festivals",
+        "tags": ["kalash", "pooja", "auspicious", "hindu"],
+        "source": "iconify",
+        "set": "openmoji",
+        "icon": "kalash"
+      },
+      {
+        "id": "s007",
+        "name": "Sacred Temple",
+        "category": "festivals",
+        "tags": ["temple", "mandir", "hindu", "worship"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "hindu-temple"
+      },
+      {
+        "id": "s008",
+        "name": "Divine Om",
+        "category": "festivals",
+        "tags": ["om", "spiritual", "peace", "blessing"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "om"
+      },
+      {
+        "id": "s009",
+        "name": "Briefcase",
+        "category": "business",
+        "tags": ["business", "work", "corporate", "office"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "briefcase"
+      },
+      {
+        "id": "s010",
+        "name": "Sales Growth",
+        "category": "business",
+        "tags": ["sales", "chart", "growth", "profit"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "sales-performance"
+      },
+      {
+        "id": "s011",
+        "name": "Online Shop",
+        "category": "business",
+        "tags": ["shop", "store", "ecommerce", "shopping"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "shop"
+      },
+      {
+        "id": "s012",
+        "name": "Secure Payment",
+        "category": "business",
+        "tags": ["payment", "money", "transaction", "cash"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "money-transfer"
+      },
+      {
+        "id": "s013",
+        "name": "Customer Support",
+        "category": "business",
+        "tags": ["support", "help", "agent", "service"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "customer-support"
+      },
+      {
+        "id": "s014",
+        "name": "Verified Check",
+        "category": "business",
+        "tags": ["verified", "check", "trust", "badge"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "checkmark"
+      },
+      {
+        "id": "s015",
+        "name": "5 Star Rating",
+        "category": "business",
+        "tags": ["star", "rating", "review", "quality"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "rating"
+      },
+      {
+        "id": "s016",
+        "name": "Contact Call",
+        "category": "business",
+        "tags": ["phone", "call", "contact", "support"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "phone"
+      },
+      {
+        "id": "s017",
+        "name": "Festive Balloons",
+        "category": "celebration",
+        "tags": ["balloon", "celebration", "party"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "balloon"
+      },
+      {
+        "id": "s018",
+        "name": "Gift Box",
+        "category": "celebration",
+        "tags": ["gift", "present", "box", "surprise"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "wrapped-gift"
+      },
+      {
+        "id": "s019",
+        "name": "Birthday Cake",
+        "category": "celebration",
+        "tags": ["cake", "birthday", "party", "sweet"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "birthday-cake"
+      },
+      {
+        "id": "s020",
+        "name": "Confetti Ball",
+        "category": "celebration",
+        "tags": ["confetti", "party", "celebration"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "confetti-ball"
+      },
+      {
+        "id": "s021",
+        "name": "Cheers Glasses",
+        "category": "celebration",
+        "tags": ["cheers", "celebration", "party", "drink"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "clinking-glasses"
+      },
+      {
+        "id": "s022",
+        "name": "Celebration Sparkle",
+        "category": "celebration",
+        "tags": ["sparkle", "festive", "party"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "party-popper"
+      },
+      {
+        "id": "s023",
+        "name": "Bright Sparkles",
+        "category": "celebration",
+        "tags": ["sparkles", "shine", "glow"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "sparkles"
+      },
+      {
+        "id": "s024",
+        "name": "Celebration Ribbon",
+        "category": "celebration",
+        "tags": ["ribbon", "festive", "decoration"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "ribbon"
+      },
+      {
+        "id": "s025",
+        "name": "Golden Sparkles",
+        "category": "decorative",
+        "tags": ["sparkle", "gold", "shine", "stars"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sparkles"
+      },
+      {
+        "id": "s026",
+        "name": "Golden Star",
+        "category": "decorative",
+        "tags": ["star", "gold", "rating"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "star"
+      },
+      {
+        "id": "s027",
+        "name": "Glowing Star",
+        "category": "decorative",
+        "tags": ["glowing", "star", "shine"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "glowing-star"
+      },
+      {
+        "id": "s028",
+        "name": "Cherry Blossom",
+        "category": "decorative",
+        "tags": ["blossom", "flower", "spring", "flora"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "blossom"
+      },
+      {
+        "id": "s029",
+        "name": "Tropical Hibiscus",
+        "category": "decorative",
+        "tags": ["flower", "hibiscus", "nature"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "hibiscus"
+      },
+      {
+        "id": "s030",
+        "name": "Award Rosette",
+        "category": "decorative",
+        "tags": ["rosette", "badge", "ribbon"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "rosette"
+      },
+      {
+        "id": "s031",
+        "name": "Sunflower",
+        "category": "decorative",
+        "tags": ["flower", "sunflower", "summer", "yellow"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sunflower"
+      },
+      {
+        "id": "s032",
+        "name": "Sakura Bloom",
+        "category": "decorative",
+        "tags": ["sakura", "bloom", "flower"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "cherry-blossom"
+      },
+      {
+        "id": "s033",
+        "name": "Thumbs Up",
+        "category": "social",
+        "tags": ["like", "social", "thumb", "approve"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "like"
+      },
+      {
+        "id": "s034",
+        "name": "Share Post",
+        "category": "social",
+        "tags": ["share", "social", "forward"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "share"
+      },
+      {
+        "id": "s035",
+        "name": "Comments",
+        "category": "social",
+        "tags": ["comment", "chat", "message"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "comments"
+      },
+      {
+        "id": "s036",
+        "name": "Global Web",
+        "category": "social",
+        "tags": ["web", "globe", "internet", "social"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "globe"
+      },
+      {
+        "id": "s037",
+        "name": "Like Reaction",
+        "category": "social",
+        "tags": ["thumbsup", "good", "social"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "thumbs-up"
+      },
+      {
+        "id": "s038",
+        "name": "Love Heart",
+        "category": "social",
+        "tags": ["heart", "love", "like"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "red-heart"
+      },
+      {
+        "id": "s039",
+        "name": "Live Support",
+        "category": "social",
+        "tags": ["online", "chat", "support"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "online-support"
+      },
+      {
+        "id": "s040",
+        "name": "Approval Seal",
+        "category": "social",
+        "tags": ["approval", "badge", "guarantee"],
+        "source": "iconify",
+        "set": "flat-color-icons",
+        "icon": "approval"
+      },
+      {
+        "id": "s041",
+        "name": "Golden Sunrise",
+        "category": "morning",
+        "tags": ["sunrise", "morning", "sun", "dawn"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sunrise"
+      },
+      {
+        "id": "s042",
+        "name": "Morning Cloud & Sun",
+        "category": "morning",
+        "tags": ["sun", "cloud", "weather", "morning"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sun-behind-cloud"
+      },
+      {
+        "id": "s043",
+        "name": "Smiling Sun",
+        "category": "morning",
+        "tags": ["sun", "smile", "morning", "happy"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sun-with-face"
+      },
+      {
+        "id": "s044",
+        "name": "Bright Sun",
+        "category": "morning",
+        "tags": ["sun", "day", "bright", "morning"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "sun"
+      },
+      {
+        "id": "s045",
+        "name": "Morning Tea/Coffee",
+        "category": "morning",
+        "tags": ["tea", "coffee", "morning", "cup"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "hot-beverage"
+      },
+      {
+        "id": "s046",
+        "name": "Fresh Morning Flower",
+        "category": "morning",
+        "tags": ["flower", "morning", "fresh", "nature"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "blossom"
+      },
+      {
+        "id": "s047",
+        "name": "Green Sprout",
+        "category": "morning",
+        "tags": ["plant", "sprout", "morning", "growth"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "seedling"
+      },
+      {
+        "id": "s048",
+        "name": "Morning Radiance",
+        "category": "morning",
+        "tags": ["star", "glow", "morning", "shine"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "glowing-star"
+      },
+      {
+        "id": "s049",
+        "name": "Namaste Folded Hands",
+        "category": "thankyou",
+        "tags": ["namaste", "praying", "thankyou", "gratitude"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "folded-hands"
+      },
+      {
+        "id": "s050",
+        "name": "Pranam Hands",
+        "category": "thankyou",
+        "tags": ["pranam", "respect", "thanks"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "folded-hands"
+      },
+      {
+        "id": "s051",
+        "name": "Sparkling Heart",
+        "category": "thankyou",
+        "tags": ["heart", "sparkle", "love", "thanks"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "sparkling-heart"
+      },
+      {
+        "id": "s052",
+        "name": "Gratitude Bouquet",
+        "category": "thankyou",
+        "tags": ["bouquet", "flowers", "thankyou"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "bouquet"
+      },
+      {
+        "id": "s053",
+        "name": "Heart Hands",
+        "category": "thankyou",
+        "tags": ["hearthands", "gratitude", "love"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "heart-hands"
+      },
+      {
+        "id": "s054",
+        "name": "Thank You Tulip",
+        "category": "thankyou",
+        "tags": ["tulip", "flower", "gift"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "tulip"
+      },
+      {
+        "id": "s055",
+        "name": "Trust Handshake",
+        "category": "thankyou",
+        "tags": ["handshake", "deal", "partnership", "thanks"],
+        "source": "iconify",
+        "set": "twemoji",
+        "icon": "handshake"
+      },
+      {
+        "id": "s056",
+        "name": "Two Hearts",
+        "category": "thankyou",
+        "tags": ["hearts", "love", "gratitude"],
+        "source": "iconify",
+        "set": "noto",
+        "icon": "two-hearts"
+      }
+    ]
+  },
+  "backgrounds": {
+    "items": [
+      {
+        "id": "bg001",
+        "name": "Festive Orange",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg1.jpg"
+      },
+      {
+        "id": "bg002",
+        "name": "Festive Red",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg2.jpg"
+      },
+      {
+        "id": "bg003",
+        "name": "Golden Festivity",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg3.jpg"
+      },
+      {
+        "id": "bg004",
+        "name": "Royal Mandala",
+        "category": "Mandala",
+        "cloudinaryPath": "v1795756627/bg4.jpg"
+      },
+      {
+        "id": "bg005",
+        "name": "Spiritual Mandala",
+        "category": "Mandala",
+        "cloudinaryPath": "v1795756627/bg5.jpg"
+      },
+      {
+        "id": "bg006",
+        "name": "Ethnic Floral",
+        "category": "Ethnic",
+        "cloudinaryPath": "v1795756627/bg6.jpg"
+      },
+      {
+        "id": "bg007",
+        "name": "Gold Textured",
+        "category": "Textured",
+        "cloudinaryPath": "v1795756627/bg7.jpg"
+      },
+      {
+        "id": "bg008",
+        "name": "Midnight Dark",
+        "category": "Dark",
+        "cloudinaryPath": "v1795756627/bg8.jpg"
+      },
+      {
+        "id": "bg009",
+        "name": "Subtle Light",
+        "category": "Light",
+        "cloudinaryPath": "v1795756627/bg9.jpg"
+      },
+      {
+        "id": "bg010",
+        "name": "Warm Light Paper",
+        "category": "Light",
+        "cloudinaryPath": "v1795756627/bg10.jpg"
+      },
+      {
+        "id": "bg011",
+        "name": "Gilded Gold",
+        "category": "Gold",
+        "cloudinaryPath": "v1795756627/bg11.jpg"
+      },
+      {
+        "id": "bg012",
+        "name": "Royal Navy Blue",
+        "category": "Blue",
+        "cloudinaryPath": "v1795756627/bg12.jpg"
+      },
+      {
+        "id": "bg013",
+        "name": "Emerald Green",
+        "category": "Textured",
+        "cloudinaryPath": "v1795756627/bg13.jpg"
+      },
+      {
+        "id": "bg014",
+        "name": "Imperial Purple",
+        "category": "Purple",
+        "cloudinaryPath": "v1795756627/bg14.jpg"
+      },
+      {
+        "id": "bg015",
+        "name": "Velvet Violet",
+        "category": "Purple",
+        "cloudinaryPath": "v1795756627/bg15.jpg"
+      },
+      {
+        "id": "bg016",
+        "name": "Celebration Pink",
+        "category": "Festive",
+        "cloudinaryPath": "v1795756627/bg16.jpg"
+      },
+      {
+        "id": "bg017",
+        "name": "Sapphire Blue",
+        "category": "Blue",
+        "cloudinaryPath": "v1795756627/bg17.jpg"
+      },
+      {
+        "id": "bg018",
+        "name": "Ocean Blue",
+        "category": "Blue",
+        "cloudinaryPath": "v1795756627/bg18.jpg"
+      },
+      {
+        "id": "bg019",
+        "name": "Sunset Festive Orange",
+        "category": "Festival",
+        "cloudinaryPath": "v1795756627/bg19.jpg"
+      }
+    ]
+  },
+  "templates": {
+    "items": [
+      {
+        "id": "t001",
+        "title": "Diwali Wishes HD",
+        "category": "diwali",
+        "tags": ["diwali", "festival", "deepavali", "hd"],
+        "backgroundCloudinaryPath": "v1795865951/diwali-rangoli.png",
+        "textColor": "#FFD166",
+        "defaultText": ""
+      },
+      {
+        "id": "t002",
+        "title": "Grand Festive Sale HD",
+        "category": "business",
+        "tags": ["sale", "offer", "discount", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg2.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": ""
+      },
+      {
+        "id": "t003",
+        "title": "Shubh Dhanteras Coins HD",
+        "category": "dhanteras",
+        "tags": ["dhanteras", "festival", "gold", "coins", "hd"],
+        "backgroundCloudinaryPath": "v1795865951/dhanteras-coins.png",
+        "textColor": "#FFE7A3",
+        "defaultText": ""
+      },
+      {
+        "id": "t004",
+        "title": "Sacred Mandala Greeting HD",
+        "category": "spiritual",
+        "tags": ["mandala", "blessings", "peace", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg4.jpg",
+        "textColor": "#FFD700",
+        "defaultText": ""
+      },
+      {
+        "id": "t005",
+        "title": "Ethnic Festival Elegance HD",
+        "category": "festival",
+        "tags": ["ethnic", "celebration", "tradition", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg6.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": ""
+      },
+      {
+        "id": "t006",
+        "title": "Suprabhat Blessings HD",
+        "category": "morning",
+        "tags": ["morning", "daily", "suprabhat", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg9.jpg",
+        "textColor": "#B45309",
+        "defaultText": ""
+      },
+      {
+        "id": "t007",
+        "title": "Joyful Birthday Wishes HD",
+        "category": "birthday",
+        "tags": ["birthday", "party", "celebration", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg16.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": ""
+      },
+      {
+        "id": "t008",
+        "title": "Corporate Excellence HD",
+        "category": "business",
+        "tags": ["business", "corporate", "trust", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg12.jpg",
+        "textColor": "#FFD166",
+        "defaultText": ""
+      },
+      {
+        "id": "t009",
+        "title": "Customer Gratitude HD",
+        "category": "thankyou",
+        "tags": ["thankyou", "customer", "gratitude", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg14.jpg",
+        "textColor": "#EDE9FE",
+        "defaultText": ""
+      },
+      {
+        "id": "t010",
+        "title": "Festive Celebration Light HD",
+        "category": "celebration",
+        "tags": ["celebration", "festive", "joy", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg19.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": ""
+      },
+      {
+        "id": "t011",
+        "title": "Christmas Greetings HD",
+        "category": "christmas",
+        "tags": ["christmas", "xmas", "holiday", "hd"],
+        "backgroundCloudinaryPath": "v1795865951/christmas-tree.png",
+        "textColor": "#FFE7A3",
+        "defaultText": ""
+      },
+      {
+        "id": "t012",
+        "title": "Happy New Year HD",
+        "category": "new-year",
+        "tags": ["newyear", "new year", "celebration", "hd"],
+        "backgroundCloudinaryPath": "v1795865951/new-year-fireworks.png",
+        "textColor": "#FFD166",
+        "defaultText": ""
+      },
+      {
+        "id": "t013",
+        "title": "Makar Sankranti Uttarayan HD",
+        "category": "sankranti",
+        "tags": ["sankranti", "uttarayan", "kite", "hd"],
+        "backgroundCloudinaryPath": "v1795865951/uttarayan-kites.png",
+        "textColor": "#FFB703",
+        "defaultText": ""
+      },
+      {
+        "id": "t014",
+        "title": "Republic Day Pride HD",
+        "category": "republic-day",
+        "tags": ["republic day", "tricolor", "india", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg17.jpg",
+        "textColor": "#BDE0FE",
+        "defaultText": ""
+      },
+      {
+        "id": "t015",
+        "title": "Vasant Panchami Saraswati HD",
+        "category": "vasant-panchami",
+        "tags": ["vasant panchami", "basant", "puja", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg3.jpg",
+        "textColor": "#FFE08A",
+        "defaultText": ""
+      },
+      {
+        "id": "t016",
+        "title": "Women's Day Empowerment HD",
+        "category": "womens-day",
+        "tags": ["women's day", "mahila", "women", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg16.jpg",
+        "textColor": "#FFD6E7",
+        "defaultText": ""
+      },
+      {
+        "id": "t017",
+        "title": "Men's Day Tribute HD",
+        "category": "mens-day",
+        "tags": ["men's day", "mens day", "purush", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg12.jpg",
+        "textColor": "#BDE0FE",
+        "defaultText": ""
+      },
+      {
+        "id": "t018",
+        "title": "Holi Festival of Colors HD",
+        "category": "holi",
+        "tags": ["holi", "colors", "gulal", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg18.jpg",
+        "textColor": "#FFC6FF",
+        "defaultText": ""
+      },
+      {
+        "id": "t019",
+        "title": "Raksha Bandhan Rakhi HD",
+        "category": "raksha-bandhan",
+        "tags": ["raksha bandhan", "rakhi", "sibling", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg15.jpg",
+        "textColor": "#FFD6A5",
+        "defaultText": ""
+      },
+      {
+        "id": "t020",
+        "title": "Janmashtami Krishna Janm HD",
+        "category": "janmashtami",
+        "tags": ["janmashtami", "krishna", "kanha", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg17.jpg",
+        "textColor": "#87CEEB",
+        "defaultText": ""
+      },
+      {
+        "id": "t021",
+        "title": "Ganesh Chaturthi Bappa HD",
+        "category": "ganesh-chaturthi",
+        "tags": ["ganesh chaturthi", "ganpati", "bappa", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg1.jpg",
+        "textColor": "#FFB347",
+        "defaultText": ""
+      },
+      {
+        "id": "t022",
+        "title": "Navratri Dandiya & Garba HD",
+        "category": "navratri",
+        "tags": ["navratri", "garba", "durga", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg2.jpg",
+        "textColor": "#FF6B6B",
+        "defaultText": ""
+      },
+      {
+        "id": "t023",
+        "title": "Independence Day Freedom HD",
+        "category": "independence-day",
+        "tags": ["independence day", "15 august", "tricolor", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg19.jpg",
+        "textColor": "#FF9933",
+        "defaultText": ""
+      },
+      {
+        "id": "t024",
+        "title": "Gandhi Jayanti Peace HD",
+        "category": "gandhi-jayanti",
+        "tags": ["gandhi jayanti", "2 october", "bapu", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg9.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": ""
+      },
+      {
+        "id": "t025",
+        "title": "Teachers Day Honor HD",
+        "category": "teachers-day",
+        "tags": ["teachers day", "teacher", "education", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg14.jpg",
+        "textColor": "#E7C6FF",
+        "defaultText": ""
+      },
+      {
+        "id": "t026",
+        "title": "Children's Day Joy HD",
+        "category": "childrens-day",
+        "tags": ["children's day", "kids", "fun", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg16.jpg",
+        "textColor": "#FFC6FF",
+        "defaultText": ""
+      },
+      {
+        "id": "t027",
+        "title": "International Yoga Day HD",
+        "category": "yoga-day",
+        "tags": ["yoga day", "yoga", "wellness", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg13.jpg",
+        "textColor": "#A8DADC",
+        "defaultText": ""
+      },
+      {
+        "id": "t028",
+        "title": "Mother's Day Love HD",
+        "category": "mothers-day",
+        "tags": ["mother's day", "mom", "maa", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg15.jpg",
+        "textColor": "#FFD6E7",
+        "defaultText": ""
+      },
+      {
+        "id": "t029",
+        "title": "Father's Day Respect HD",
+        "category": "fathers-day",
+        "tags": ["father's day", "dad", "papa", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg18.jpg",
+        "textColor": "#BDE0FE",
+        "defaultText": ""
+      },
+      {
+        "id": "t030",
+        "title": "Ram Navami Blessings HD",
+        "category": "ram-navami",
+        "tags": ["ram navami", "shree ram", "ram", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg3.jpg",
+        "textColor": "#FFD166",
+        "defaultText": ""
+      },
+      {
+        "id": "t031",
+        "title": "Hanuman Jayanti HD",
+        "category": "hanuman-jayanti",
+        "tags": ["hanuman jayanti", "maruti", "bajrangbali", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg1.jpg",
+        "textColor": "#FFB347",
+        "defaultText": ""
+      },
+      {
+        "id": "t032",
+        "title": "Vijayadashami Dussehra HD",
+        "category": "dussehra",
+        "tags": ["dussehra", "vijayadashami", "victory", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg2.jpg",
+        "textColor": "#FFE7A3",
+        "defaultText": ""
+      },
+      {
+        "id": "t033",
+        "title": "Karwa Chauth Pooja HD",
+        "category": "karwa-chauth",
+        "tags": ["karwa chauth", "vrat", "puja", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg15.jpg",
+        "textColor": "#FFD6A5",
+        "defaultText": ""
+      },
+      {
+        "id": "t034",
+        "title": "Gujarati Bestu Varas HD",
+        "category": "gujarati-new-year",
+        "tags": ["gujarati new year", "bestu varas", "nav varsh", "hd"],
+        "backgroundCloudinaryPath": "v1795865951/saal-mubarak.png",
+        "textColor": "#FFD166",
+        "defaultText": ""
+      },
+      {
+        "id": "t035",
+        "title": "Kali Chaudas Worship HD",
+        "category": "kali-chaudas",
+        "tags": ["kali chaudas", "narak chaturdashi", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg5.jpg",
+        "textColor": "#FFD166",
+        "defaultText": ""
+      },
+      {
+        "id": "t036",
+        "title": "Bhai Dooj Sibling Love HD",
+        "category": "bhai-dooj",
+        "tags": ["bhai dooj", "bhaubij", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg8.jpg",
+        "textColor": "#FFB4A2",
+        "defaultText": ""
+      },
+      {
+        "id": "t037",
+        "title": "Daily Motivational Thought HD",
+        "category": "motivational",
+        "tags": ["motivational", "inspiration", "daily", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg7.jpg",
+        "textColor": "#FFFFFF",
+        "defaultText": ""
+      },
+      {
+        "id": "t038",
+        "title": "Good Morning Thoughts HD",
+        "category": "goodThoughts",
+        "tags": ["goodThoughts", "morning", "thoughts", "hd"],
+        "backgroundCloudinaryPath": "v1795756627/bg10.jpg",
+        "textColor": "#B45309",
+        "defaultText": ""
+      }
+    ]
+  }
+}
+

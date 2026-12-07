@@ -1,0 +1,23 @@
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Purple colours -->
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorPrimaryDark">@color/purple_dark</item>
+        <item name="colorAccent">@color/purple_primary</item>
+        <item name="android:datePickerDialogTheme">@style/PurpleDatePicker</item>
+
+        <!-- Existing -->
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    </style>
+
+    <!-- Date picker dialog ni purple theme -->
+    <style name="PurpleDatePicker" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorAccent">@color/purple_primary</item>
+        <item name="colorControlActivated">@color/purple_primary</item>
+        <item name="android:colorAccent">@color/purple_primary</item>
+    </style>
+
+</resources>

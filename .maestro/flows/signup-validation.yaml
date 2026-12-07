@@ -1,0 +1,62 @@
+appId: com.digitalpost
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "WELCOME TO IIQT DIGITAL CONTENT"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Open debugger to view warnings."
+    commands:
+      - tapOn:
+          point: "92%,92%"
+- tapOn: "Get Started"
+- extendedWaitUntil:
+    visible: "Enter your full name"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: signup-submit-button
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: signup-submit-button
+- scrollUntilVisible:
+    element:
+      text: "Full name is required"
+    direction: UP
+    timeout: 15000
+- assertVisible: "Full name is required"
+- assertVisible: "Email is required"
+- scrollUntilVisible:
+    element:
+      text: "Password is required"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Password is required"
+- scrollUntilVisible:
+    element:
+      text: "Enter your full name"
+    direction: UP
+    timeout: 15000
+- tapOn: "Enter your full name"
+- inputText: "QA User"
+- tapOn: "Enter your email"
+- inputText: "invalid-email"
+- tapOn: "Enter 6 digit password"
+- inputText: "123"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: signup-submit-button
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: signup-submit-button
+- extendedWaitUntil:
+    visible: "Enter a valid email address"
+    timeout: 10000
+- assertVisible: "Password must be exactly 6 digits"
+- takeScreenshot: "signup-validation-errors"

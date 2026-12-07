@@ -1,0 +1,35 @@
+appId: com.digitalpost
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "WELCOME TO IIQT DIGITAL CONTENT"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Open debugger to view warnings."
+    commands:
+      - tapOn:
+          point: "92%,92%"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 15000
+- tapOn: "Enter your email"
+- inputText: "ui-smoke-no-user-20261202@example.invalid"
+- tapOn: "Enter 6 digit password"
+- inputText: "739264"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: signin-submit-button
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: signin-submit-button
+- extendedWaitUntil:
+    visible: "Invalid email or password"
+    timeout: 30000
+- assertVisible: "Invalid email or password"
+- takeScreenshot: "signin-backend-invalid-credentials"
