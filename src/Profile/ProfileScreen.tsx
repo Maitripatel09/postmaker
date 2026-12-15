@@ -54,6 +54,8 @@ import {
   createBusiness,
   updateBusiness,
   deleteBusiness as deleteBusinessAPI,
+  getActiveBusiness,
+  setActiveBusiness,
 } from '../api/business';
 
 import SubscriptionModal from '../Subscription/SubscriptionModal';
@@ -929,6 +931,7 @@ export default function ProfileScreen() {
   const [showBusiness, setShowBusiness] = useState(false);
   const [showFrames, setShowFrames] = useState(false);
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [activeBusinessId, setActiveBusinessId] = useState<string | null>(null);
   const [businessesLoaded, setBusinessesLoaded] = useState(false);
   const [businessDropdown, setBusinessDropdown] = useState(true);
   const [editingBusiness, setEditingBusiness] = useState<Business | null>(
@@ -1164,6 +1167,14 @@ export default function ProfileScreen() {
         const data = await getBusinesses(userId);
         setBusinesses(data);
         await AsyncStorage.setItem(userStorageKey, JSON.stringify(data));
+
+        const currentActive = await getActiveBusiness(userId);
+        const resolvedActive =
+          (currentActive ? data.find(item => item.id === currentActive.id) : null) ??
+          data[0] ??
+          null;
+        setActiveBusinessId(resolvedActive?.id ?? null);
+        await setActiveBusiness(resolvedActive, userId);
       } catch (apiError) {
         console.warn('Unable to load businesses from MongoDB:', apiError);
 
@@ -1172,7 +1183,15 @@ export default function ProfileScreen() {
         if (raw) {
           const parsed: unknown = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            setBusinesses(parsed as Business[]);
+            const list = parsed as Business[];
+            setBusinesses(list);
+            const currentActive = await getActiveBusiness(userId);
+            const resolvedActive =
+              (currentActive ? list.find(item => item.id === currentActive.id) : null) ??
+              list[0] ??
+              null;
+            setActiveBusinessId(resolvedActive?.id ?? null);
+            await setActiveBusiness(resolvedActive, userId);
           }
         }
       }
@@ -1474,6 +1493,9 @@ export default function ProfileScreen() {
 
         return updated;
       });
+
+      setActiveBusinessId(savedToBackend.id);
+      await setActiveBusiness(savedToBackend, userId);
     } catch (error: any) {
       console.error('Save business failed:', error?.response?.data ?? error);
       Alert.alert('Business save failed', getErrorMessage(error));
@@ -1511,6 +1533,12 @@ export default function ProfileScreen() {
         getBusinessStorageKey(userId),
         JSON.stringify(updated),
       );
+
+      if (activeBusinessId === id || updated.length === 0) {
+        const nextActive = updated[0] ?? null;
+        setActiveBusinessId(nextActive?.id ?? null);
+        await setActiveBusiness(nextActive, userId);
+      }
 
       setShowBusiness(false);
       setEditingBusiness(null);
@@ -2044,21 +2072,83 @@ export default function ProfileScreen() {
                 }}
               />
 
-              {businesses.map(business => (
-                <React.Fragment key={business.id}>
-                  <Separator />
+              {businesses.map(business => {
+                const isSelected = activeBusinessId === business.id;
+                return (
+                  <React.Fragment key={business.id}>
+                    <Separator />
 
-                  <MenuItem
-                    icon="briefcase-outline"
-                    title={business.businessName || 'Untitled Business'}
-                    subtitle={business.category}
-                    onPress={() => {
-                      setEditingBusiness(business);
-                      setShowBusiness(true);
-                    }}
-                  />
-                </React.Fragment>
-              ))}
+                    <View style={styles.menuItem}>
+                      <TouchableOpacity
+                        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                        activeOpacity={0.7}
+                        onPress={async () => {
+                          setActiveBusinessId(business.id);
+                          try {
+                            const userResponse = await getUser();
+                            const userId = extractUserId(userResponse);
+                            await setActiveBusiness(business, userId || undefined);
+                          } catch {
+                            await setActiveBusiness(business);
+                          }
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select ${business.businessName || 'business'} as active`}
+                      >
+                        <View style={styles.menuIcon}>
+                          <Icon
+                            name="briefcase-outline"
+                            size={20}
+                            color={colors.accentIcon}
+                          />
+                        </View>
+
+                        <View style={styles.menuText}>
+                          <Text style={styles.menuTitle}>
+                            {business.businessName || 'Untitled Business'}
+                          </Text>
+                          <Text style={styles.menuSubtitle}>
+                            {business.category || 'No category'}
+                          </Text>
+                        </View>
+
+                        <View
+                          style={[
+                            styles.menuBadge,
+                            isSelected && { backgroundColor: '#DCFCE7' },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.menuBadgeText,
+                              isSelected && { color: '#15803D' },
+                            ]}
+                          >
+                            {isSelected ? 'Active' : 'Use'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        onPress={() => {
+                          setEditingBusiness(business);
+                          setShowBusiness(true);
+                        }}
+                        hitSlop={8}
+                        style={{ paddingLeft: 6, paddingVertical: 4 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${business.businessName || 'business'}`}
+                      >
+                        <Icon
+                          name="create-outline"
+                          size={19}
+                          color={colors.accentIcon}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </React.Fragment>
+                );
+              })}
 
               {businesses.length === 0 && businessesLoaded && (
                 <View style={styles.emptyBusiness}>

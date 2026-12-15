@@ -16,6 +16,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
   cacheNotifications,
+
   getCachedNotifications,
   type NotificationItem,
 } from '../utils/notifications';
@@ -46,7 +47,7 @@ type Props = {
 
 export default function NotificationsModal({
   visible = true,
-  onClose = () => {},
+  onClose = () => { },
   onNotificationPress,
   _userId,
 }: Props) {

@@ -11,7 +11,7 @@ import {
   Dimensions,
 } from 'react-native';
 import Icon from '@react-native-vector-icons/ionicons';
-import { launchImageLibrary } from 'react-native-image-picker';
+import ImagePicker from 'react-native-image-crop-picker';
 import { requestImageMediaPermission } from '../../utils/permissions';
 
 export type WatermarkPosition =
@@ -91,14 +91,15 @@ export default function WatermarkModal({
     if (!hasPerm) return;
 
     try {
-      const res = await launchImageLibrary({
+      const image = await ImagePicker.openPicker({
+        width: 512,
+        height: 512,
+        cropping: true,
+        freeStyleCropEnabled: true,
         mediaType: 'photo',
-        selectionLimit: 1,
       });
-      if (res.didCancel || res.errorCode) return;
-      const uri = res.assets?.[0]?.uri;
-      if (uri) {
-        onChangeConfig({ imageUri: uri, type: 'image', enabled: true });
+      if (image?.path) {
+        onChangeConfig({ imageUri: image.path, type: 'image', enabled: true });
       }
     } catch { }
   };

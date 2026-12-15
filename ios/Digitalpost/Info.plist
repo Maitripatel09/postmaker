@@ -34,6 +34,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Allow DigitalContent to access your photo library to select and crop images, logos, and watermarks.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Allow DigitalContent to save your designed posts and images to your photo library.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Allow DigitalContent to use your camera to capture photos for your posts.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>UILaunchStoryboardName</key>

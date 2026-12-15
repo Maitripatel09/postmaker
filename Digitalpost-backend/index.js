@@ -7,6 +7,18 @@ const cors = require("cors");
 const nodemailer = require("nodemailer");
 const path = require("path");
 const Template = require("./src/models/Template");
+let DaySuggestion;
+try {
+  DaySuggestion = require("./src/models/DaySuggestion");
+} catch {
+  DaySuggestion = null;
+}
+let Policy;
+try {
+  Policy = require("./src/models/Policy");
+} catch {
+  Policy = null;
+}
 const CalendarEvent = require("./src/models/CalendarEvent");
 const seedStarterTemplates = require("./src/services/seedStarterTemplates");
 const { syncCalendar } = require("./src/services/calendarSyncService");
@@ -17,7 +29,7 @@ const app = express();
 // MIDDLEWARE
 // ======================================
 app.use(cors());
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "25mb" }));
 app.use(
   "/assets/templates",
   express.static(path.join(__dirname, "src", "data", "templates"), {
@@ -97,7 +109,59 @@ app.use("/business", require("./src/routes/businessRoutes"));
 app.use("/posts", require("./src/routes/postRoutes"));
 app.use("/api/calendar", require("./src/routes/calendarRoutes"));
 app.use("/api/templates", require("./src/routes/templateRoutes"));
+app.use("/templates", require("./src/routes/templateRoutes"));
 app.use("/api/notifications", require("./src/routes/notificationRoutes"));
+app.use("/api/ai", require("./src/routes/aiRoutes"));
+
+if (DaySuggestion) {
+  app.post("/api/calendar/suggest", async (req, res, next) => {
+    try {
+      const suggestion = await DaySuggestion.create({
+        ...req.body,
+        status: req.body.status || "pending",
+      });
+      res.status(201).json({ success: true, suggestion });
+    } catch (error) {
+      next(error);
+    }
+  });
+}
+
+if (Policy) {
+  app.get("/policies", async (req, res, next) => {
+    try {
+      const policies = await Policy.find().sort({ policyId: 1 }).lean();
+      res.json({ success: true, policies });
+    } catch (error) {
+      next(error);
+    }
+  });
+  app.get("/policies/:policyId", async (req, res, next) => {
+    try {
+      const policy = await Policy.findOne({ policyId: req.params.policyId }).lean();
+      if (!policy) {
+        return res.status(404).json({ success: false, message: "Policy not found" });
+      }
+      res.json({ success: true, policy });
+    } catch (error) {
+      next(error);
+    }
+  });
+  app.put("/policies/:policyId", async (req, res, next) => {
+    try {
+      const policy = await Policy.findOne({ policyId: req.params.policyId });
+      if (!policy) {
+        return res.status(404).json({ success: false, message: "Policy not found" });
+      }
+      Object.assign(policy, req.body);
+      policy.version = (policy.version || 1) + 1;
+      if (typeof policy.save === "function") await policy.save();
+      res.json({ success: true, policy });
+    } catch (error) {
+      next(error);
+    }
+  });
+}
 
 const startCalendarCron = require("./src/jobs/calendarCron");
 
@@ -221,4 +285,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };

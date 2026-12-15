@@ -1,6 +1,80 @@
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from './api';
 import type { Business } from '../Profile/BusinessDetailsScreen';
+
+const ACTIVE_BUSINESS_KEY_PREFIX = '@digitalcontent_active_business_v1_';
+const ACTIVE_BUSINESS_GLOBAL_KEY = '@digitalcontent_active_business_current_v1';
+
+type ActiveBusinessListener = (business: Business | null) => void;
+const activeBusinessListeners = new Set<ActiveBusinessListener>();
+
+function emitActiveBusiness(business: Business | null): void {
+  activeBusinessListeners.forEach(listener => {
+    try {
+      listener(business);
+    } catch {
+      // Ignore listener errors
+    }
+  });
+}
+
+export function subscribeActiveBusiness(
+  listener: ActiveBusinessListener,
+): () => void {
+  activeBusinessListeners.add(listener);
+  return () => {
+    activeBusinessListeners.delete(listener);
+  };
+}
+
+function getActiveBusinessStorageKey(userId?: string): string {
+  return userId?.trim()
+    ? `${ACTIVE_BUSINESS_KEY_PREFIX}${userId.trim()}`
+    : ACTIVE_BUSINESS_GLOBAL_KEY;
+}
+
+export async function getActiveBusiness(
+  userId?: string,
+): Promise<Business | null> {
+  try {
+    const key = getActiveBusinessStorageKey(userId);
+    const raw =
+      (await AsyncStorage.getItem(key)) ??
+      (userId ? await AsyncStorage.getItem(ACTIVE_BUSINESS_GLOBAL_KEY) : null);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && parsed.businessName) {
+      return normalizeBusiness(parsed);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setActiveBusiness(
+  business: Business | null,
+  userId?: string,
+): Promise<void> {
+  const key = getActiveBusinessStorageKey(userId);
+  try {
+    if (!business) {
+      await Promise.all([
+        AsyncStorage.removeItem(key),
+        AsyncStorage.removeItem(ACTIVE_BUSINESS_GLOBAL_KEY),
+      ]);
+      emitActiveBusiness(null);
+      return;
+    }
+    const serialized = JSON.stringify(business);
+    await AsyncStorage.setItem(key, serialized);
+    await AsyncStorage.setItem(ACTIVE_BUSINESS_GLOBAL_KEY, serialized);
+    emitActiveBusiness(business);
+  } catch {
+    emitActiveBusiness(business);
+  }
+}
 
 type BusinessRecord = Partial<Business> & {
   _id?: string;

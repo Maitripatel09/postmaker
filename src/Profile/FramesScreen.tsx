@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -19,36 +19,38 @@ import { useTheme, type ThemeColors } from '../theme/ThemeContext';
 import { getBusinesses } from '../api/business';
 import { getUser } from '../api/auth';
 import type { Business } from '../Profile/BusinessDetailsScreen';
+import { EXTRA_FRAMES } from './frames/extraFrames';
+import ArtisticFrameCanvas from './frames/ArtisticFrameCanvas';
+import type {
+  ArtisticLayout,
+  BusinessFrame,
+  FrameCategory,
+  FrameCategoryFilter,
+  FrameCornerShape,
+  FrameStyle,
+  FrameType,
+  FrameVariant,
+} from './frames/types';
 
-export type FrameStyle =
-  | 'classic-ribbon'
-  | 'modern-wave'
-  | 'split-banner'
-  | 'tech-capsule'
-  | 'luxury-lines'
-  | 'minimal-pill'
-  | 'geo-triangles'
-  | 'neon-glow'
-  | 'gold-accent'
-  | 'corporate-box';
-
-export type BusinessFrame = {
-  id: string;
-  name: string;
-  primary: string;   // White background
-  secondary: string; // Accent / Dark color
-  accent: string;    // Main highlight color
-  style: FrameStyle;
+export { ArtisticFrameCanvas };
+export type {
+  ArtisticLayout,
+  BusinessFrame,
+  FrameCategory,
+  FrameCategoryFilter,
+  FrameCornerShape,
+  FrameStyle,
+  FrameType,
+  FrameVariant,
 };
 
-export type FrameType = {
-  id: string;
-  name: string;
-  width: number;
-  height: number;
-  ratio: number;
-  description: string;
-};
+export const FRAME_CATEGORIES: { id: FrameCategoryFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'business', label: 'Business' },
+  { id: 'social', label: 'Social' },
+  { id: 'certification', label: 'Certification' },
+  { id: 'business-card', label: 'Business Card' },
+];
 
 export const FRAME_TYPES: FrameType[] = [
   { id: 'square-2048', name: 'Square 2048 × 2048', width: 2048, height: 2048, ratio: 1, description: 'High-resolution square post' },
@@ -56,20 +58,23 @@ export const FRAME_TYPES: FrameType[] = [
   { id: 'visiting-card', name: 'Visiting Card', width: 1050, height: 600, ratio: 1.75, description: 'Landscape business card · 3.5 × 2 in' },
   { id: 'a4', name: 'A4', width: 2480, height: 3508, ratio: 210 / 297, description: 'Portrait A4 page' },
   { id: 'certificate-horizontal', name: 'Certificate Horizontal', width: 3508, height: 2480, ratio: 297 / 210, description: 'Landscape certificate' },
+  { id: 'business-card', name: 'Business Card', width: 1050, height: 600, ratio: 1.75, description: 'Business card templates · 3.5 × 2 in' },
   { id: 'square-1080', name: 'Square 1080 × 1080', width: 1080, height: 1080, ratio: 1, description: 'Social media square post' },
   { id: 'id-vertical', name: 'ID Card Vertical', width: 638, height: 1016, ratio: 54 / 86, description: 'Vertical identification card' },
   { id: 'id-horizontal', name: 'ID Card Horizontal', width: 1016, height: 638, ratio: 86 / 54, description: 'Horizontal identification card' },
 ];
 
 export const SAVED_FRAMES_KEY = '@digitalpost_saved_frames';
+const SAVED_FRAMES_EXTRA_SEED_KEY = '@digitalpost_saved_frames_extra_v2';
 
 // ==========================================
-// 10 MODERN & ATTRACTIVE FRAME STYLES
+// 10 CLASSIC + 22 ARTISTIC CREATIVE PHOTO FRAME DESIGNS
 // ==========================================
-export const BUSINESS_FRAMES: BusinessFrame[] = [
+const BASE_BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'classic-ribbon',
     name: 'Classic Ribbon',
+    category: 'business',
     primary: '#FFFFFF',
     secondary: '#111827',
     accent: '#EA580C',
@@ -78,6 +83,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'modern-wave',
     name: 'Modern Wave',
+    category: 'social',
     primary: '#FFFFFF',
     secondary: '#E0F2FE',
     accent: '#0284C7',
@@ -86,6 +92,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'split-banner',
     name: 'Split Banner',
+    category: 'business',
     primary: '#FFFFFF',
     secondary: '#F3E8FF',
     accent: '#9333EA',
@@ -94,6 +101,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'tech-capsule',
     name: 'Tech Capsule',
+    category: 'social',
     primary: '#FFFFFF',
     secondary: '#F0FDFA',
     accent: '#0D9488',
@@ -102,6 +110,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'luxury-lines',
     name: 'Luxury Lines',
+    category: 'business',
     primary: '#FFFFFF',
     secondary: '#FEF3C7',
     accent: '#D97706',
@@ -110,6 +119,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'minimal-pill',
     name: 'Minimal Pill',
+    category: 'social',
     primary: '#FFFFFF',
     secondary: '#EEF2FF',
     accent: '#4F46E5',
@@ -118,6 +128,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'geo-triangles',
     name: 'Geo Triangles',
+    category: 'social',
     primary: '#FFFFFF',
     secondary: '#D1FAE5',
     accent: '#059669',
@@ -126,6 +137,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'neon-glow',
     name: 'Neon Glow',
+    category: 'social',
     primary: '#FFFFFF',
     secondary: '#FFE4E6',
     accent: '#E11D48',
@@ -134,6 +146,7 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'gold-accent',
     name: 'Gold Accent',
+    category: 'business',
     primary: '#FFFFFF',
     secondary: '#FFEDD5',
     accent: '#C2410C',
@@ -142,12 +155,58 @@ export const BUSINESS_FRAMES: BusinessFrame[] = [
   {
     id: 'corporate-box',
     name: 'Corporate Box',
+    category: 'business',
     primary: '#FFFFFF',
     secondary: '#F1F5F9',
     accent: '#334155',
     style: 'corporate-box',
   },
 ];
+
+export const BUSINESS_FRAMES: BusinessFrame[] = [
+  ...BASE_BUSINESS_FRAMES,
+  ...EXTRA_FRAMES,
+];
+
+export async function resolveSavedFrames(): Promise<BusinessFrame[]> {
+  try {
+    const [stored, extraSeeded] = await Promise.all([
+      AsyncStorage.getItem(SAVED_FRAMES_KEY),
+      AsyncStorage.getItem(SAVED_FRAMES_EXTRA_SEED_KEY),
+    ]);
+
+    if (!stored) {
+      await Promise.all([
+        AsyncStorage.setItem(SAVED_FRAMES_KEY, JSON.stringify(BUSINESS_FRAMES)),
+        AsyncStorage.setItem(SAVED_FRAMES_EXTRA_SEED_KEY, '1'),
+      ]);
+      return BUSINESS_FRAMES;
+    }
+
+    const parsed: unknown = JSON.parse(stored);
+    const savedIds = Array.isArray(parsed)
+      ? parsed.map((item: { id?: string } | null) => item?.id).filter((id): id is string => Boolean(id))
+      : [];
+
+    if (!extraSeeded) {
+      const mergedIds = new Set<string>([
+        ...savedIds,
+        ...EXTRA_FRAMES.map(frame => frame.id),
+      ]);
+      const mergedFrames = BUSINESS_FRAMES.filter(frame => mergedIds.has(frame.id));
+      await Promise.all([
+        AsyncStorage.setItem(SAVED_FRAMES_KEY, JSON.stringify(mergedFrames)),
+        AsyncStorage.setItem(SAVED_FRAMES_EXTRA_SEED_KEY, '1'),
+      ]);
+      return mergedFrames;
+    }
+
+    const idSet = new Set(savedIds);
+    return BUSINESS_FRAMES.filter(frame => idSet.has(frame.id));
+  } catch {
+    return BUSINESS_FRAMES;
+  }
+}
 
 type Props = {
   onBack?: () => void;
@@ -191,8 +250,7 @@ const thumb = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 1,
-    borderColor: '#E7ECF2',
+    borderWidth: 0,
     backgroundColor: '#FFFFFF',
   },
 
@@ -332,6 +390,40 @@ const thumb = StyleSheet.create({
   corpAddressText: {
     color: '#475569', fontSize: 6.5, fontWeight: '600', marginLeft: 4, flexShrink: 1, textAlign: 'center',
   },
+  artisticSamplePhoto: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 0.25,
+  },
+  certRibbonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderTopWidth: 1.2,
+  },
+  execFooter: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderTopWidth: 1.2,
+  },
+  diagFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderTopLeftRadius: 16,
+  },
 });
 
 function makeStyles(c: ThemeColors, top: number, bottom: number) {
@@ -361,6 +453,15 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
     },
     countText: { color: c.text, fontWeight: '800', fontSize: 12 },
     countAccent: { color: c.accent },
+    businessSummary: {
+      marginHorizontal: 16, marginBottom: 12, borderRadius: 14, backgroundColor: c.iconBg,
+      borderWidth: 1, borderColor: c.border, padding: 12,
+    },
+    businessSummaryTitle: { color: c.text, fontSize: 13, fontWeight: '800' },
+    businessSummaryDetail: { color: c.subText, fontSize: 11, marginTop: 4 },
+    businessError: { color: c.danger, fontSize: 12, flex: 1, marginRight: 8 },
+    retryButton: { paddingHorizontal: 10, paddingVertical: 6 },
+    retryButtonText: { color: c.accent, fontSize: 12, fontWeight: '800' },
     loadingFull: { flex: 1, justifyContent: 'center' },
     loadingText: { color: c.subText, fontSize: 13, textAlign: 'center', paddingVertical: 8 },
     scroll: { flex: 1 },
@@ -386,12 +487,21 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
     typeSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
     typeSummaryTitle: { color: c.text, fontSize: 14, fontWeight: '800', flex: 1 },
     typeSummarySize: { color: c.subText, fontSize: 10, marginLeft: 8 },
+    categoryScroll: { flexGrow: 0, marginBottom: 10 },
+    categoryRow: { paddingHorizontal: 16, gap: 8, flexDirection: 'row', alignItems: 'center' },
+    categoryChip: {
+      paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18,
+      borderWidth: 1, borderColor: c.border, backgroundColor: c.iconBg,
+    },
+    categoryChipActive: { borderColor: c.accent, backgroundColor: '#EDE9FE' },
+    categoryChipText: { color: c.text, fontSize: 12, fontWeight: '700' },
+    categoryChipTextActive: { color: c.accent, fontWeight: '800' },
     card: {
-      width: '48.3%', borderWidth: 1.5, borderColor: c.border, borderRadius: 18, padding: 7,
+      width: '48.3%', borderWidth: 0, borderRadius: 18, padding: 7,
       backgroundColor: c.iconBg, shadowColor: '#182230', shadowOffset: { width: 0, height: 3 },
       shadowOpacity: 0.07, shadowRadius: 9, elevation: 2,
     },
-    cardSelected: { borderColor: c.accent, backgroundColor: c.screen, shadowOpacity: 0.13, elevation: 4 },
+    cardSelected: { borderWidth: 2, borderColor: c.accent, backgroundColor: c.screen, shadowOpacity: 0.13, elevation: 4 },
     thumbWrap: { position: 'relative' },
     selectedBadge: {
       position: 'absolute', top: 5, right: 5, width: 23, height: 23, borderRadius: 12,
@@ -426,31 +536,45 @@ export function FrameThumbnail({
   height = 155,
   transparent = false,
   aspectRatio,
+  posterUri,
 }: {
   frame: BusinessFrame;
   business?: Business | null;
   height?: number;
   transparent?: boolean;
   aspectRatio?: number;
+  posterUri?: string | null;
 }) {
-  const { style, primary, secondary, accent } = frame;
+  const {
+    style,
+    primary,
+    secondary,
+    accent,
+    variant,
+    cornerShape,
+  } = frame;
 
+  const isDark = variant === 'dark';
   const logo = business?.logo;
-  const companyName = business?.businessName || 'software';
-  const mobile = business?.mobile || '+91 98765 43210';
-  const email = business?.email || 'info@yourcompany.com';
-  const website = business?.website || 'www.yourcompany.com';
+  const companyName = business?.businessName || 'Your Business';
+  const mobile = business?.mobile || '';
+  const email = business?.email || '';
+  const website = business?.website || '';
   const address = getBusinessAddress(business);
 
-  const textColor = '#1E293B';
+  const textColor = isDark ? '#F8FAFC' : '#1E293B';
+  const resolvedRadius =
+    cornerShape === 'sharp' ? 4 : cornerShape === 'pill' ? 18 : 12;
 
   const containerStyle = useMemo(
     () => ({
       height: aspectRatio ? undefined : height,
       aspectRatio,
       backgroundColor: transparent ? 'transparent' : primary,
+      borderRadius: resolvedRadius,
+      borderWidth: 0,
     }),
-    [height, transparent, aspectRatio, primary],
+    [height, transparent, aspectRatio, primary, resolvedRadius],
   );
 
   const renderHeader = (align: 'left' | 'center' | 'right' = 'left', isTag = false) => {
@@ -480,6 +604,14 @@ export function FrameThumbnail({
 
   return (
     <View style={[thumb.container, containerStyle]}>
+      {frame.artisticLayout && !transparent && (
+        <View style={[thumb.artisticSamplePhoto, { backgroundColor: accent }]}>
+          <Icon name="image-outline" size={34} color={isDark ? '#FFFFFF' : primary} />
+        </View>
+      )}
+      {frame.artisticLayout && (
+        <ArtisticFrameCanvas frame={frame} posterUri={posterUri} isThumbnail />
+      )}
 
       {/* 1. CLASSIC RIBBON */}
       {style === 'classic-ribbon' && (
@@ -669,24 +801,93 @@ export function FrameThumbnail({
         <>
           {renderHeader('center')}
           <View style={thumb.centerSpacer} />
-          <View style={[thumb.corpBoxWrap, { backgroundColor: secondary }]}>
-            <View style={thumb.corpBoxItem}>
+          <View style={[thumb.corpBoxWrap, { backgroundColor: secondary, borderTopColor: accent }]}>
+            <View style={[thumb.corpBoxItem, { backgroundColor: isDark ? '#18181B' : '#FFF', borderColor: accent }]}>
               <Icon name="call" size={8} color={accent} />
-              <Text style={{ color: accent, fontSize: 7, fontWeight: '700', marginLeft: 4 }}>{mobile}</Text>
+              <Text style={{ color: isDark ? '#F8FAFC' : accent, fontSize: 7, fontWeight: '700', marginLeft: 4 }}>{mobile}</Text>
             </View>
-            <View style={thumb.corpBoxItem}>
+            <View style={[thumb.corpBoxItem, { backgroundColor: isDark ? '#18181B' : '#FFF', borderColor: accent }]}>
               <Icon name="mail" size={8} color={accent} />
-              <Text style={{ color: accent, fontSize: 7, fontWeight: '700', marginLeft: 4 }}>{email}</Text>
+              <Text style={{ color: isDark ? '#F8FAFC' : accent, fontSize: 7, fontWeight: '700', marginLeft: 4 }}>{email}</Text>
             </View>
           </View>
           {!!address && (
-            <View style={thumb.corpAddressRow}>
-              <Icon name="location" size={8} color="#475569" />
-              <Text style={thumb.corpAddressText} numberOfLines={1}>
+            <View style={[thumb.corpAddressRow, { backgroundColor: secondary }]}>
+              <Icon name="location" size={8} color={isDark ? '#CBD5E1' : '#475569'} />
+              <Text style={[thumb.corpAddressText, { color: isDark ? '#E2E8F0' : '#475569' }]} numberOfLines={1}>
                 {address}
               </Text>
             </View>
           )}
+        </>
+      )}
+
+      {/* 11-15. ARTISTIC FOOTER STYLES */}
+      {(style === 'certificate-seal' || style === 'bordered-classic') && (
+        <>
+          {renderHeader('center')}
+          <View style={thumb.centerSpacer} />
+          <View style={[thumb.certRibbonRow, { backgroundColor: secondary, borderTopColor: accent }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="call" size={8} color={accent} />
+              <Text style={{ color: accent, fontSize: 7, fontWeight: '800', marginLeft: 3 }}>{mobile}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="globe" size={8} color={accent} />
+              <Text style={{ color: accent, fontSize: 7, fontWeight: '800', marginLeft: 3 }}>{website}</Text>
+            </View>
+          </View>
+        </>
+      )}
+
+      {style === 'card-executive' && (
+        <>
+          {renderHeader('left')}
+          <View style={thumb.centerSpacer} />
+          <View style={[thumb.execFooter, { backgroundColor: secondary, borderTopColor: accent }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="call" size={8} color={accent} />
+              <Text style={{ color: textColor, fontSize: 7, fontWeight: '800', marginLeft: 4 }}>{mobile}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="mail" size={8} color={accent} />
+              <Text style={{ color: textColor, fontSize: 7, fontWeight: '700', marginLeft: 4 }}>{email}</Text>
+            </View>
+          </View>
+        </>
+      )}
+
+      {style === 'card-diagonal' && (
+        <>
+          {renderHeader('right')}
+          <View style={thumb.centerSpacer} />
+          <View style={[thumb.diagFooter, { backgroundColor: accent }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="call" size={8} color="#FFFFFF" />
+              <Text style={{ color: '#FFFFFF', fontSize: 7, fontWeight: '800', marginLeft: 4 }}>{mobile}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="globe" size={8} color="#FFFFFF" />
+              <Text style={{ color: '#FFFFFF', fontSize: 7, fontWeight: '800', marginLeft: 4 }}>{website}</Text>
+            </View>
+          </View>
+        </>
+      )}
+
+      {style === 'corner-accent' && (
+        <>
+          {renderHeader('right')}
+          <View style={thumb.centerSpacer} />
+          <View style={thumb.minPillWrap}>
+            <View style={[thumb.minPill, { backgroundColor: secondary, borderColor: accent }]}>
+              <Icon name="call" size={8} color={accent} />
+              <Text style={{ color: accent, fontSize: 7, fontWeight: '800', marginLeft: 3 }}>{mobile}</Text>
+            </View>
+            <View style={[thumb.minPill, { backgroundColor: secondary, borderColor: accent }]}>
+              <Icon name="globe" size={8} color={accent} />
+              <Text style={{ color: accent, fontSize: 7, fontWeight: '800', marginLeft: 3 }}>{website}</Text>
+            </View>
+          </View>
         </>
       )}
 
@@ -697,7 +898,10 @@ export function FrameThumbnail({
 // ==========================================
 // MAIN SCREEN
 // ==========================================
-export default function FramesScreen({ onBack }: Props) {
+export default function FramesScreen({
+  onBack,
+  onSelectFrames,
+}: Props & { onSelectFrames?: (frames: BusinessFrame[]) => void }) {
   const navigation = useNavigation<any>();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -714,62 +918,75 @@ export default function FramesScreen({ onBack }: Props) {
   const [saving, setSaving] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
   const [businessLoading, setBusinessLoading] = useState(true);
+  const [businessLoadError, setBusinessLoadError] = useState<string | null>(null);
+  const screenIsActive = useRef(false);
+  const businessRequestId = useRef(0);
+
+  const loadBusinesses = useCallback(async () => {
+    if (!screenIsActive.current) return;
+
+    const requestId = ++businessRequestId.current;
+    const isCurrentRequest = () =>
+      screenIsActive.current && requestId === businessRequestId.current;
+
+    setBusinessLoading(true);
+    setBusinessLoadError(null);
+
+    try {
+      const userResponse = await getUser();
+      const userId = getLoggedInUserId(userResponse);
+      if (!userId) throw new Error('User ID not found. Please log in again.');
+
+      const result = await getBusinesses(userId);
+      if (isCurrentRequest()) {
+        setSelectedBusiness(current => {
+          if (current) {
+            const sameBusiness = result.find(item => item.id === current.id);
+            if (sameBusiness) return sameBusiness;
+          }
+          return result[0] ?? null;
+        });
+      }
+    } catch (error) {
+      console.error('Load businesses error:', error);
+      if (isCurrentRequest()) {
+        setSelectedBusiness(null);
+        setBusinessLoadError(
+          error instanceof Error ? error.message : 'Please try again.',
+        );
+      }
+    } finally {
+      if (isCurrentRequest()) setBusinessLoading(false);
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
-      let active = true;
+      screenIsActive.current = true;
+      setLoading(true);
 
-      const loadScreenData = async () => {
-        setLoading(true);
-        setBusinessLoading(true);
-
-        const savedFramesPromise = (async () => {
-          try {
-            const stored = await AsyncStorage.getItem(SAVED_FRAMES_KEY);
-            const saved: BusinessFrame[] = stored ? JSON.parse(stored) : [];
-
-            if (active) {
-              const validIds = new Set(BUSINESS_FRAMES.map(frame => frame.id));
-              setSelectedIds(saved.map(frame => frame.id).filter(id => validIds.has(id)));
-            }
-          } catch (error) {
-            console.error('Load frames error:', error);
-            if (active) setSelectedIds([]);
-          } finally {
-            if (active) setLoading(false);
+      const savedFramesPromise = (async () => {
+        try {
+          await resolveSavedFrames();
+          if (screenIsActive.current) {
+            setSelectedIds([]);
           }
-        })();
+        } catch (error) {
+          console.error('Load frames error:', error);
+          if (screenIsActive.current) setSelectedIds([]);
+        } finally {
+          if (screenIsActive.current) setLoading(false);
+        }
+      })();
 
-        const businessesPromise = (async () => {
-          try {
-            const userResponse = await getUser();
-            const userId = getLoggedInUserId(userResponse);
-            if (!userId) throw new Error('User ID not found.');
-
-            const result = await getBusinesses(userId);
-            if (active) {
-              setSelectedBusiness(current => {
-                if (current) {
-                  const sameBusiness = result.find(item => item.id === current.id);
-                  if (sameBusiness) return sameBusiness;
-                }
-                return result[0] ?? null;
-              });
-            }
-          } catch (error) {
-            console.error('Load businesses error:', error);
-            if (active) setSelectedBusiness(null);
-          } finally {
-            if (active) setBusinessLoading(false);
-          }
-        })();
-
-        await Promise.all([savedFramesPromise, businessesPromise]);
+      Promise.all([savedFramesPromise, loadBusinesses()]).catch(error => {
+        console.error('Load screen data error:', error);
+      });
+      return () => {
+        screenIsActive.current = false;
+        businessRequestId.current += 1;
       };
-
-      loadScreenData();
-      return () => { active = false; };
-    }, []),
+    }, [loadBusinesses]),
   );
 
   const toggleFrame = (id: string) => {
@@ -801,7 +1018,13 @@ export default function FramesScreen({ onBack }: Props) {
 
     try {
       const selectedFrames = BUSINESS_FRAMES.filter(frame => selectedIds.includes(frame.id));
-      await AsyncStorage.setItem(SAVED_FRAMES_KEY, JSON.stringify(selectedFrames));
+      const existingSaved = await resolveSavedFrames();
+      const mergedFrames = [
+        ...selectedFrames,
+        ...existingSaved.filter(existing => !selectedFrames.some(sel => sel.id === existing.id)),
+      ];
+      await AsyncStorage.setItem(SAVED_FRAMES_KEY, JSON.stringify(mergedFrames));
+      onSelectFrames?.(selectedFrames);
       goBack();
     } catch (error) {
       console.error('Save frames error:', error);
@@ -809,6 +1032,10 @@ export default function FramesScreen({ onBack }: Props) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const selectFrameType = (typeId: string) => {
+    setSelectedTypeId(typeId);
   };
 
   const disabled = saving || loading;
@@ -840,7 +1067,7 @@ export default function FramesScreen({ onBack }: Props) {
       {!selectedType ? (
         <ScrollView style={styles.scroll} contentContainerStyle={styles.typeGrid} showsVerticalScrollIndicator={false}>
           {FRAME_TYPES.map(type => (
-            <Pressable key={type.id} style={styles.typeCard} onPress={() => setSelectedTypeId(type.id)}>
+            <Pressable key={type.id} style={styles.typeCard} onPress={() => selectFrameType(type.id)}>
               <View style={styles.typePreviewArea}>
                 <View style={[styles.typePreview, { aspectRatio: type.ratio, backgroundColor: '#FFFFFF' }]}>
                   <View style={[styles.typePreviewTop, { backgroundColor: colors.accent }]} />
@@ -868,12 +1095,41 @@ export default function FramesScreen({ onBack }: Props) {
             </View>
           </View>
 
-          <View style={styles.countRow}>
-            <Text style={styles.countText}>Selected frames</Text>
-            <Text style={[styles.countText, styles.countAccent]}>
-              {selectedIds.length} / {BUSINESS_FRAMES.length}
-            </Text>
-          </View>
+          {businessLoadError ? (
+            <View style={[styles.businessSummary, { flexDirection: 'row', alignItems: 'center' }]}>
+              <Text style={styles.businessError}>
+                Could not load business details: {businessLoadError}
+              </Text>
+              <Pressable
+                style={styles.retryButton}
+                onPress={loadBusinesses}
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading business details"
+              >
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </Pressable>
+            </View>
+          ) : selectedBusiness ? (
+            <View style={styles.businessSummary}>
+              <Text style={styles.businessSummaryTitle}>
+                Previewing: {selectedBusiness.businessName || 'Your Business'}
+              </Text>
+              {[selectedBusiness.mobile, selectedBusiness.email, selectedBusiness.website, getBusinessAddress(selectedBusiness)]
+                .filter(Boolean)
+                .map((detail, index) => (
+                  <Text key={`${index}-${detail}`} style={styles.businessSummaryDetail}>
+                    {detail}
+                  </Text>
+                ))}
+            </View>
+          ) : !businessLoading ? (
+            <View style={styles.businessSummary}>
+              <Text style={styles.businessSummaryTitle}>No business profile found</Text>
+              <Text style={styles.businessSummaryDetail}>
+                Add a business profile to show its details in these frame previews.
+              </Text>
+            </View>
+          ) : null}
 
           {loading || businessLoading ? (
             <View style={styles.loadingFull}>
@@ -917,7 +1173,7 @@ export default function FramesScreen({ onBack }: Props) {
         <Pressable style={[styles.footerButton, disabled && styles.disabled]} onPress={saveFramesAndReturn} disabled={disabled}>
           <Icon name="save-outline" size={20} color="#FFFFFF" />
           <Text style={styles.footerButtonText}>
-            {saving ? 'Saving frames...' : `Save ${selectedIds.length} Selected Frames`}
+            {saving ? 'Saving frames...' : 'Apply Selected Frame'}
           </Text>
         </Pressable>
       </View>

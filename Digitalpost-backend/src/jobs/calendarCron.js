@@ -36,7 +36,7 @@ function startCalendarCron() {
 
   // Daily festival push notification at 3:15 PM IST
   cron.schedule(
-    '23 15 * * *',
+    '15 15 * * *',
     async () => {
       try {
         console.log('[Cron] Running daily 3:15 PM IST festival notification check...');
@@ -53,7 +53,7 @@ function startCalendarCron() {
 
   // Daily automated notifications (Premium, Business Growth, Today's Festival Wishes) at 4:35 PM IST
   cron.schedule(
-    '28 14 * * *',
+    '35 16 * * *',
     async () => {
       try {
         console.log('[Cron] Running daily 4:35 PM IST automated notifications...');

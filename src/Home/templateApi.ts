@@ -19,6 +19,26 @@ export type AppLanguage = 'en' | 'hi' | 'gu';
 const PREFERRED_LANG_KEY = '@digitalpost_app_language';
 const SELECTED_LANGUAGES_KEY = '@digitalpost_selected_languages';
 
+export interface PaginatedTemplatesResult {
+  templates: Template[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface UpcomingFestivalGroup {
+  festivalKey: string;
+  name: string;
+  hindiName?: string;
+  gujaratiName?: string;
+  emoji?: string;
+  category?: string;
+  date: string;
+  daysUntil: number;
+  templateCount: number;
+  templates: Template[];
+}
+
 /**
  * Detect generic greeting-card designs.
  *
@@ -179,7 +199,7 @@ export async function fetchFestivalVideosByLanguage(
         template =>
           template.mediaType === 'video' &&
           String(template.category || '').trim().toLowerCase() ===
-            category.trim().toLowerCase(),
+          category.trim().toLowerCase(),
       )
       .map(template => backendToTemplate(template, lang));
   } catch (error: unknown) {
@@ -190,6 +210,86 @@ export async function fetchFestivalVideosByLanguage(
 
     return [];
   }
+}
+
+/**
+ * Fetch paginated Inspiring Posters & Videos templates from backend.
+ */
+export async function fetchInspiringTemplatesPage(params: {
+  page?: number;
+  limit?: number;
+  category?: string;
+  categories?: string[];
+  mediaType?: 'image' | 'video';
+  language?: AppLanguage;
+  search?: string;
+}): Promise<PaginatedTemplatesResult> {
+  const language = params.language || 'en';
+  const query: FetchTemplatesParams = {
+    page: params.page ?? 1,
+    limit: params.limit ?? 18,
+    language,
+    mediaType: params.mediaType,
+    search: params.search?.trim() || undefined,
+  };
+
+  if (params.category && params.category !== 'All') {
+    query.category = params.category;
+    query.exactCategory = true;
+  } else if (params.categories && params.categories.length > 0) {
+    query.categories = params.categories.join(',');
+  }
+
+  const result = await fetchTemplates(query);
+  const visible = removeGreetingTemplates(result.templates).map(item =>
+    backendToTemplate(item, language),
+  );
+
+  return {
+    templates: visible,
+    total: result.total,
+    page: result.page,
+    totalPages: result.totalPages,
+  };
+}
+
+/**
+ * Fetch paginated templates strictly matching a business category (no cross-category fallback).
+ */
+export async function fetchBusinessCategoryTemplatesPage(params: {
+  businessCategory: string;
+  page?: number;
+  limit?: number;
+  mediaType?: 'image' | 'video';
+  language?: AppLanguage;
+  search?: string;
+}): Promise<PaginatedTemplatesResult> {
+  const cleanCategory = String(params.businessCategory || '').trim();
+  if (!cleanCategory) {
+    return { templates: [], total: 0, page: 1, totalPages: 1 };
+  }
+
+  const language = params.language || 'en';
+  const result = await fetchTemplates({
+    page: params.page ?? 1,
+    limit: params.limit ?? 18,
+    category: cleanCategory,
+    exactCategory: true,
+    mediaType: params.mediaType,
+    language,
+    search: params.search?.trim() || undefined,
+  });
+
+  const visible = removeGreetingTemplates(result.templates).map(item =>
+    backendToTemplate(item, language),
+  );
+
+  return {
+    templates: visible,
+    total: result.total,
+    page: result.page,
+    totalPages: result.totalPages,
+  };
 }
 
 /**
@@ -290,19 +390,6 @@ export async function uploadCustomTemplate(data: {
   return backendToTemplate(created);
 }
 
-export interface UpcomingFestivalGroup {
-  festivalKey: string;
-  name: string;
-  hindiName?: string;
-  gujaratiName?: string;
-  emoji?: string;
-  category?: string;
-  date: string;
-  daysUntil: number;
-  templateCount: number;
-  templates: Template[];
-}
-
 /**
  * Fetch today's live festival templates.
  * GET /api/templates/for-today
@@ -322,12 +409,12 @@ export async function fetchTodayFestivalTemplates(
 
     const events: string[] = Array.isArray(data?.events)
       ? data.events
-          .map((event: any) =>
-            typeof event === 'string'
-              ? event
-              : event?.name || event?.title || '',
-          )
-          .filter(Boolean)
+        .map((event: any) =>
+          typeof event === 'string'
+            ? event
+            : event?.name || event?.title || '',
+        )
+        .filter(Boolean)
       : [];
 
     const rawTemplates = Array.isArray(data?.templates)
@@ -419,9 +506,8 @@ export async function fetchCustomFestivalTemplates(
 
   return allTemplates.filter(template => {
     const fullText =
-      `${template.title} ${template.category} ${
-        template.festivalKey || ''
-      } ${(template.tags || []).join(' ')}`
+      `${template.title} ${template.category} ${template.festivalKey || ''
+        } ${(template.tags || []).join(' ')}`
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '');
 
@@ -466,9 +552,9 @@ export async function fetchUpcomingFestivalTemplates(
 
         const name = String(
           group.name ||
-            group.festival ||
-            primaryEvent?.name ||
-            'Festival',
+          group.festival ||
+          primaryEvent?.name ||
+          'Festival',
         ).trim();
 
         const rawTemplates = Array.isArray(group.templates)

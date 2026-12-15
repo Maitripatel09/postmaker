@@ -24,6 +24,7 @@ import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ViewShot from 'react-native-view-shot';
+import Video from 'react-native-video';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import Share from 'react-native-share';
 import ImageEditor from '@react-native-community/image-editor';
@@ -31,9 +32,14 @@ import { SvgUri } from 'react-native-svg';
 
 import { useTheme, type ThemeColors } from '../theme/ThemeContext';
 import { getUser } from '../api/auth';
-import { getBusinesses } from '../api/business';
+import { getBusinesses, getActiveBusiness } from '../api/business';
 import API from '../api/api';
-import { recordImageDownload } from '../utils/subscription';
+import {
+  checkCanDownload,
+  recordImageDownload,
+  getSubscriptionStatus,
+} from '../utils/subscription';
+import SubscriptionModal from '../Subscription/SubscriptionModal';
 import {
   requestCameraPermission,
   requestImageMediaPermission,
@@ -41,11 +47,14 @@ import {
 } from '../utils/permissions';
 
 import FramesScreen, {
+  ArtisticFrameCanvas,
   BUSINESS_FRAMES,
   FrameThumbnail,
-  SAVED_FRAMES_KEY,
+  resolveSavedFrames,
   type BusinessFrame,
 } from '../Profile/FramesScreen';
+import { exportEditedVideo } from '../api/templates';
+import { downloadRemoteMediaToCache } from '../utils/remoteMedia';
 import { convertFrameToEditableElements } from './FrameTemplateElements';
 import type { Business } from '../Profile/BusinessDetailsScreen';
 import type { Template } from './templates';
@@ -260,7 +269,8 @@ type ToolKey =
   | 'Audio'
   | 'Stickers'
   | 'Background'
-  | 'Crop';
+  | 'Crop'
+  | 'PostCraft';
 
 type Props = {
   onBack?: () => void;
@@ -269,7 +279,7 @@ type Props = {
   initialDraft?: Draft | null;
 };
 
-const TOOLS: { key: ToolKey; icon: string }[] = [
+const TOOLS: { key: ToolKey; icon: string; label?: string }[] = [
   { key: 'Frame', icon: 'scan-outline' },
   { key: 'Text', icon: 'text-outline' },
   { key: 'Image', icon: 'image-outline' },
@@ -277,6 +287,7 @@ const TOOLS: { key: ToolKey; icon: string }[] = [
   { key: 'Stickers', icon: 'happy-outline' },
   { key: 'Background', icon: 'color-palette-outline' },
   { key: 'Crop', icon: 'crop-outline' },
+  { key: 'PostCraft', icon: 'sparkles-outline', label: 'Post Craft' },
 ];
 
 const TEXT_COLORS = [
@@ -1126,7 +1137,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderColor: c.border,
     },
     toolActive: { backgroundColor: c.accent, borderColor: c.accent },
-    toolLabel: { color: c.text, fontSize: 10, fontWeight: '800' },
+    toolLabel: { color: c.text, fontSize: 10, fontWeight: '800', textAlign: 'center' },
     toolLabelActive: { color: '#FFFFFF' },
 
     frameToolbarContainer: {
@@ -1192,12 +1203,12 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       height: 80,
       borderRadius: 10,
       overflow: 'hidden',
-      borderWidth: 2,
-      borderColor: 'transparent',
+      borderWidth: 0,
       position: 'relative',
       backgroundColor: '#FFFFFF',
     },
     frameThumbActive: {
+      borderWidth: 2,
       borderColor: c.accent,
     },
     frameThumbPlaceholder: {
@@ -1291,6 +1302,8 @@ export default function CreateScreen({
   );
 
   const shot = useRef<any>(null);
+  const overlayShot = useRef<any>(null);
+  const [isExportingMedia, setIsExportingMedia] = useState(false);
   const mounted = useRef(false);
   const ignoreFocusRef = useRef(false);
 
@@ -1324,6 +1337,8 @@ export default function CreateScreen({
   const [showLayerModal, setShowLayerModal] = useState(false);
   const [showWatermarkModal, setShowWatermarkModal] = useState(false);
   const [showDraftsModal, setShowDraftsModal] = useState(false);
+  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
+  const [isSubscribedUser, setIsSubscribedUser] = useState(false);
   const [watermarkConfig, setWatermarkConfig] = useState<WatermarkConfig>(() => ({
     enabled: restored?.watermarkConfig?.enabled ?? restored?.watermarkOn ?? false,
     type: restored?.watermarkConfig?.type ?? (restored?.watermarkUri ? 'image' : 'text'),
@@ -1513,19 +1528,13 @@ export default function CreateScreen({
 
   const loadSavedFrames = useCallback(async () => {
     try {
-      const rawFrames = await AsyncStorage.getItem(SAVED_FRAMES_KEY);
-      const savedRaw: unknown = rawFrames ? JSON.parse(rawFrames) : [];
-      const savedIds = Array.isArray(savedRaw)
-        ? savedRaw.map((f: any) => f?.id)
-        : [];
-      const frames = BUSINESS_FRAMES.filter(f => savedIds.includes(f.id));
-
+      const frames = await resolveSavedFrames();
       setSavedFrames(frames);
       setFrame(current =>
         current ? frames.find(f => f.id === current.id) ?? null : current,
       );
     } catch {
-      setSavedFrames([]);
+      setSavedFrames(BUSINESS_FRAMES);
     }
   }, []);
 
@@ -1535,8 +1544,15 @@ export default function CreateScreen({
       return;
     }
     try {
-      const list = await getBusinesses(userId);
-      setBusiness(list[0] ?? null);
+      const [list, active] = await Promise.all([
+        getBusinesses(userId),
+        getActiveBusiness(userId),
+      ]);
+      const matched =
+        (active ? list.find(item => item.id === active.id) : null) ??
+        list[0] ??
+        null;
+      setBusiness(matched);
     } catch (error) {
       console.warn('business load failed', error);
       setBusiness(null);
@@ -1547,6 +1563,9 @@ export default function CreateScreen({
     useCallback(() => {
       loadSavedFrames();
       loadBusiness();
+      getSubscriptionStatus()
+        .then(status => setIsSubscribedUser(Boolean(status?.isSubscribed)))
+        .catch(() => { });
     }, [loadSavedFrames, loadBusiness]),
   );
 
@@ -1736,6 +1755,8 @@ export default function CreateScreen({
       }
     } catch { }
   };
+
+
 
   const applyCrop = async () => {
     if (!cropTargetImage || !imageSize) return;
@@ -2198,20 +2219,98 @@ export default function CreateScreen({
     setStickers(target.stickers ?? []);
   };
 
+  const isVideoCanvas = Boolean(
+    currentTemplate?.mediaType === 'video' &&
+    currentTemplate?.mediaUrl &&
+    !posterImage,
+  );
+
+  const exportCompositedVideoToCache = async (): Promise<string | null> => {
+    if (!currentTemplate?.mediaUrl) return null;
+    Keyboard.dismiss();
+    setIsTextEditing(false);
+    setShowColorPicker(false);
+    await new Promise<void>(resolve => setTimeout(resolve, 180));
+
+    let overlayBase64: string | null = null;
+    try {
+      const captured = await overlayShot.current?.capture?.();
+      if (typeof captured === 'string' && captured.length > 0) {
+        overlayBase64 = captured;
+      }
+    } catch (err) {
+      console.warn('overlay capture skipped:', err);
+    }
+
+    const remoteMp4Url = await exportEditedVideo(
+      currentTemplate.mediaUrl,
+      overlayBase64,
+    );
+    return downloadRemoteMediaToCache(
+      remoteMp4Url,
+      `digitalpost-video-${Date.now()}.mp4`,
+    );
+  };
+
   const savePost = async () => {
+    if (isExportingMedia) return;
+
+    const quota = await checkCanDownload().catch(() => ({
+      canDownload: true,
+      isSubscribed: isSubscribedUser,
+    }));
+    setIsSubscribedUser(Boolean(quota?.isSubscribed));
+    if (!quota.canDownload) {
+      setShowSubscriptionModal(true);
+      return;
+    }
+
     const hasPerm = await requestStorageSavePermission();
     if (!hasPerm) {
       Alert.alert('Permission Denied', 'Storage permission is required to save posts to your gallery.');
       return;
     }
 
-    const uri = await capturePoster();
-    if (!uri) {
-      Alert.alert('Download failed', 'Post capture nathi thayo.');
-      return;
-    }
-
+    setIsExportingMedia(true);
     try {
+      if (isVideoCanvas && currentTemplate?.mediaUrl) {
+        const localVideoUri = await exportCompositedVideoToCache();
+        if (!localVideoUri) {
+          Alert.alert('Video export failed', 'Could not prepare video for download.');
+          return;
+        }
+        const savedVideo: any = await CameraRoll.saveAsset(localVideoUri, {
+          type: 'video',
+          album: 'DigitalPost',
+        });
+        const savedVideoUri: string =
+          savedVideo?.node?.image?.uri ?? localVideoUri;
+
+        await addDownload({
+          id: makeId(),
+          title: titleFromTexts(texts) || currentTemplate.title || 'Video Post',
+          createdAt: Date.now(),
+          uri: savedVideoUri,
+        });
+        await recordImageDownload();
+
+        Alert.alert(
+          'Video Saved! 🎬',
+          'Edited video saved to gallery successfully.',
+          [
+            { text: 'OK' },
+            { text: 'Share Now', onPress: () => sharePost() },
+          ],
+        );
+        return;
+      }
+
+      const uri = await capturePoster();
+      if (!uri) {
+        Alert.alert('Download failed', 'Post capture nathi thayo.');
+        return;
+      }
+
       const saved: any = await CameraRoll.saveAsset(uri, {
         type: 'photo',
         album: 'DigitalPost',
@@ -2243,6 +2342,8 @@ export default function CreateScreen({
     } catch (error) {
       console.warn('save failed', error);
       Alert.alert('Download failed', 'Gallery ma save nathi thayu.');
+    } finally {
+      setIsExportingMedia(false);
     }
   };
 
@@ -2250,6 +2351,23 @@ export default function CreateScreen({
     if (isSharing) return;
     setIsSharing(true);
     try {
+      if (isVideoCanvas && currentTemplate?.mediaUrl) {
+        const localVideoUri = await exportCompositedVideoToCache();
+        if (!localVideoUri) {
+          Alert.alert('Share failed', 'Video prepare nathi thayo.');
+          return;
+        }
+        await Share.open({
+          url: localVideoUri,
+          type: 'video/mp4',
+          title: `${APP_NAME} video`,
+          message: buildShareMessage(),
+          filename: `video-${Date.now()}.mp4`,
+          failOnCancel: false,
+        });
+        return;
+      }
+
       const uri = await capturePoster();
       if (!uri) {
         Alert.alert('Share failed', 'Post capture nathi thayo.');
@@ -2317,6 +2435,12 @@ export default function CreateScreen({
     if (key === 'Crop') {
       setActiveTool('Crop');
       openCropModal();
+      return;
+    }
+
+    if (key === 'PostCraft') {
+      setActiveTool('PostCraft');
+      // TODO: Post Craft functionality - next step
       return;
     }
 
@@ -2416,6 +2540,11 @@ export default function CreateScreen({
           setShowFrames(false);
           loadSavedFrames();
         }}
+        onSelectFrames={newlySelected => {
+          if (newlySelected.length > 0) {
+            selectFrame(newlySelected[0]);
+          }
+        }}
       />
     );
   }
@@ -2513,9 +2642,20 @@ export default function CreateScreen({
             <Pressable
               style={[styles.topButton, styles.downloadButton]}
               onPress={savePost}
+              disabled={isExportingMedia}
             >
-              <Icon name="download-outline" size={14} color="#FFFFFF" />
-              <Text style={styles.topButtonText}>Download</Text>
+              {isExportingMedia ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Icon name="download-outline" size={14} color="#FFFFFF" />
+              )}
+              <Text style={styles.topButtonText}>
+                {isExportingMedia
+                  ? 'Exporting...'
+                  : isVideoCanvas
+                    ? 'Export Video'
+                    : 'Download'}
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -2572,7 +2712,7 @@ export default function CreateScreen({
                 />
               )}
 
-              {/* 3. Template - ALWAYS CLEAR (no blur) */}
+              {/* 3. Template - Image or Live Video */}
               {templateImage != null && (
                 <View style={canvasStyles.fill} pointerEvents="none">
                   <Image
@@ -2589,6 +2729,16 @@ export default function CreateScreen({
                     resizeMode="cover"
                   />
 
+                  {isVideoCanvas && currentTemplate?.mediaUrl && (
+                    <Video
+                      source={{ uri: currentTemplate.mediaUrl }}
+                      style={canvasStyles.fillImage}
+                      resizeMode="cover"
+                      repeat
+                      muted={Boolean(audioTrack)}
+                    />
+                  )}
+
                   {/* very light glass tint only when background image exists */}
                   {glassOn && (
                     <View
@@ -2601,173 +2751,224 @@ export default function CreateScreen({
                 </View>
               )}
 
-              {/* 4. Frame Background / Decorative Border */}
-              {frame && (
-                <View style={canvasStyles.fill} pointerEvents="none">
-                  {/* Decorative frame border / theme styling */}
+              {/* 4..9. Editable Overlay Layer (Captured transparently for Video Export & together for Image Export) */}
+              <ViewShot
+                ref={overlayShot}
+                options={{ format: 'png', quality: 1, result: 'base64' }}
+                style={canvasStyles.fill}
+              >
+                {/* 4. Artistic Photo Frame Cutout / Decorative Frame */}
+                {frame && (
+                  <View style={canvasStyles.fill} pointerEvents="none">
+                    {frame.artisticLayout ? (
+                      <ArtisticFrameCanvas
+                        frame={frame}
+                        posterUri={posterImage || templateUri}
+                      />
+                    ) : (
+                      <View style={canvasStyles.fill}>
+                        <View
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 8,
+                            backgroundColor: frame.accent || '#EA580C',
+                          }}
+                        />
+                        <View
+                          style={{
+                            position: 'absolute',
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            height: 12,
+                            backgroundColor: frame.secondary || frame.accent || '#EA580C',
+                          }}
+                        />
+                      </View>
+                    )}
+                  </View>
+                )}
+
+                {/* 5. Watermark */}
+                {watermarkConfig.enabled && (
                   <View
                     style={[
                       canvasStyles.fill,
                       {
-                        borderWidth: 2,
-                        borderColor: frame.accent || '#EA580C',
-                        borderRadius: 12,
+                        justifyContent:
+                          watermarkConfig.position.includes('top')
+                            ? 'flex-start'
+                            : watermarkConfig.position.includes('bottom')
+                              ? 'flex-end'
+                              : 'center',
+                        alignItems:
+                          watermarkConfig.position.includes('left')
+                            ? 'flex-start'
+                            : watermarkConfig.position.includes('right')
+                              ? 'flex-end'
+                              : 'center',
+                        padding: 16,
                       },
                     ]}
-                  />
-                </View>
-              )}
-
-              {/* 5. Watermark */}
-              {watermarkConfig.enabled && (
-                <View
-                  style={[
-                    canvasStyles.fill,
-                    {
-                      justifyContent:
-                        watermarkConfig.position.includes('top')
-                          ? 'flex-start'
-                          : watermarkConfig.position.includes('bottom')
-                            ? 'flex-end'
-                            : 'center',
-                      alignItems:
-                        watermarkConfig.position.includes('left')
-                          ? 'flex-start'
-                          : watermarkConfig.position.includes('right')
-                            ? 'flex-end'
-                            : 'center',
-                      padding: 16,
-                    },
-                  ]}
-                  pointerEvents="none"
-                >
-                  {watermarkConfig.isTiled ? (
-                    <View
-                      style={[
-                        canvasStyles.fill,
-                        {
-                          flexDirection: 'row',
-                          flexWrap: 'wrap',
-                          justifyContent: 'space-around',
-                          alignContent: 'space-around',
-                          opacity: watermarkConfig.opacity ?? 0.35,
+                    pointerEvents="none"
+                  >
+                    {watermarkConfig.isTiled ? (
+                      <View
+                        style={[
+                          canvasStyles.fill,
+                          {
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            justifyContent: 'space-around',
+                            alignContent: 'space-around',
+                            opacity: watermarkConfig.opacity ?? 0.35,
+                            transform: [
+                              { rotate: `${watermarkConfig.rotation ?? -30}deg` },
+                            ],
+                          },
+                        ]}
+                      >
+                        {Array.from({ length: 9 }).map((_, i) => (
+                          <View key={i} style={{ padding: 12 }}>
+                            {watermarkConfig.imageUri ? (
+                              <Image
+                                source={{ uri: watermarkConfig.imageUri }}
+                                style={{ width: 44, height: 44 }}
+                                resizeMode="contain"
+                              />
+                            ) : (
+                              <Text
+                                style={{
+                                  color: watermarkConfig.color ?? '#FFFFFF',
+                                  fontSize: watermarkConfig.fontSize ?? 16,
+                                  fontWeight: '700',
+                                }}
+                              >
+                                {watermarkConfig.text || APP_NAME}
+                              </Text>
+                            )}
+                          </View>
+                        ))}
+                      </View>
+                    ) : watermarkConfig.imageUri ? (
+                      <Image
+                        source={{ uri: watermarkConfig.imageUri }}
+                        style={{
+                          width: 70,
+                          height: 70,
+                          opacity: watermarkConfig.opacity ?? 0.5,
                           transform: [
-                            { rotate: `${watermarkConfig.rotation ?? -30}deg` },
+                            { rotate: `${watermarkConfig.rotation ?? 0}deg` },
                           ],
-                        },
-                      ]}
-                    >
-                      {Array.from({ length: 9 }).map((_, i) => (
-                        <View key={i} style={{ padding: 12 }}>
-                          {watermarkConfig.imageUri ? (
-                            <Image
-                              source={{ uri: watermarkConfig.imageUri }}
-                              style={{ width: 44, height: 44 }}
-                              resizeMode="contain"
-                            />
-                          ) : (
-                            <Text
-                              style={{
-                                color: watermarkConfig.color ?? '#FFFFFF',
-                                fontSize: watermarkConfig.fontSize ?? 16,
-                                fontWeight: '700',
-                              }}
-                            >
-                              {watermarkConfig.text || APP_NAME}
-                            </Text>
-                          )}
-                        </View>
-                      ))}
-                    </View>
-                  ) : watermarkConfig.imageUri ? (
-                    <Image
-                      source={{ uri: watermarkConfig.imageUri }}
-                      style={{
-                        width: 70,
-                        height: 70,
-                        opacity: watermarkConfig.opacity ?? 0.5,
-                        transform: [
-                          { rotate: `${watermarkConfig.rotation ?? 0}deg` },
-                        ],
-                      }}
-                      resizeMode="contain"
-                    />
-                  ) : (
-                    <Text
-                      style={{
-                        color: watermarkConfig.color ?? '#FFFFFF',
-                        fontSize: watermarkConfig.fontSize ?? 18,
-                        fontWeight: '800',
-                        opacity: watermarkConfig.opacity ?? 0.4,
-                        transform: [
-                          { rotate: `${watermarkConfig.rotation ?? 0}deg` },
-                        ],
-                      }}
-                    >
-                      {watermarkConfig.text || APP_NAME}
-                    </Text>
-                  )}
-                </View>
-              )}
+                        }}
+                        resizeMode="contain"
+                      />
+                    ) : (
+                      <Text
+                        style={{
+                          color: watermarkConfig.color ?? '#FFFFFF',
+                          fontSize: watermarkConfig.fontSize ?? 18,
+                          fontWeight: '800',
+                          opacity: watermarkConfig.opacity ?? 0.4,
+                          transform: [
+                            { rotate: `${watermarkConfig.rotation ?? 0}deg` },
+                          ],
+                        }}
+                      >
+                        {watermarkConfig.text || APP_NAME}
+                      </Text>
+                    )}
+                  </View>
+                )}
 
-              {/* 6. Brand Logo */}
-              {logoConfig.enabled && logoConfig.uri && (
-                <DraggableLogo
-                  config={logoConfig}
-                  width={posterWidth}
-                  height={posterHeight}
-                  isSelected={isLogoSelected}
-                  onSelect={() => setIsLogoSelected(true)}
-                  onMove={(x, y) => setLogoConfig(prev => ({ ...prev, x, y }))}
-                  onDelete={() => setLogoConfig(prev => ({ ...prev, enabled: false }))}
-                />
-              )}
-
-              {/* 7. Canvas Stickers */}
-              {stickers.map(st => (
-                <DraggableSticker
-                  key={st.id}
-                  item={st}
-                  width={posterWidth}
-                  height={posterHeight}
-                  isSelected={st.id === activeStickerId}
-                  onSelect={() => setActiveStickerId(st.id)}
-                  onMove={(id, x, y) =>
-                    setStickers(items =>
-                      items.map(s => (s.id === id ? { ...s, x, y } : s)),
-                    )
-                  }
-                  onDelete={id =>
-                    setStickers(items => items.filter(s => s.id !== id))
-                  }
-                />
-              ))}
-
-              {/* 8. Texts */}
-              <View style={canvasStyles.fill} pointerEvents="box-none">
-                {texts.map(item => (
-                  <DraggableText
-                    key={item.id}
-                    item={item}
+                {/* 6. Brand Logo */}
+                {logoConfig.enabled && logoConfig.uri && (
+                  <DraggableLogo
+                    config={logoConfig}
                     width={posterWidth}
                     height={posterHeight}
-                    isSelected={item.id === activeTextId}
-                    autoFocus={item.id === focusTextId}
-                    placeholderColor={placeholderColor}
-                    onFocus={() => handleTextFocus(item.id)}
-                    onChange={value => updateText(item.id, value)}
-                    onMove={moveText}
-                    onDelete={deleteActiveText}
-                    onResize={(id, delta) => {
-                      const cur = texts.find(t => t.id === id);
-                      if (cur) {
-                        const newSize = Math.max(8, Math.min(72, (cur.fontSize ?? 22) + delta));
-                        updateActiveText({ fontSize: newSize });
-                      }
-                    }}
+                    isSelected={isLogoSelected}
+                    onSelect={() => setIsLogoSelected(true)}
+                    onMove={(x, y) => setLogoConfig(prev => ({ ...prev, x, y }))}
+                    onDelete={() => setLogoConfig(prev => ({ ...prev, enabled: false }))}
+                  />
+                )}
+
+                {/* 7. Canvas Stickers */}
+                {stickers.map(st => (
+                  <DraggableSticker
+                    key={st.id}
+                    item={st}
+                    width={posterWidth}
+                    height={posterHeight}
+                    isSelected={st.id === activeStickerId}
+                    onSelect={() => setActiveStickerId(st.id)}
+                    onMove={(id, x, y) =>
+                      setStickers(items =>
+                        items.map(s => (s.id === id ? { ...s, x, y } : s)),
+                      )
+                    }
+                    onDelete={id =>
+                      setStickers(items => items.filter(s => s.id !== id))
+                    }
                   />
                 ))}
-              </View>
+
+                {/* 8. Texts */}
+                <View style={canvasStyles.fill} pointerEvents="box-none">
+                  {texts.map(item => (
+                    <DraggableText
+                      key={item.id}
+                      item={item}
+                      width={posterWidth}
+                      height={posterHeight}
+                      isSelected={item.id === activeTextId}
+                      autoFocus={item.id === focusTextId}
+                      placeholderColor={placeholderColor}
+                      onFocus={() => handleTextFocus(item.id)}
+                      onChange={value => updateText(item.id, value)}
+                      onMove={moveText}
+                      onDelete={deleteActiveText}
+                      onResize={(id, delta) => {
+                        const cur = texts.find(t => t.id === id);
+                        if (cur) {
+                          const newSize = Math.max(8, Math.min(72, (cur.fontSize ?? 22) + delta));
+                          updateActiveText({ fontSize: newSize });
+                        }
+                      }}
+                    />
+                  ))}
+                </View>
+
+                {!isSubscribedUser && (
+                  <View
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      right: 10,
+                      bottom: 10,
+                      paddingHorizontal: 8,
+                      paddingVertical: 3,
+                      borderRadius: 6,
+                      backgroundColor: 'rgba(17, 24, 39, 0.55)',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: '#FFFFFF',
+                        fontSize: 10,
+                        fontWeight: '700',
+                        letterSpacing: 0.4,
+                      }}
+                    >
+                      Digital Content
+                    </Text>
+                  </View>
+                )}
+              </ViewShot>
             </ViewShot>
 
             {isTextEditing && (
@@ -3151,6 +3352,7 @@ export default function CreateScreen({
                             business={business}
                             height={80}
                             transparent
+                            posterUri={posterImage || templateUri}
                           />
                         </View>
                       </Pressable>
@@ -3256,9 +3458,10 @@ export default function CreateScreen({
                   color={active ? '#FFFFFF' : colors.text}
                 />
                 <Text
+                  numberOfLines={2}
                   style={[styles.toolLabel, active && styles.toolLabelActive]}
                 >
-                  {tool.key}
+                  {tool.label || tool.key}
                 </Text>
               </Pressable>
             );
@@ -3375,6 +3578,14 @@ export default function CreateScreen({
         onDeleteDraft={deleteDraftById}
         onUpdateCurrentDraft={saveDraft}
         onSaveNewDraft={saveAsNewDraft}
+      />
+
+      {/* Subscription Upgrade Modal */}
+      <SubscriptionModal
+        visible={showSubscriptionModal}
+        onClose={() => setShowSubscriptionModal(false)}
+        initialReason="limit_reached"
+        onSubscribed={status => setIsSubscribedUser(Boolean(status?.isSubscribed))}
       />
     </View>
   );

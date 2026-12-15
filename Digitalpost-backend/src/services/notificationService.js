@@ -656,7 +656,7 @@ async function sendNotificationToUser(userId, title, body, data = {}, type = 'sy
 
   return {
     success: pushResult.success,
-    simulated: pushResult.simulated,
+    simulated: pushResult.simulated === true || !pushResult.success,
     messageId: pushResult.messageId,
     reason: pushResult.reason,
   };

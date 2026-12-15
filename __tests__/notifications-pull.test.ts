@@ -19,6 +19,11 @@ jest.mock('../src/api/api', () => ({
   __esModule: true,
   default: { get: jest.fn(), patch: jest.fn() },
 }));
+jest.mock('@notifee/react-native', () => ({
+  __esModule: true,
+  default: {},
+  AndroidImportance: { HIGH: 4 },
+}));
 
 const mockGetItem = AsyncStorage.getItem as jest.Mock;
 const mockSetItem = AsyncStorage.setItem as jest.Mock;

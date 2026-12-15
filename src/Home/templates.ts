@@ -8,11 +8,13 @@ export type Template = {
   id: string;
   title: string;
   category: string;
+  subCategory?: string;
   festivalKey?: string;
   tags: string[];
   background: ImageSourcePropType | { uri: string };
   mediaType?: 'image' | 'video';
   mediaUrl?: string;
+  thumbnailUrl?: string;
   text: string;
   textColor: string;
   fontSize: number;
@@ -472,6 +474,25 @@ function resolveImageUrl(url: string): string {
   return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
+export function deriveCloudinaryVideoThumbnail(videoUrl?: string): string | undefined {
+  const url = String(videoUrl || '').trim();
+  if (!url || !url.includes('res.cloudinary.com')) {
+    return undefined;
+  }
+  if (url.includes('/image/upload/f_mp4/')) {
+    return url
+      .replace('/image/upload/f_mp4/', '/image/upload/f_jpg/')
+      .replace(/\.[a-z0-9]{2,5}(\?.*)?$/i, '.jpg$1');
+  }
+  if (!url.includes('/video/upload/')) {
+    return undefined;
+  }
+  const withStartOffset = url.includes('/video/upload/so_')
+    ? url
+    : url.replace('/video/upload/', '/video/upload/so_0/');
+  return withStartOffset.replace(/\.[a-z0-9]{2,5}(\?.*)?$/i, '.jpg$1');
+}
+
 type TemplateSeed = {
   id: string;
   category: string;
@@ -549,15 +570,15 @@ const TEMPLATE_SEEDS: TemplateSeed[] = FESTIVALS.flatMap(
           translations: {
             en: {
               title: `${festival.names.en} Poster ${number}`,
-              text: '',
+              text: `Warm wishes for ${festival.names.en}!`,
             },
             hi: {
               title: `${festival.names.hi} पोस्टर ${number}`,
-              text: '',
+              text: `${festival.names.hi} की हार्दिक शुभकामनाएं!`,
             },
             gu: {
               title: `${festival.names.gu} પોસ્ટર ${number}`,
-              text: '',
+              text: `${festival.names.gu} ની हार्दिक शुभकामનાઓ!`,
             },
           },
         };
@@ -647,6 +668,14 @@ export function backendToTemplate(
     ? resolveImageUrl(String(backgroundUrl))
     : imageUrl(id);
 
+  const explicitThumbnail = safeBt.thumbnailUrl
+    ? resolveImageUrl(String(safeBt.thumbnailUrl))
+    : undefined;
+  const resolvedThumbnail =
+    safeBt.mediaType === 'video'
+      ? explicitThumbnail || deriveCloudinaryVideoThumbnail(resolvedBackground)
+      : explicitThumbnail;
+
   return {
     id,
     title:
@@ -654,18 +683,20 @@ export function backendToTemplate(
       safeBt.title ||
       'Untitled Template',
     category: safeBt.category || 'Festival',
+    subCategory: safeBt.subCategory ? String(safeBt.subCategory).trim() : undefined,
     festivalKey: safeBt.festivalKey,
     tags: Array.isArray(safeBt.tags)
       ? safeBt.tags
       : [],
     background:
       LOCAL_TEMPLATE_BACKGROUNDS[id] ||
-      { uri: resolvedBackground },
+      { uri: resolvedThumbnail || resolvedBackground },
     mediaType: safeBt.mediaType || 'image',
     mediaUrl:
       safeBt.mediaType === 'video'
         ? resolvedBackground
         : undefined,
+    thumbnailUrl: resolvedThumbnail,
     text:
       localized?.defaultText ??
       safeBt.defaultText ??

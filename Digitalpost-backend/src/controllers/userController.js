@@ -906,6 +906,7 @@ const saveFcmToken = async (req, res) => {
 module.exports = {
   resolveUserFromRequest,
   getUserFromRequest,
+  isUserSubscribed,
   getAllUsers,
   getUser,
   updateUser,

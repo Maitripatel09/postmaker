@@ -1,5 +1,6 @@
 const { Buffer } = require('node:buffer');
 const STARTER_TEMPLATES = require('../data/starterTemplates');
+const { deriveCloudinaryVideoThumbnail } = require('./cloudinaryUploadService');
 
 const IGNORED_PUBLIC_IDS = new Set([
   'sample',
@@ -11,9 +12,102 @@ const IGNORED_PUBLIC_IDS = new Set([
   'cld-sample-5',
 ]);
 
+const INSPIRING_PUBLIC_RULES = [
+  {
+    match: /(?:^|[_/-])(good[-_]?morning|gm\d*|suprabhat)(?:$|[_/-])/i,
+    category: 'Good Morning',
+    subCategory: 'Good Morning',
+    title: { en: 'Good Morning Poster', hi: 'सुप्रभात पोस्टर', gu: 'સુપ્રભાત પોસ્ટર' },
+    defaultText: { en: 'Good Morning! Have a Bright Day', hi: 'सुप्रभात! आपका दिन शुभ हो', gu: 'સુપ્રભાત! આપનો દિવસ શુભ રહે' },
+    tags: ['good morning', 'morning', 'suprabhat', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(good[-_]?afternoon|afternoon)(?:$|[_/-])/i,
+    category: 'Good Afternoon',
+    subCategory: 'Good Afternoon',
+    title: { en: 'Good Afternoon Poster', hi: 'शुभ दोपहर पोस्टर', gu: 'શુભ બપોર પોસ્ટર' },
+    defaultText: { en: 'Good Afternoon! Keep Shining', hi: 'शुभ दोपहर! आगे बढ़ते रहें', gu: 'શુભ બપોર! સતત પ્રગતિ કરો' },
+    tags: ['good afternoon', 'afternoon', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(good[-_]?evening|evening|sandhya)(?:$|[_/-])/i,
+    category: 'Good Evening',
+    subCategory: 'Good Evening',
+    title: { en: 'Good Evening Poster', hi: 'शुभ संध्या पोस्टर', gu: 'શુભ સાંજ પોસ્ટર' },
+    defaultText: { en: 'Good Evening! Wishing You Peace', hi: 'शुभ संध्या! शांति और आनंद', gu: 'શુભ સાંજ! શાંતિ અને આનંદ' },
+    tags: ['good evening', 'evening', 'shubh sandhya', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(good[-_]?night|gn\d*|ratri|night)(?:$|[_/-])/i,
+    category: 'Good Night',
+    subCategory: 'Good Night',
+    title: { en: 'Good Night Poster', hi: 'शुभ रात्रि पोस्टर', gu: 'શુભ રાત્રિ પોસ્ટર' },
+    defaultText: { en: 'Good Night! Sweet Dreams', hi: 'शुभ रात्रि! सुखद स्वप्न', gu: 'શુભ રાત્રિ! મીઠા સપના' },
+    tags: ['good night', 'night', 'shubh ratri', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(motivation(?:al)?|prerna|success)(?:$|[_/-])/i,
+    category: 'Motivation',
+    subCategory: 'Motivation',
+    title: { en: 'Motivational Poster', hi: 'प्रेरणादायक विचार', gu: 'પ્રેરણાદાયક વિચારો' },
+    defaultText: { en: 'Dream Big, Work Hard, Stay Focused', hi: 'सपने बड़े देखें और मेहनत करें', gu: 'મોટા સપના જુઓ અને મહેનત કરો' },
+    tags: ['motivation', 'motivational', 'prerna', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(good[-_]?thoughts?|thoughts?|suvichar|vichar|quotes?)(?:$|[_/-])/i,
+    category: 'Good Thoughts',
+    subCategory: 'Good Thoughts',
+    title: { en: 'Good Thoughts Suvichar', hi: 'सुविचार पोस्टर', gu: 'સુવિચાર પોસ્ટર' },
+    defaultText: { en: 'Positive Thoughts Create a Brighter Life', hi: 'सकारात्मक विचार जीवन बदलते हैं', gu: 'સકારાત્મક વિચારો જીવન ઉજ્જવળ બનાવે છે' },
+    tags: ['good thoughts', 'suvichar', 'vichar', 'quotes', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(devotional|bhakti|bhagwan|temple|mandir|prayer)(?:$|[_/-])/i,
+    category: 'Devotional',
+    subCategory: 'Devotional',
+    title: { en: 'Devotional Bhakti Poster', hi: 'भक्ति पोस्टर', gu: 'ભક્તિ પોસ્ટર' },
+    defaultText: { en: 'Faith, Devotion & Inner Peace', hi: 'श्रद्धा, भक्ति और शांति', gu: 'શ્રદ્ધા, ભક્તિ અને શાંતિ' },
+    tags: ['devotional', 'bhakti', 'mandir', 'god', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(happy[-_]?sunday|sunday)(?:$|[_/-])/i,
+    category: 'Happy Sunday',
+    subCategory: 'Happy Sunday',
+    title: { en: 'Happy Sunday Poster', hi: 'शुभ रविवार पोस्टर', gu: 'શુભ રવિવાર પોસ્ટર' },
+    defaultText: { en: 'Happy Sunday! Relax & Recharge', hi: 'शुभ रविवार! विश्राम और आनंद', gu: 'શુભ રવિવાર! આરામ અને આનંદ' },
+    tags: ['happy sunday', 'sunday', 'inspiring', 'cloudinary'],
+  },
+  {
+    match: /(?:^|[_/-])(sports?|cricket|fitness)(?:$|[_/-])/i,
+    category: 'Sports',
+    subCategory: 'Sports',
+    title: { en: 'Sports Spirit Poster', hi: 'खेल भावना पोस्टर', gu: 'રમતગમત પોસ્ટર' },
+    defaultText: { en: 'Play With Passion & Teamwork', hi: 'जुनून और टीम भावना के साथ खेलें', gu: 'જુસ્સા અને ટીમ ભાવના સાથે રમો' },
+    tags: ['sports', 'fitness', 'inspiring', 'cloudinary'],
+  },
+];
+
 function inferMetadataFromPublicId(publicId) {
-  const cleanId = String(publicId || '').split('/').pop() || 'template';
+  const fullId = String(publicId || '');
+  const cleanId = fullId.split('/').pop() || 'template';
   const lower = cleanId.toLowerCase();
+
+  for (const rule of INSPIRING_PUBLIC_RULES) {
+    if (rule.match.test(fullId) || rule.match.test(cleanId)) {
+      return {
+        category: rule.category,
+        subCategory: rule.subCategory,
+        title: rule.title.en,
+        defaultText: rule.defaultText.en,
+        translations: {
+          en: { title: rule.title.en, defaultText: rule.defaultText.en },
+          hi: { title: rule.title.hi, defaultText: rule.defaultText.hi },
+          gu: { title: rule.title.gu, defaultText: rule.defaultText.gu },
+        },
+        tags: rule.tags,
+      };
+    }
+  }
 
   if (lower.includes('dhanteras')) {
     return {
@@ -95,9 +189,9 @@ function inferMetadataFromPublicId(publicId) {
 }
 
 /**
- * Fetches all image resources from Cloudinary using env credentials.
+ * Fetches image or video resources from Cloudinary using env credentials.
  */
-async function fetchCloudinaryImages() {
+async function fetchCloudinaryResources(resourceType = 'image') {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
@@ -113,7 +207,7 @@ async function fetchCloudinaryImages() {
 
   do {
     const url =
-      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/resources/image?max_results=500` +
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/resources/${encodeURIComponent(resourceType)}?max_results=500` +
       (nextCursor ? `&next_cursor=${encodeURIComponent(nextCursor)}` : '');
 
     const response = await fetch(url, {
@@ -122,7 +216,7 @@ async function fetchCloudinaryImages() {
 
     if (!response.ok) {
       const text = await response.text();
-      throw new Error(`Cloudinary API error (${response.status}): ${text}`);
+      throw new Error(`Cloudinary ${resourceType} API error (${response.status}): ${text}`);
     }
 
     const data = await response.json();
@@ -135,11 +229,27 @@ async function fetchCloudinaryImages() {
   return resources;
 }
 
+async function fetchCloudinaryImages() {
+  return fetchCloudinaryResources('image');
+}
+
 /**
- * Syncs Cloudinary images into the Template collection without duplicating starter templates.
+ * Syncs Cloudinary images and videos into the Template collection without duplicating starter templates.
  */
 async function syncCloudinaryTemplates(TemplateModel) {
-  const resources = await fetchCloudinaryImages();
+  const [imageResources, videoResources] = await Promise.all([
+    fetchCloudinaryResources('image'),
+    fetchCloudinaryResources('video').catch((err) => {
+      console.warn('[CloudinarySync] Video resource fetch skipped:', err.message);
+      return [];
+    }),
+  ]);
+
+  const resources = [
+    ...imageResources.map((r) => ({ ...r, _mediaType: 'image' })),
+    ...videoResources.map((r) => ({ ...r, _mediaType: 'video' })),
+  ];
+
   if (resources.length === 0) {
     return { fetched: 0, upserted: 0, modified: 0 };
   }
@@ -165,40 +275,52 @@ async function syncCloudinaryTemplates(TemplateModel) {
       continue;
     }
 
+    const mediaType = res._mediaType === 'video' ? 'video' : 'image';
     const safeSlug = res.public_id.replace(/[^a-zA-Z0-9_-]+/g, '_').toLowerCase();
-    const catalogKey = `cloudinary_${safeSlug}`;
+    const catalogKey =
+      mediaType === 'video' ? `cloudinary_video_${safeSlug}` : `cloudinary_${safeSlug}`;
     const meta = inferMetadataFromPublicId(res.public_id);
+    const thumbnailUrl =
+      mediaType === 'video' ? deriveCloudinaryVideoThumbnail(res.secure_url) : res.secure_url;
+    const baseTranslations = meta.translations || {
+      en: { title: meta.title, defaultText: meta.defaultText },
+      hi: { title: meta.title, defaultText: meta.defaultText },
+      gu: { title: meta.title, defaultText: meta.defaultText },
+    };
 
     const templateDoc = {
       catalogKey,
+      publicId: res.public_id,
       title: meta.title,
       category: meta.category,
+      subCategory: meta.subCategory || '',
       tags: meta.tags,
       backgroundUrl: res.secure_url,
+      thumbnailUrl,
       defaultText: meta.defaultText,
       recommendedTextColor: '#FFFFFF',
       defaultFontSize: 30,
       language: 'all',
-      mediaType: 'image',
+      mediaType,
       isActive: true,
       sortOrder: sortIndex++,
-      source: 'import',
+      source: 'cloudinary',
       translations: {
         en: {
-          title: meta.title,
-          defaultText: meta.defaultText,
+          title: baseTranslations.en.title,
+          defaultText: baseTranslations.en.defaultText,
           backgroundUrl: res.secure_url,
           recommendedTextColor: '#FFFFFF',
         },
         hi: {
-          title: meta.title,
-          defaultText: meta.defaultText,
+          title: baseTranslations.hi.title,
+          defaultText: baseTranslations.hi.defaultText,
           backgroundUrl: res.secure_url,
           recommendedTextColor: '#FFFFFF',
         },
         gu: {
-          title: meta.title,
-          defaultText: meta.defaultText,
+          title: baseTranslations.gu.title,
+          defaultText: baseTranslations.gu.defaultText,
           backgroundUrl: res.secure_url,
           recommendedTextColor: '#FFFFFF',
         },
@@ -207,7 +329,7 @@ async function syncCloudinaryTemplates(TemplateModel) {
 
     ops.push({
       updateOne: {
-        filter: { catalogKey },
+        filter: { $or: [{ catalogKey }, { publicId: res.public_id }] },
         update: { $setOnInsert: templateDoc },
         upsert: true,
       },
@@ -229,5 +351,7 @@ async function syncCloudinaryTemplates(TemplateModel) {
 
 module.exports = {
   fetchCloudinaryImages,
+  fetchCloudinaryResources,
+  inferMetadataFromPublicId,
   syncCloudinaryTemplates,
 };

@@ -84,16 +84,29 @@ export function convertFrameToEditableElements(
   const website = business?.website || 'www.sweets.com';
   const address = getFullAddress(business) || 'KBC, Valsad';
 
-  const { style, primary, secondary, accent } = frame;
+  const { style, primary, secondary, accent, variant } = frame;
+  const isDark = variant === 'dark';
   const elements: FrameCanvasElement[] = [];
   const texts: CanvasText[] = [];
 
   // 1. Company Logo element (top left/center/right depending on frame style)
   let logoX = 0.05;
   let logoY = 0.04;
-  if (style === 'modern-wave' || style === 'geo-triangles') {
+  if (
+    style === 'modern-wave' ||
+    style === 'geo-triangles' ||
+    style === 'card-diagonal' ||
+    style === 'corner-accent'
+  ) {
     logoX = 0.80;
-  } else if (style === 'split-banner' || style === 'luxury-lines' || style === 'neon-glow' || style === 'corporate-box') {
+  } else if (
+    style === 'split-banner' ||
+    style === 'luxury-lines' ||
+    style === 'neon-glow' ||
+    style === 'corporate-box' ||
+    style === 'certificate-seal' ||
+    style === 'bordered-classic'
+  ) {
     logoX = 0.42;
   }
 
@@ -127,10 +140,22 @@ export function convertFrameToEditableElements(
   let compNameY = logoY + 0.01;
   let compAlign: 'left' | 'center' | 'right' = 'left';
 
-  if (style === 'modern-wave' || style === 'geo-triangles') {
+  if (
+    style === 'modern-wave' ||
+    style === 'geo-triangles' ||
+    style === 'card-diagonal' ||
+    style === 'corner-accent'
+  ) {
     compNameX = 0.05;
     compAlign = 'left';
-  } else if (style === 'split-banner' || style === 'luxury-lines' || style === 'neon-glow' || style === 'corporate-box') {
+  } else if (
+    style === 'split-banner' ||
+    style === 'luxury-lines' ||
+    style === 'neon-glow' ||
+    style === 'corporate-box' ||
+    style === 'certificate-seal' ||
+    style === 'bordered-classic'
+  ) {
     compNameX = 0.05;
     compNameY = logoY + 0.08;
     compAlign = 'center';
@@ -139,7 +164,7 @@ export function convertFrameToEditableElements(
   // Heading element
   const headingText: CanvasText = {
     id: `frame-${frame.id}-heading`,
-    value: 'DIGITAL CONTENT',
+    value: '',    //DIGITAL CONTENT
     x: compNameX,
     y: Math.max(0, compNameY - 0.03),
     fontSize: 12,
@@ -158,7 +183,7 @@ export function convertFrameToEditableElements(
     x: compNameX,
     y: compNameY,
     fontSize: 18,
-    color: '#0F172A',
+    color: isDark ? '#F8FAFC' : '#0F172A',
     fontWeight: '800',
     align: compAlign,
     isLocked: false,
@@ -225,7 +250,7 @@ export function convertFrameToEditableElements(
       x: 0.05,
       y: 0.965,
       fontSize: 11,
-      color: '#334155',
+      color: isDark ? '#E2E8F0' : '#334155',
       backgroundColor: primary || '#FFFFFF',
       fontWeight: '700',
       align: 'center',

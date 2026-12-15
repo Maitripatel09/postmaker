@@ -19,7 +19,7 @@ import {
 import Icon from '@react-native-vector-icons/ionicons';
 import { useTheme, ThemeColors } from '../theme/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import API, { API_BASE_URL } from '../api/api';
+import API from '../api/api';
 import {
   getFestivalArtworkUri,
   isExcludedDashboardFestival,
@@ -42,7 +42,6 @@ type FestivalItem = {
 
 const CLOUDINARY_BASE =
   'https://res.cloudinary.com/aeonotef/image/upload/v1795756627';
-const DEFAULT_EVENT_IMAGE = `${CLOUDINARY_BASE}/bg1.jpg`;
 
 const PURPLE = '#8000FF';
 const PURPLE_DARK = '#6A0DAD';

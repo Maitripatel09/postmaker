@@ -1,5 +1,108 @@
-import type { Template } from './templates';
+import type { AppLanguage, Template } from './templates';
 import { FESTIVAL_KEYWORDS } from './festivalKeywords';
+
+export type InspiringCategoryKey =
+  | 'Good Morning'
+  | 'Good Afternoon'
+  | 'Good Evening'
+  | 'Good Night'
+  | 'Motivational Thoughts'
+  | 'Good Thoughts'
+  | 'Devotional'
+  | 'Happy Sunday'
+  | 'Sports';
+
+export type InspiringCategoryMeta = {
+  key: InspiringCategoryKey;
+  emoji: string;
+  labels: Record<AppLanguage, string>;
+  aliases: string[];
+};
+
+export const INSPIRING_CATEGORIES: InspiringCategoryMeta[] = [
+  {
+    key: 'Good Morning',
+    emoji: '🌅',
+    labels: { en: 'Good Morning', hi: 'सुप्रभात', gu: 'સુપ્રભાત' },
+    aliases: ['good morning', 'morning', 'suprabhat'],
+  },
+  {
+    key: 'Good Afternoon',
+    emoji: '☀️',
+    labels: { en: 'Good Afternoon', hi: 'शुभ दोपहर', gu: 'શુભ બપોર' },
+    aliases: ['good afternoon', 'afternoon'],
+  },
+  {
+    key: 'Good Evening',
+    emoji: '🌇',
+    labels: { en: 'Good Evening', hi: 'शुभ संध्या', gu: 'શુભ સાંજ' },
+    aliases: ['good evening', 'evening'],
+  },
+  {
+    key: 'Good Night',
+    emoji: '🌙',
+    labels: { en: 'Good Night', hi: 'शुभ रात्रि', gu: 'શુભ રાત્રિ' },
+    aliases: ['good night', 'night', 'shubh ratri'],
+  },
+  {
+    key: 'Motivational Thoughts',
+    emoji: '💪',
+    labels: {
+      en: 'Motivational Thoughts',
+      hi: 'प्रेरणादायक विचार',
+      gu: 'પ્રેરણાદાયક વિચારો',
+    },
+    aliases: ['motivational thoughts', 'motivational', 'motivation', 'inspirational'],
+  },
+  {
+    key: 'Good Thoughts',
+    emoji: '💭',
+    labels: { en: 'Good Thoughts', hi: 'सुविचार', gu: 'સુવિચાર' },
+    aliases: ['good thoughts', 'suvichar', 'thoughts', 'quotes'],
+  },
+  {
+    key: 'Devotional',
+    emoji: '🙏',
+    labels: { en: 'Devotional', hi: 'भक्ति', gu: 'ભક્તિ' },
+    aliases: ['devotional', 'bhakti', 'spiritual', 'god', 'temple', 'prayer'],
+  },
+  {
+    key: 'Happy Sunday',
+    emoji: '☕',
+    labels: { en: 'Happy Sunday', hi: 'शुभ रविवार', gu: 'શુભ રવિવાર' },
+    aliases: ['happy sunday', 'sunday'],
+  },
+  {
+    key: 'Sports',
+    emoji: '🏆',
+    labels: { en: 'Sports', hi: 'खेल', gu: 'રમતગમત' },
+    aliases: ['sports', 'sport', 'cricket', 'fitness', 'workout'],
+  },
+];
+
+export const INSPIRING_CATEGORY_NAMES: InspiringCategoryKey[] =
+  INSPIRING_CATEGORIES.map(item => item.key);
+
+export type InspiringMediaFilter = 'all' | 'image' | 'video';
+
+export function normalizeCategoryKey(value?: string | null): string {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[&/,-]+/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+export function getInspiringCategoryLabel(
+  key: string,
+  language: AppLanguage = 'en',
+): string {
+  const found = INSPIRING_CATEGORIES.find(
+    item => item.key.toLowerCase() === String(key || '').trim().toLowerCase(),
+  );
+  if (!found) return key;
+  return found.labels[language] || found.labels.en;
+}
 
 export type SectionKey =
   | 'business'
@@ -29,9 +132,9 @@ export const SECTION_INFO: Record<
     pageTitle: 'All Good Thoughts',
   },
   inspiring: {
-    title: 'Inspiring Posts',
-    emoji: '🌟',
-    pageTitle: 'All Inspiring Posts',
+    title: 'Inspiring Posters & Videos',
+    emoji: '🎨',
+    pageTitle: 'Inspiring Posters & Videos',
   },
   video: {
     title: 'Video Templates',
@@ -134,18 +237,106 @@ function matchesBusinessCategory(
   template: Template,
   businessCategory?: string,
 ): boolean {
-  if (!businessCategory) {
+  const target = normalizeCategoryKey(businessCategory);
+  if (!target) {
     return false;
   }
 
-  const tokens = businessCategory
-    .toLowerCase()
-    .split(/[\s,/&-]+/)
-    .filter(word => word.length > 2);
+  const cat = normalizeCategoryKey(template.category);
+  const subCat = normalizeCategoryKey(template.subCategory);
+  if (cat === target || subCat === target) {
+    return true;
+  }
 
-  const text = getTemplateSearchText(template);
+  const normalizedTags = Array.isArray(template.tags)
+    ? template.tags.map(tag => normalizeCategoryKey(tag))
+    : [];
+  if (normalizedTags.includes(target)) {
+    return true;
+  }
 
-  return tokens.some(token => text.includes(token));
+  const tokens = target.split(' ').filter(word => word.length > 2);
+  if (tokens.length === 0) {
+    return false;
+  }
+
+  const searchable = [cat, subCat, ...normalizedTags]
+    .filter(Boolean)
+    .join(' ');
+  return tokens.every(token => searchable.includes(token));
+}
+
+export const matchesExactBusinessCategory = matchesBusinessCategory;
+
+export function matchesInspiringCategory(
+  template: Template,
+  selectedCategory?: string | null,
+): boolean {
+  if (!template) return false;
+
+  const cat = normalizeCategoryKey(template.category);
+  const subCat = normalizeCategoryKey(template.subCategory);
+  const tags = Array.isArray(template.tags)
+    ? template.tags.map(tag => normalizeCategoryKey(tag))
+    : [];
+
+  if (!selectedCategory || selectedCategory === 'All') {
+    return INSPIRING_CATEGORIES.some(
+      meta =>
+        cat === normalizeCategoryKey(meta.key) ||
+        subCat === normalizeCategoryKey(meta.key) ||
+        meta.aliases.some(alias => cat === alias || subCat === alias || tags.includes(alias)),
+    );
+  }
+
+  const targetMeta = INSPIRING_CATEGORIES.find(
+    meta => normalizeCategoryKey(meta.key) === normalizeCategoryKey(selectedCategory),
+  );
+  const targetNorm = normalizeCategoryKey(selectedCategory);
+
+  if (cat === targetNorm || subCat === targetNorm || tags.includes(targetNorm)) {
+    return true;
+  }
+
+  if (targetMeta) {
+    return targetMeta.aliases.some(
+      alias => cat === alias || subCat === alias || tags.includes(alias),
+    );
+  }
+
+  return false;
+}
+
+export function filterInspiringTemplates(
+  templates: Template[],
+  options: {
+    category?: string | null;
+    mediaFilter?: InspiringMediaFilter;
+    search?: string;
+  } = {},
+): Template[] {
+  const { category = 'All', mediaFilter = 'all', search = '' } = options;
+  const searchNorm = search.trim().toLowerCase();
+
+  return templates.filter(template => {
+    if (!matchesInspiringCategory(template, category)) {
+      return false;
+    }
+
+    if (mediaFilter === 'image' && template.mediaType === 'video') {
+      return false;
+    }
+
+    if (mediaFilter === 'video' && template.mediaType !== 'video') {
+      return false;
+    }
+
+    if (searchNorm && !getTemplateSearchText(template).includes(searchNorm)) {
+      return false;
+    }
+
+    return true;
+  });
 }
 
 export function getSectionTemplates(
@@ -196,4 +387,94 @@ export function getSectionTemplates(
       });
     }
   }
+}
+
+export type InspirationSubCategory =
+  | 'All'
+  | 'Good Morning'
+  | 'Good Night'
+  | 'Good Afternoon'
+  | 'Good Evening'
+  | 'Motivation'
+  | 'Good Thoughts'
+  | 'Devotional'
+  | 'Other';
+
+export const INSPIRATION_SUB_CATEGORIES: InspirationSubCategory[] = [
+  'All',
+  'Good Morning',
+  'Good Night',
+  'Good Afternoon',
+  'Good Evening',
+  'Motivation',
+  'Good Thoughts',
+  'Devotional',
+  'Other',
+];
+
+const SUB_CATEGORY_PATTERNS: {
+  category: InspirationSubCategory;
+  keywords: string[];
+}[] = [
+  {
+    category: 'Good Morning',
+    keywords: ['good morning', 'suprabhat', 'subh prabhat'],
+  },
+  {
+    category: 'Good Night',
+    keywords: ['good night', 'shubh ratri', 'shubh raatri'],
+  },
+  {
+    category: 'Good Afternoon',
+    keywords: ['good afternoon'],
+  },
+  {
+    category: 'Good Evening',
+    keywords: ['good evening', 'shubh sandhya'],
+  },
+  {
+    category: 'Motivation',
+    keywords: ['motivation', 'motivational', 'prerna'],
+  },
+  {
+    category: 'Good Thoughts',
+    keywords: ['thought', 'quote', 'vichar'],
+  },
+  {
+    category: 'Devotional',
+    keywords: ['devotional', 'bhakti', 'bhagwan', 'mandir', 'god'],
+  },
+];
+
+export function getInspirationSubCategory(template?: Template | null): InspirationSubCategory {
+  if (!template) return 'Other';
+
+  const categoryNorm = (template.category || '').trim().toLowerCase();
+  const subCategoryNorm = (template.subCategory || '').trim().toLowerCase();
+  const tagsNorm = Array.isArray(template.tags)
+    ? template.tags.map(t => (t || '').trim().toLowerCase())
+    : [];
+
+  const existingMeta = [...tagsNorm, categoryNorm, subCategoryNorm].filter(Boolean);
+
+  // Check category or tags exact/alias match first
+  for (const item of SUB_CATEGORY_PATTERNS) {
+    const targetNorm = item.category.toLowerCase();
+    if (existingMeta.some(meta => meta === targetNorm || meta.includes(targetNorm))) {
+      return item.category;
+    }
+  }
+
+  // Keyword match in title and search text
+  const title = (template.title || '').toLowerCase();
+  const searchText = getTemplateSearchText(template).toLowerCase();
+  const combined = `${title} ${searchText}`;
+
+  for (const item of SUB_CATEGORY_PATTERNS) {
+    if (item.keywords.some(kw => combined.includes(kw))) {
+      return item.category;
+    }
+  }
+
+  return 'Other';
 }

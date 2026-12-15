@@ -35,13 +35,12 @@ describe('festival template catalog', () => {
       Diwali: 8,
       'Kali Chaudas': 1,
       'Gujarati New Year': 1,
-      Christmas: 4,
       'New Year': 6,
       'Makar Sankranti': 2,
       Holi: 1,
     };
 
-    expect(TEMPLATES).toHaveLength(27);
+    expect(TEMPLATES).toHaveLength(23);
     expect(new Set(TEMPLATES.map(template => template.category))).toEqual(
       new Set(Object.keys(expectedCounts)),
     );
@@ -135,11 +134,6 @@ describe('festival template catalog', () => {
 
     expect(video.mediaUrl).toBe('https://example.com/holi.mp4');
     expect(getSectionTemplates('video', [video])).toEqual([video]);
-    expect(
-      getSectionTemplates('video', TEMPLATES).some(
-        template => template.id === 'festival-upcoming-christmas-pinterest-04',
-      ),
-    ).toBe(true);
   });
 
   it('shows all future bundled festivals without a four-item cap', () => {

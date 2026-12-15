@@ -1,5 +1,4 @@
 import type { Template, AppLanguage } from './templates';
-import { getTemplateSearchText } from './sections';
 import {
   fetchUpcomingCalendarEvents,
   fetchCalendarEventsByYear,

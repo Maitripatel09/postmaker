@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import Icon from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { launchImageLibrary } from 'react-native-image-picker';
+import ImagePicker from 'react-native-image-crop-picker';
 import { requestImageMediaPermission } from '../utils/permissions';
 
 const COLORS = {
@@ -547,27 +547,15 @@ export default function BusinessDetailsScreen({
     if (!hasPerm) return;
 
     try {
-      const result = await launchImageLibrary({
+      const image = await ImagePicker.openPicker({
+        width: 512,
+        height: 512,
+        cropping: true,
+        freeStyleCropEnabled: true,
         mediaType: 'photo',
-        selectionLimit: 1,
       });
-
-      if (result.didCancel) {
-        return;
-      }
-
-      if (result.errorCode) {
-        Alert.alert(
-          'Photo Error',
-          result.errorMessage || 'Unable to select photo.',
-        );
-        return;
-      }
-
-      const uri = result.assets?.[0]?.uri;
-
-      if (uri) {
-        onPicked(uri);
+      if (image?.path) {
+        onPicked(image.path);
       }
     } catch {
       Alert.alert('Error', 'Unable to open the photo gallery.');

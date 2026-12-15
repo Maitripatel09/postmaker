@@ -745,7 +745,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme, type ThemeColors } from '../theme/ThemeContext';
 import { type Template } from './templates';
-import { getSectionTemplates, getTemplateSearchText } from './sections';
+import {
+  getSectionTemplates,
+  getTemplateSearchText,
+  getInspirationSubCategory,
+} from './sections';
+import { getRelatedInspirationTemplates } from './inspirationRelated';
 import {
   FESTIVAL_CALENDAR,
   getFestivalTemplates,
@@ -760,6 +765,7 @@ import {
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const CONTENT_WIDTH = SCREEN_WIDTH - 40;
 const RELATED_LIMIT = 9;
+const MORE_LIKE_THIS_LIMIT = 12;
 const VIDEO_LIMIT = 9;
 const PURPLE = '#7C3AED';
 
@@ -827,6 +833,8 @@ function isVideoItem(template: Template): boolean {
 
 type Props = {
   template: Template;
+  allTemplates?: Template[];
+  showMoreLikeThis?: boolean;
   onBack: () => void;
   onUse: (template: Template) => void;
   onOpenTemplate: (template: Template, list: Template[]) => void;
@@ -834,6 +842,8 @@ type Props = {
 
 export default function TemplateDetailScreen({
   template,
+  allTemplates,
+  showMoreLikeThis = false,
   onBack,
   onUse,
   onOpenTemplate,
@@ -855,6 +865,11 @@ export default function TemplateDetailScreen({
   );
 
   useEffect(() => {
+    // Use already-loaded templates without making an extra network request when in default language
+    if (allTemplates && allTemplates.length > 0 && lang === 'en') {
+      return;
+    }
+
     let active = true;
 
     setLoading(true);
@@ -880,7 +895,7 @@ export default function TemplateDetailScreen({
     return () => {
       active = false;
     };
-  }, [lang]);
+  }, [lang, allTemplates]);
 
   useEffect(() => {
     let active = true;
@@ -917,11 +932,23 @@ export default function TemplateDetailScreen({
 
   const headerTitle = festival ? festival.name : template.category;
 
+  // Sub-category for "More like this" filtering
+  const subCategory = useMemo(
+    () => getInspirationSubCategory(template),
+    [template],
+  );
+
   const displayTemplate =
     langTemplates.find(item => item.id === template.id) ?? template;
 
   const availableTemplates = useMemo(() => {
     const byId = new Map<string, Template>();
+
+    (allTemplates ?? []).forEach(item => {
+      if (item && !isGreetingCard(item)) {
+        byId.set(item.id, item);
+      }
+    });
 
     langTemplates.forEach(item => {
       if (!isGreetingCard(item)) {
@@ -934,7 +961,7 @@ export default function TemplateDetailScreen({
     }
 
     return Array.from(byId.values());
-  }, [langTemplates, template]);
+  }, [allTemplates, langTemplates, template]);
 
   // Related image templates: selected festival/category only.
   // Greeting cards and videos are excluded.
@@ -967,6 +994,24 @@ export default function TemplateDetailScreen({
 
     return pinnedFirst.slice(0, RELATED_LIMIT);
   }, [template, festival, availableTemplates]);
+
+  // "More like this" based on matching sub-category, filled from inspiring pool if < 2 (max 12)
+  const isInspiringContext = useMemo(
+    () =>
+      showMoreLikeThis ||
+      subCategory !== 'Other' ||
+      getSectionTemplates('inspiring', [template]).length > 0,
+    [showMoreLikeThis, subCategory, template],
+  );
+
+  const moreLikeThis = useMemo(() => {
+    if (!isInspiringContext) return [];
+    return getRelatedInspirationTemplates(
+      template,
+      availableTemplates,
+      MORE_LIKE_THIS_LIMIT,
+    );
+  }, [isInspiringContext, availableTemplates, template]);
 
   // Related video templates: selected category only.
   // Greeting cards are excluded here too.
@@ -1184,6 +1229,19 @@ export default function TemplateDetailScreen({
             </View>
           )}
         </View>
+
+        {moreLikeThis.length > 0 && (
+          <View style={styles.moreLikeThisSection}>
+            <Text style={styles.moreLikeThisTitle}>
+              {subCategory !== 'Other'
+                ? `More like this (${subCategory})`
+                : 'More like this'}
+            </Text>
+            <View style={styles.grid}>
+              {moreLikeThis.map(item => renderTile(item, moreLikeThis))}
+            </View>
+          </View>
+        )}
 
         <View style={styles.segment}>
           <Pressable
@@ -1511,6 +1569,41 @@ function createStyles(
       color: c.subText,
       fontSize: 12,
       paddingVertical: 10,
+    },
+
+    moreLikeThisSection: {
+      paddingTop: 22,
+      paddingBottom: 6,
+    },
+
+    moreLikeThisTitle: {
+      fontSize: 14,
+      fontWeight: '800',
+      color: c.text,
+      marginBottom: 12,
+    },
+
+    moreLikeThisTile: {
+      width: 120,
+      marginRight: 12,
+    },
+
+    moreLikeThisTileImage: {
+      width: '100%',
+      aspectRatio: 1,
+      borderRadius: 10,
+    },
+
+    moreLikeThisTileName: {
+      marginTop: 6,
+      fontSize: 11,
+      fontWeight: '700',
+      color: c.text,
+      textAlign: 'center',
+    },
+
+    moreLikeThisRow: {
+      paddingRight: 20,
     },
   });
 }

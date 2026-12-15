@@ -1,10 +1,17 @@
 const Template = require('../models/Template');
+const {
+  deriveCloudinaryVideoThumbnail,
+  uploadMediaToCloudinary,
+} = require('../services/cloudinaryUploadService');
 
 const EDITABLE_FIELDS = [
   'title',
   'category',
+  'subCategory',
   'tags',
   'backgroundUrl',
+  'publicId',
+  'thumbnailUrl',
   'defaultText',
   'translations',
   'recommendedTextColor',
@@ -52,7 +59,7 @@ function cleanTemplate(body = {}) {
     }
   }
 
-  for (const field of ['title', 'category', 'backgroundUrl', 'defaultText', 'recommendedTextColor']) {
+  for (const field of ['title', 'category', 'subCategory', 'backgroundUrl', 'publicId', 'thumbnailUrl', 'defaultText', 'recommendedTextColor']) {
     if (typeof data[field] === 'string') {
       data[field] = data[field].trim();
     }
@@ -71,11 +78,27 @@ function cleanTemplate(body = {}) {
   return data;
 }
 
-function buildPublicFilter(query) {
+function buildPublicFilter(query = {}) {
   const filter = { isActive: true };
 
-  if (query.category && query.category !== 'All') {
-    filter.category = String(query.category).trim();
+  if (query.categories) {
+    const categoryList = String(query.categories)
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item && item !== 'All');
+
+    if (categoryList.length > 0) {
+      filter.category = {
+        $in: categoryList.map((item) => new RegExp(`^${escapeRegex(item)}$`, 'i')),
+      };
+    }
+  } else if (query.category && query.category !== 'All') {
+    const cleanCategory = String(query.category).trim();
+    if (String(query.exactCategory).toLowerCase() === 'true') {
+      filter.category = { $regex: `^${escapeRegex(cleanCategory)}$`, $options: 'i' };
+    } else {
+      filter.category = cleanCategory;
+    }
   }
 
   if (MEDIA_TYPES.includes(query.mediaType)) {
@@ -94,12 +117,24 @@ function buildPublicFilter(query) {
       filter.$or = [
         { title: { $regex: pattern, $options: 'i' } },
         { category: { $regex: pattern, $options: 'i' } },
+        { subCategory: { $regex: pattern, $options: 'i' } },
         { tags: { $regex: pattern, $options: 'i' } },
       ];
     }
   }
 
   return filter;
+}
+
+function enrichTemplateMedia(template) {
+  if (!template) return template;
+  if (template.mediaType === 'video' && !template.thumbnailUrl) {
+    const derived = deriveCloudinaryVideoThumbnail(template.backgroundUrl);
+    if (derived) {
+      return { ...template, thumbnailUrl: derived };
+    }
+  }
+  return template;
 }
 
 function sendError(res, error, fallbackMessage) {
@@ -129,14 +164,16 @@ exports.listTemplates = async (req, res) => {
       Template.countDocuments(filter),
     ]);
 
+    const enriched = templates.map(enrichTemplateMedia);
+
     return res.status(200).json({
       success: true,
-      count: templates.length,
+      count: enriched.length,
       total,
       page,
       limit,
       totalPages: Math.max(Math.ceil(total / limit), 1),
-      templates,
+      templates: enriched,
     });
   } catch (error) {
     return sendError(res, error, 'Could not load templates');
@@ -174,7 +211,7 @@ exports.getTemplate = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Template not found' });
     }
 
-    return res.status(200).json({ success: true, template });
+    return res.status(200).json({ success: true, template: enrichTemplateMedia(template) });
   } catch (error) {
     return sendError(res, error, 'Could not load template');
   }
@@ -380,3 +417,137 @@ exports.syncCloudinary = async (req, res) => {
     return sendError(res, error, 'Failed to sync Cloudinary templates');
   }
 };
+
+/**
+ * POST /api/templates/upload-cloudinary
+ * Admin endpoint: uploads a template image/video to Cloudinary and upserts its metadata in MongoDB.
+ */
+exports.uploadToCloudinaryAndSave = async (req, res) => {
+  try {
+    const body = req.body || {};
+    const fileData = String(body.fileData || body.backgroundUrl || '').trim();
+    const title = String(body.title || '').trim();
+    const category = String(body.category || '').trim();
+
+    if (!fileData || !title || !category) {
+      return res.status(400).json({
+        success: false,
+        message: 'fileData (or backgroundUrl), title, and category are required',
+      });
+    }
+
+    const mediaType = body.mediaType === 'video' ? 'video' : 'image';
+    const categorySlug = category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
+    const folder = String(body.folder || `digitalpost/inspiring/${categorySlug}`).trim();
+
+    const uploaded = await uploadMediaToCloudinary(fileData, {
+      resourceType: mediaType,
+      folder,
+      publicId: body.publicId ? String(body.publicId).trim() : undefined,
+    });
+
+    const safeCatalogSlug = uploaded.publicId.replace(/[^a-zA-Z0-9_-]+/g, '_').toLowerCase();
+    const catalogKey = String(body.catalogKey || `cloudinary_${mediaType}_${safeCatalogSlug}`).trim();
+
+    const tags = Array.isArray(body.tags)
+      ? [...new Set(body.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean))]
+      : [category.toLowerCase(), 'inspiring', 'cloudinary'];
+
+    const payload = {
+      catalogKey,
+      publicId: uploaded.publicId,
+      title,
+      category,
+      subCategory: String(body.subCategory || category).trim(),
+      tags,
+      backgroundUrl: uploaded.secureUrl,
+      thumbnailUrl: uploaded.thumbnailUrl || uploaded.secureUrl,
+      defaultText: String(body.defaultText || title).trim(),
+      translations: body.translations || {},
+      recommendedTextColor: String(body.recommendedTextColor || '#FFFFFF').trim(),
+      defaultFontSize: Number.isFinite(body.defaultFontSize) ? body.defaultFontSize : 30,
+      language: LANGUAGES.includes(body.language) ? body.language : 'all',
+      mediaType,
+      isActive: body.isActive !== false,
+      sortOrder: Number.isFinite(body.sortOrder) ? body.sortOrder : 0,
+      source: 'cloudinary',
+    };
+
+    const template = await Template.findOneAndUpdate(
+      { $or: [{ catalogKey }, { publicId: uploaded.publicId }] },
+      { $set: payload },
+      { new: true, upsert: true, runValidators: true }
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Template uploaded to Cloudinary and saved',
+      template,
+    });
+  } catch (error) {
+    return sendError(res, error, 'Failed to upload template to Cloudinary');
+  }
+};
+
+/**
+ * POST /api/templates/export-video
+ * Composites a captured transparent editor overlay PNG (texts, fonts, stickers,
+ * frames, business branding, watermark) onto a Cloudinary video template and returns
+ * a downloadable MP4 URL.
+ */
+exports.exportEditedVideo = async (req, res) => {
+  try {
+    const videoUrl = String(req.body?.videoUrl || '').trim();
+    const overlayData = String(req.body?.overlayBase64 || '').trim();
+
+    if (!videoUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'videoUrl is required for video export',
+      });
+    }
+
+    if (!overlayData || !videoUrl.includes('res.cloudinary.com')) {
+      return res.status(200).json({
+        success: true,
+        exportUrl: videoUrl,
+      });
+    }
+
+    const formattedOverlay = overlayData.startsWith('data:')
+      ? overlayData
+      : `data:image/png;base64,${overlayData}`;
+
+    const uploadedOverlay = await uploadMediaToCloudinary(formattedOverlay, {
+      resourceType: 'image',
+      folder: 'digitalpost/video-overlays',
+    });
+
+    const overlayLayerId = uploadedOverlay.publicId.replace(/\//g, ':');
+    const layerTransform = `l_${overlayLayerId},w_1.0,h_1.0,fl_region_relative/fl_layer_apply`;
+
+    let exportUrl = videoUrl;
+    if (videoUrl.includes('/image/upload/f_mp4/')) {
+      exportUrl = videoUrl.replace(
+        '/image/upload/f_mp4/',
+        `/image/upload/${layerTransform}/f_mp4/`
+      );
+    } else if (videoUrl.includes('/video/upload/')) {
+      exportUrl = videoUrl.replace(
+        '/video/upload/',
+        `/video/upload/${layerTransform}/f_mp4/`
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      exportUrl,
+      overlayPublicId: uploadedOverlay.publicId,
+    });
+  } catch (error) {
+    return sendError(res, error, 'Could not export composited video');
+  }
+};
+
+exports.buildPublicFilter = buildPublicFilter;
+exports.enrichTemplateMedia = enrichTemplateMedia;

@@ -20,6 +20,8 @@ export interface BackendTemplate {
   subCategory?: string;
   tags?: string[];
   backgroundUrl?: string;
+  publicId?: string;
+  thumbnailUrl?: string;
   background?: string;
   imageUrl?: string;
   mediaType?: 'image' | 'video';
@@ -38,6 +40,8 @@ export interface FetchTemplatesParams {
   limit?: number;
   language?: 'en' | 'hi' | 'gu';
   category?: string;
+  categories?: string;
+  exactCategory?: boolean;
   mediaType?: 'image' | 'video';
   search?: string;
 }
@@ -124,6 +128,22 @@ export async function createBackendTemplate(
   const result = response.data?.data ?? response.data;
 
   return result?.template ?? result;
+}
+
+export async function exportEditedVideo(
+  videoUrl: string,
+  overlayBase64?: string | null,
+): Promise<string> {
+  const response = await API.post(
+    '/api/templates/export-video',
+    {
+      videoUrl,
+      overlayBase64: overlayBase64 || undefined,
+    },
+    { timeout: 120000 },
+  );
+  const data = response.data?.data ?? response.data;
+  return String(data?.exportUrl || videoUrl);
 }
 
 export interface TodayCalendarEvent {
