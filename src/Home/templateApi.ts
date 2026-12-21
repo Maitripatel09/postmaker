@@ -14,7 +14,8 @@ import {
   type FetchTemplatesParams,
 } from '../api/templates';
 
-export type AppLanguage = 'en' | 'hi' | 'gu';
+import type { AppLanguage } from './templates';
+export type { AppLanguage };
 
 const PREFERRED_LANG_KEY = '@digitalpost_app_language';
 const SELECTED_LANGUAGES_KEY = '@digitalpost_selected_languages';
@@ -80,26 +81,56 @@ function removeGreetingTemplates(templates: any[]): any[] {
   );
 }
 
+const LANGUAGE_NAME_MAP: Record<string, AppLanguage> = {
+  en: 'en',
+  english: 'en',
+  gu: 'gu',
+  gujarati: 'gu',
+  ગુજરાતી: 'gu',
+  hi: 'hi',
+  hindi: 'hi',
+  हिन्दी: 'hi',
+  mr: 'mr',
+  marathi: 'mr',
+  मराठी: 'mr',
+  te: 'te',
+  telugu: 'te',
+  తెలుగు: 'te',
+  kn: 'kn',
+  kannada: 'kn',
+  ಕನ್ನಡ: 'kn',
+  bn: 'bn',
+  bengali: 'bn',
+  বাংলা: 'bn',
+  ta: 'ta',
+  tamil: 'ta',
+  தமிழ்: 'ta',
+  pa: 'pa',
+  punjabi: 'pa',
+  ਪੰਜਾਬੀ: 'pa',
+  ml: 'ml',
+  malayalam: 'ml',
+  മലയാളം: 'ml',
+  or: 'or',
+  odia: 'or',
+  ଓଡ଼ିଆ: 'or',
+  as: 'as',
+  assamese: 'as',
+  অসমীয়া: 'as',
+};
+
 export function languageNameToCode(name?: string | null): AppLanguage {
   const normalized = String(name || '').trim().toLowerCase();
+  return LANGUAGE_NAME_MAP[normalized] || 'en';
+}
 
-  if (
-    normalized === 'hindi' ||
-    normalized === 'hi' ||
-    normalized === 'हिन्दी'
-  ) {
-    return 'hi';
+export async function hasSavedAppLanguage(): Promise<boolean> {
+  try {
+    const saved = await AsyncStorage.getItem(PREFERRED_LANG_KEY);
+    return Boolean(saved);
+  } catch {
+    return false;
   }
-
-  if (
-    normalized === 'gujarati' ||
-    normalized === 'gu' ||
-    normalized === 'ગુજરાતી'
-  ) {
-    return 'gu';
-  }
-
-  return 'en';
 }
 
 export async function getPreferredAppLanguage(): Promise<AppLanguage> {

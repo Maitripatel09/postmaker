@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -17,6 +18,7 @@ import {
   ActivityIndicator,
   Alert,
   TouchableOpacity,
+  Switch,
 } from 'react-native';
 import Icon from '@react-native-vector-icons/ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -33,7 +35,7 @@ import { SvgUri } from 'react-native-svg';
 import { useTheme, type ThemeColors } from '../theme/ThemeContext';
 import { getUser } from '../api/auth';
 import { getBusinesses, getActiveBusiness } from '../api/business';
-import API from '../api/api';
+import API, { tokenStorage } from '../api/api';
 import {
   checkCanDownload,
   recordImageDownload,
@@ -64,15 +66,14 @@ import StickerScreen from './StickerScreen';
 import type { Sticker } from './Sticker';
 import { getBackgroundById } from './backgrounds';
 
-import LayerManagerModal, { type CanvasLayer } from './components/LayerManagerModal';
-import WatermarkModal, {
+import { type CanvasLayer } from './components/LayerManagerModal';
+import {
   type WatermarkConfig,
   type WatermarkPosition,
 } from './components/WatermarkModal';
 import DraftsListModal from './components/DraftsListModal';
 import AudioPanel, { type AudioTrack } from './components/AudioPanel';
 
-// Type taken from the theme's own setMode signature
 type ThemeModeValue = Parameters<ReturnType<typeof useTheme>['setMode']>[0];
 
 const LIGHT_MODE = 'light' as unknown as ThemeModeValue;
@@ -83,10 +84,10 @@ const APP_DOWNLOAD_URL =
   'https://play.google.com/store/apps/details?id=YOUR.PACKAGE.NAME';
 
 const buildShareMessage = () =>
-  `Aa post ${APP_NAME} ma banavayo chhe. App download karo: ${APP_DOWNLOAD_URL}`;
+  `Aa post ${APP_NAME} ma banavayo chhe.App download karo: ${APP_DOWNLOAD_URL} `;
 
-const draftsKey = (uid: string) => `@digitalpost_drafts_v1_${uid}`;
-const downloadsKey = (uid: string) => `@digitalpost_downloads_v1_${uid}`;
+const draftsKey = (uid: string) => `@digitalpost_drafts_v1_${uid} `;
+const downloadsKey = (uid: string) => `@digitalpost_downloads_v1_${uid} `;
 const CURRENT_USER_KEY = '@digitalpost_current_user_id';
 
 let currentUserId = '';
@@ -101,9 +102,8 @@ export const setCurrentUserId = async (uid: string) => {
 };
 
 export const loadCurrentUserId = async (): Promise<string> => {
-  if (!currentUserId) {
-    currentUserId = (await AsyncStorage.getItem(CURRENT_USER_KEY)) ?? '';
-  }
+  const stored = (await AsyncStorage.getItem(CURRENT_USER_KEY)) ?? '';
+  currentUserId = stored;
   return currentUserId;
 };
 
@@ -119,9 +119,17 @@ export type CanvasText = {
   y: number;
   fontSize?: number;
   color?: string;
+  fontFamily?: string;
   fontWeight?: TextStyle['fontWeight'];
   fontStyle?: 'normal' | 'italic';
-  textDecorationLine?: 'none' | 'underline';
+  textDecorationLine?:
+  | 'none'
+  | 'underline'
+  | 'line-through'
+  | 'underline line-through';
+  textTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
+  letterSpacing?: number;
+  textShadow?: boolean;
   backgroundColor?: string;
   opacity?: number;
   rotation?: number;
@@ -139,6 +147,7 @@ export type CanvasSticker = {
   y: number;
   size: number;
   rotation?: number;
+  opacity?: number;
   isLocked?: boolean;
   isHidden?: boolean;
 };
@@ -167,6 +176,15 @@ export type PostFrameInstance = {
   logoConfig?: CanvasLogoConfig;
 };
 
+export type PhotoFilterId =
+  | 'none'
+  | 'warm'
+  | 'cool'
+  | 'vintage'
+  | 'moody'
+  | 'rose'
+  | 'softDark';
+
 export type DraftState = {
   texts: CanvasText[];
   posterImage: string | null;
@@ -182,6 +200,9 @@ export type DraftState = {
   audioTrack?: AudioTrack | null;
   framesList?: PostFrameInstance[];
   currentFrameIndex?: number;
+  canvasAspect?: number;
+  photoFilter?: PhotoFilterId;
+  photoOpacity?: number;
 };
 
 export type Draft = {
@@ -200,7 +221,7 @@ export type Download = {
 };
 
 export const makeId = () =>
-  `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  `${Date.now()} -${Math.random().toString(36).slice(2, 9)} `;
 
 const titleFromTexts = (texts: CanvasText[]) => {
   const first = texts.map(txt => txt.value.trim()).find(Boolean);
@@ -292,6 +313,57 @@ const TOOLS: { key: ToolKey; icon: string; label?: string }[] = [
 
 const TEXT_COLORS = [
   '#FFFFFF',
+  '#F8FAFC',
+  '#CBD5E1',
+  '#475569',
+  '#111827',
+  '#000000',
+  '#7C3AED',
+  '#9333EA',
+  '#EC4899',
+  '#F43F5E',
+  '#DC2626',
+  '#EA580C',
+  '#F59E0B',
+  '#FACC15',
+  '#84CC16',
+  '#10B981',
+  '#059669',
+  '#14B8A6',
+  '#06B6D4',
+  '#3B82F6',
+  '#2563EB',
+  '#1D4ED8',
+  '#D4AF37',
+  '#92400E',
+];
+
+const TEXT_BG_COLORS: { label: string; value: string }[] = [
+  { label: 'None', value: 'transparent' },
+  { label: 'Dark', value: 'rgba(17,24,39,0.78)' },
+  { label: 'Light', value: 'rgba(255,255,255,0.86)' },
+  { label: 'Purple', value: '#7C3AED' },
+  { label: 'Blue', value: '#2563EB' },
+  { label: 'Red', value: '#DC2626' },
+  { label: 'Amber', value: '#D97706' },
+  { label: 'Green', value: '#059669' },
+  { label: 'Pink', value: '#DB2777' },
+  { label: 'Black', value: '#000000' },
+  { label: 'White', value: '#FFFFFF' },
+];
+
+const WATERMARK_POSITIONS: { key: WatermarkPosition; label: string }[] = [
+  { key: 'top_left', label: 'Top Left' },
+  { key: 'top_right', label: 'Top Right' },
+  { key: 'center', label: 'Center' },
+  { key: 'bottom_left', label: 'Bottom Left' },
+  { key: 'bottom_right', label: 'Bottom Right' },
+];
+
+const WATERMARK_COLORS = [
+  '#6B7280',
+  '#9CA3AF',
+  '#FFFFFF',
   '#111827',
   '#7C3AED',
   '#2563EB',
@@ -299,8 +371,92 @@ const TEXT_COLORS = [
   '#059669',
   '#D97706',
   '#EC4899',
-  '#FF5733',
-  '#33FF57',
+];
+
+const FONT_STYLE_PRESETS: {
+  id: string;
+  label: string;
+  fontFamily?: string;
+  fontWeight?: TextStyle['fontWeight'];
+  letterSpacing?: number;
+}[] = [
+    {
+      id: 'modern',
+      label: 'Modern',
+      fontFamily: Platform.select({ ios: 'System', android: 'sans-serif-medium' }),
+      fontWeight: '700',
+      letterSpacing: 0,
+    },
+    {
+      id: 'classic',
+      label: 'Classic',
+      fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),
+      fontWeight: '700',
+      letterSpacing: 0.4,
+    },
+    {
+      id: 'mono',
+      label: 'Mono',
+      fontFamily: Platform.select({ ios: 'Courier New', android: 'monospace' }),
+      fontWeight: '700',
+      letterSpacing: 0.5,
+    },
+    {
+      id: 'condensed',
+      label: 'Compact',
+      fontFamily: Platform.select({
+        ios: 'AvenirNextCondensed-DemiBold',
+        android: 'sans-serif-condensed',
+      }),
+      fontWeight: '800',
+      letterSpacing: 0.6,
+    },
+    {
+      id: 'light',
+      label: 'Elegant',
+      fontFamily: Platform.select({
+        ios: 'HelveticaNeue-Light',
+        android: 'sans-serif-light',
+      }),
+      fontWeight: '400',
+      letterSpacing: 1.5,
+    },
+    {
+      id: 'impact',
+      label: 'Bold Pop',
+      fontFamily: Platform.select({ ios: 'System', android: 'sans-serif-black' }),
+      fontWeight: '900',
+      letterSpacing: -0.3,
+    },
+  ];
+
+const FONT_SIZE_PRESETS = [14, 18, 22, 28, 36, 44];
+
+const ASPECT_RATIOS: { label: string; ratio: number; icon: string }[] = [
+  { label: '4:5 Post', ratio: 0.8, icon: 'tablet-portrait-outline' },
+  { label: '1:1 Square', ratio: 1.0, icon: 'square-outline' },
+  { label: '9:16 Story', ratio: 0.5625, icon: 'phone-portrait-outline' },
+  { label: '4:3 Classic', ratio: 1.333, icon: 'browsers-outline' },
+  { label: '16:9 Wide', ratio: 1.777, icon: 'tv-outline' },
+];
+
+const PHOTO_FILTERS: { id: PhotoFilterId; label: string; overlay: string }[] = [
+  { id: 'none', label: 'Original', overlay: 'transparent' },
+  { id: 'warm', label: 'Warm', overlay: 'rgba(245, 158, 11, 0.18)' },
+  { id: 'cool', label: 'Cool', overlay: 'rgba(59, 130, 246, 0.18)' },
+  { id: 'vintage', label: 'Vintage', overlay: 'rgba(146, 64, 14, 0.24)' },
+  { id: 'moody', label: 'Moody', overlay: 'rgba(15, 23, 42, 0.35)' },
+  { id: 'rose', label: 'Rose', overlay: 'rgba(236, 72, 153, 0.16)' },
+  { id: 'softDark', label: 'Contrast', overlay: 'rgba(0, 0, 0, 0.25)' },
+];
+
+const QUICK_CAPTIONS = [
+  'Grand Opening! 🎉',
+  'Special Offer 50% OFF',
+  'Happy Festival ✨',
+  'New Collection Out Now',
+  'Contact Us Today',
+  'Limited Time Deal 🔥',
 ];
 
 const LIGHT_BACKGROUND = '#FFFFFF';
@@ -308,7 +464,8 @@ const DARK_BACKGROUND = '#111827';
 const DEFAULT_BACKGROUND = LIGHT_BACKGROUND;
 const PURPLE_COLOR = '#7C3AED';
 const DELETE_COLOR = '#DC2626';
-const CANVAS_ASPECT = 0.8;
+const DEFAULT_CANVAS_ASPECT = 0.8;
+const MIN_CROP_SIZE = 0.08;
 
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
@@ -321,25 +478,22 @@ const toFileUri = (uri: string) =>
   uri.startsWith('file://') ? uri : `file://${uri}`;
 
 const toImageSource = (uri: string) => {
-  if (/^(https?:|file:|data:)/.test(uri)) return uri;
+  const clean = uri?.trim();
+  if (!clean) return '';
+  if (/^(https?:|file:|data:|content:|ph:|assets-library:)/.test(clean)) {
+    return clean;
+  }
+  if (/^\/(data|storage|var|Users|private|mnt|sdcard)\//.test(clean)) {
+    return `file://${clean}`;
+  }
   const base = (API.defaults.baseURL ?? '').replace(/\/api\/?$/, '');
-  return `${base}${uri.startsWith('/') ? '' : '/'}${uri}`;
+  return `${base}${clean.startsWith('/') ? '' : '/'}${clean}`;
 };
 
-// ===================== GLASS EFFECT (IMPORTANT) =====================
-// Template hamesha clear rahe. Background par soft glass effect.
-const GLASS_OPACITY = 0.93; // template almost fully clear
-const GLASS_BLUR = 0; // NO blur on template
-const GLASS_TINT = 'rgba(255,255,255,0.10)'; // very light glass tint
-const BACKGROUND_OVERLAY = 'rgba(0,0,0,0.15)'; // soft dark on background image
-// ====================================================================
-
-// ===================== WATERMARK (CENTER STAMP) =====================
-// Stamp-style watermark centered on the post. Change these to tune it.
-// Note: the size is set in canvasStyles.watermark (60% of the post width and height).
-const WATERMARK_OPACITY = 0.3;
-const WATERMARK_ROTATION = '-18deg';
-// ====================================================================
+const GLASS_OPACITY = 0.93;
+const GLASS_BLUR = 0;
+const GLASS_TINT = 'rgba(255,255,255,0.10)';
+const BACKGROUND_OVERLAY = 'rgba(0,0,0,0.15)';
 
 const canvasStyles = StyleSheet.create({
   fill: {
@@ -362,21 +516,6 @@ const canvasStyles = StyleSheet.create({
   templateImageGlassOn: {
     opacity: GLASS_OPACITY,
   },
-  watermarkWrap: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  watermark: {
-    width: '60%',
-    height: '60%',
-    opacity: WATERMARK_OPACITY,
-    transform: [{ rotate: WATERMARK_ROTATION }],
-  },
   textWrap: {
     position: 'absolute',
     zIndex: 999,
@@ -386,11 +525,11 @@ const canvasStyles = StyleSheet.create({
   },
   canvasText: {
     width: '100%',
-    minHeight: 42,
+    minHeight: 34,
     textAlignVertical: 'center',
     paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 5,
+    paddingHorizontal: 10,
+    borderRadius: 8,
     borderWidth: 0,
   },
   absoluteFill: {
@@ -404,17 +543,7 @@ const canvasStyles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#FFFFFF',
   },
-  cropMoveCenter: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cropHandleTopLeft: { top: -10, left: -10 },
-  cropHandleTopRight: { top: -10, right: -10 },
-  cropHandleBottomLeft: { bottom: -10, left: -10 },
-  cropHandleBottomRight: { bottom: -10, right: -10 },
   cropCancelBtn: { backgroundColor: '#374151' },
-  cropMoveIcon: { color: 'rgba(255,255,255,0.5)' },
 });
 
 type DraggableTextProps = {
@@ -425,10 +554,10 @@ type DraggableTextProps = {
   autoFocus: boolean;
   placeholderColor: string;
   onFocus: () => void;
+  onDragStart: () => void;
   onChange: (value: string) => void;
   onMove: (id: string, x: number, y: number) => void;
   onDelete?: (id: string) => void;
-  onResize?: (id: string, deltaSize: number) => void;
 };
 
 function DraggableText({
@@ -439,14 +568,17 @@ function DraggableText({
   autoFocus,
   placeholderColor,
   onFocus,
+  onDragStart,
   onChange,
   onMove,
   onDelete,
-  onResize,
 }: DraggableTextProps) {
-  const [boxH, setBoxH] = useState(44);
+  const [boxH, setBoxH] = useState(40);
   const [boxW, setBoxW] = useState(
-    Math.min(width * 0.9, Math.max(80, (item.value?.length || 1) * (item.fontSize ?? 20) * 0.7 + 30))
+    Math.min(
+      width * 0.9,
+      Math.max(84, (item.value?.length || 6) * (item.fontSize ?? 22) * 0.65 + 32),
+    ),
   );
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
@@ -463,6 +595,7 @@ function DraggableText({
     boxH,
     boxW,
     onFocus,
+    onDragStart,
     onMove,
   });
 
@@ -473,10 +606,12 @@ function DraggableText({
     boxH,
     boxW,
     onFocus,
+    onDragStart,
     onMove,
   };
 
   const origin = useRef({ x: 0, y: 0 });
+  const draggedRef = useRef(false);
 
   const pan = useMemo(
     () =>
@@ -484,9 +619,10 @@ function DraggableText({
         onStartShouldSetPanResponder: () => !latest.current.item.isLocked,
         onMoveShouldSetPanResponder: (_, gesture) =>
           !latest.current.item.isLocked &&
-          (Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2),
+          (Math.abs(gesture.dx) > 3 || Math.abs(gesture.dy) > 3),
         onPanResponderGrant: () => {
           const current = latest.current;
+          draggedRef.current = false;
           origin.current = {
             x: current.item.x * current.width,
             y: current.item.y * current.height,
@@ -495,20 +631,17 @@ function DraggableText({
         },
         onPanResponderMove: (_, gesture) => {
           const current = latest.current;
-
+          if (
+            !draggedRef.current &&
+            (Math.abs(gesture.dx) > 3 || Math.abs(gesture.dy) > 3)
+          ) {
+            draggedRef.current = true;
+            current.onDragStart();
+          }
           const maxX = Math.max(0, current.width - current.boxW);
-          const px = clamp(
-            origin.current.x + gesture.dx,
-            0,
-            maxX,
-          );
-
+          const px = clamp(origin.current.x + gesture.dx, 0, maxX);
           const maxY = Math.max(0, current.height - current.boxH);
-          const py = clamp(
-            origin.current.y + gesture.dy,
-            0,
-            maxY,
-          );
+          const py = clamp(origin.current.y + gesture.dy, 0, maxY);
 
           current.onMove(
             current.item.id,
@@ -525,15 +658,25 @@ function DraggableText({
   const left = clamp(item.x * width, 0, Math.max(0, width - boxW));
   const top = clamp(item.y * height, 0, Math.max(0, height - boxH));
 
+  const transformDisplayValue = (val: string) => {
+    if (!val) return '';
+    if (item.textTransform === 'uppercase') return val.toUpperCase();
+    if (item.textTransform === 'lowercase') return val.toLowerCase();
+    if (item.textTransform === 'capitalize') {
+      return val.replace(/\b\w/g, char => char.toUpperCase());
+    }
+    return val;
+  };
+
   return (
     <View
       onLayout={event => {
         const layoutW = event.nativeEvent.layout.width;
         const layoutH = event.nativeEvent.layout.height;
-        if (layoutW > 0 && Math.abs(layoutW - boxW) > 4) {
+        if (layoutW > 0 && Math.abs(layoutW - boxW) > 3) {
           setBoxW(Math.min(width * 0.95, layoutW));
         }
-        if (layoutH > 0 && Math.abs(layoutH - boxH) > 4) {
+        if (layoutH > 0 && Math.abs(layoutH - boxH) > 3) {
           setBoxH(layoutH);
         }
       }}
@@ -542,12 +685,12 @@ function DraggableText({
         {
           left,
           top,
-          maxWidth: width * 0.95,
-          minWidth: 50,
+          maxWidth: width * 0.94,
+          minWidth: 64,
           borderWidth: isSelected ? 1.5 : 0,
-          borderColor: '#7C3AED',
+          borderColor: PURPLE_COLOR,
           borderStyle: 'dashed',
-          borderRadius: 6,
+          borderRadius: 8,
           padding: 2,
           transform: [{ rotate: `${item.rotation ?? 0}deg` }],
           opacity: item.opacity ?? 1,
@@ -557,12 +700,12 @@ function DraggableText({
       <View {...pan.panHandlers} style={canvasStyles.textInner}>
         <TextInput
           ref={inputRef}
-          value={item.value}
+          value={transformDisplayValue(item.value)}
           onChangeText={onChange}
           onFocus={onFocus}
           autoFocus={autoFocus}
           multiline
-          placeholder=" "
+          placeholder=""
           placeholderTextColor={placeholderColor}
           editable={!item.isLocked}
           style={[
@@ -570,15 +713,25 @@ function DraggableText({
             {
               color: item.color || '#1E293B',
               fontSize: item.fontSize ?? 22,
-              fontWeight: item.fontWeight ?? '800',
+              fontFamily: item.fontFamily,
+              fontWeight: item.fontWeight ?? '700',
               fontStyle: item.fontStyle ?? 'normal',
               textDecorationLine: item.textDecorationLine ?? 'none',
+              letterSpacing: item.letterSpacing ?? 0,
               backgroundColor: item.backgroundColor ?? 'transparent',
               textAlign: item.align ?? 'center',
+              ...(item.textShadow
+                ? {
+                  textShadowColor: 'rgba(0,0,0,0.55)',
+                  textShadowOffset: { width: 1, height: 2 },
+                  textShadowRadius: 4,
+                }
+                : {}),
             },
           ]}
         />
       </View>
+
       {isSelected && !item.isLocked && onDelete && (
         <TouchableOpacity
           onPress={() => onDelete(item.id)}
@@ -587,59 +740,18 @@ function DraggableText({
             top: -10,
             right: -10,
             backgroundColor: '#EF4444',
-            borderRadius: 10,
-            width: 20,
-            height: 20,
+            borderRadius: 11,
+            width: 22,
+            height: 22,
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 1000,
+            elevation: 4,
           }}
           hitSlop={8}
         >
-          <Icon name="close" size={12} color="#FFFFFF" />
+          <Icon name="close" size={13} color="#FFFFFF" />
         </TouchableOpacity>
-      )}
-      {isSelected && !item.isLocked && onResize && (
-        <View
-          style={{
-            position: 'absolute',
-            bottom: -10,
-            right: -10,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 2,
-            zIndex: 1000,
-          }}
-        >
-          <TouchableOpacity
-            onPress={() => onResize(item.id, -2)}
-            style={{
-              backgroundColor: '#7C3AED',
-              borderRadius: 10,
-              width: 20,
-              height: 20,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            hitSlop={8}
-          >
-            <Icon name="remove" size={12} color="#FFFFFF" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => onResize(item.id, 2)}
-            style={{
-              backgroundColor: '#7C3AED',
-              borderRadius: 10,
-              width: 20,
-              height: 20,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            hitSlop={8}
-          >
-            <Icon name="add" size={12} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
       )}
     </View>
   );
@@ -651,6 +763,7 @@ function DraggableSticker({
   height,
   isSelected,
   onSelect,
+  onDragStart,
   onMove,
   onDelete,
 }: {
@@ -659,12 +772,14 @@ function DraggableSticker({
   height: number;
   isSelected: boolean;
   onSelect: () => void;
+  onDragStart: () => void;
   onMove: (id: string, x: number, y: number) => void;
   onDelete: (id: string) => void;
 }) {
-  const latest = useRef({ item, width, height, onSelect, onMove });
-  latest.current = { item, width, height, onSelect, onMove };
+  const latest = useRef({ item, width, height, onSelect, onDragStart, onMove });
+  latest.current = { item, width, height, onSelect, onDragStart, onMove };
   const origin = useRef({ x: 0, y: 0 });
+  const draggedRef = useRef(false);
 
   const pan = useMemo(
     () =>
@@ -675,6 +790,7 @@ function DraggableSticker({
           (Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2),
         onPanResponderGrant: () => {
           const cur = latest.current;
+          draggedRef.current = false;
           origin.current = {
             x: cur.item.x * cur.width,
             y: cur.item.y * cur.height,
@@ -683,6 +799,13 @@ function DraggableSticker({
         },
         onPanResponderMove: (_, gesture) => {
           const cur = latest.current;
+          if (
+            !draggedRef.current &&
+            (Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2)
+          ) {
+            draggedRef.current = true;
+            cur.onDragStart();
+          }
           const px = clamp(
             origin.current.x + gesture.dx,
             0,
@@ -715,15 +838,18 @@ function DraggableSticker({
         height: item.size,
         justifyContent: 'center',
         alignItems: 'center',
+        opacity: item.opacity ?? 1,
         borderWidth: isSelected ? 1.5 : 0,
-        borderColor: '#7C3AED',
+        borderColor: PURPLE_COLOR,
         borderStyle: 'dashed',
         borderRadius: 8,
         transform: [{ rotate: `${item.rotation ?? 0}deg` }],
       }}
     >
       {item.url ? (
-        item.url.endsWith('.svg') || item.url.includes('.svg') || item.url.includes('api.iconify.design') ? (
+        item.url.endsWith('.svg') ||
+          item.url.includes('.svg') ||
+          item.url.includes('api.iconify.design') ? (
           <SvgUri width={item.size} height={item.size} uri={item.url} />
         ) : (
           <Image
@@ -766,6 +892,7 @@ function DraggableLogo({
   height,
   isSelected,
   onSelect,
+  onDragStart,
   onMove,
   onDelete,
 }: {
@@ -774,12 +901,14 @@ function DraggableLogo({
   height: number;
   isSelected: boolean;
   onSelect: () => void;
+  onDragStart: () => void;
   onMove: (x: number, y: number) => void;
   onDelete: () => void;
 }) {
-  const latest = useRef({ config, width, height, onSelect, onMove });
-  latest.current = { config, width, height, onSelect, onMove };
+  const latest = useRef({ config, width, height, onSelect, onDragStart, onMove });
+  latest.current = { config, width, height, onSelect, onDragStart, onMove };
   const origin = useRef({ x: 0, y: 0 });
+  const draggedRef = useRef(false);
 
   const pan = useMemo(
     () =>
@@ -790,6 +919,7 @@ function DraggableLogo({
           (Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2),
         onPanResponderGrant: () => {
           const cur = latest.current;
+          draggedRef.current = false;
           origin.current = {
             x: cur.config.x * cur.width,
             y: cur.config.y * cur.height,
@@ -798,6 +928,13 @@ function DraggableLogo({
         },
         onPanResponderMove: (_, gesture) => {
           const cur = latest.current;
+          if (
+            !draggedRef.current &&
+            (Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2)
+          ) {
+            draggedRef.current = true;
+            cur.onDragStart();
+          }
           const px = clamp(
             origin.current.x + gesture.dx,
             0,
@@ -830,7 +967,7 @@ function DraggableLogo({
         height: config.size,
         opacity: config.opacity ?? 1,
         borderWidth: isSelected ? 1.5 : 0,
-        borderColor: '#7C3AED',
+        borderColor: PURPLE_COLOR,
         borderStyle: 'dashed',
         borderRadius: 8,
         transform: [{ rotate: `${config.rotation ?? 0}deg` }],
@@ -868,9 +1005,9 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
   return StyleSheet.create({
     root: { flex: 1, backgroundColor: c.screen },
     topbar: {
-      paddingTop: top + 7,
+      paddingTop: top + 6,
       paddingHorizontal: 10,
-      paddingBottom: 11,
+      paddingBottom: 8,
       backgroundColor: c.screen,
       borderBottomWidth: 1,
       borderBottomColor: c.border,
@@ -883,26 +1020,21 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
     },
     spacer: { flex: 1 },
     topIcon: {
-      minWidth: 40,
-      height: 44,
+      minWidth: 36,
+      height: 36,
+      paddingHorizontal: 6,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 12,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: c.border,
       backgroundColor: c.iconBg,
-    },
-    topIconText: {
-      fontSize: 9,
-      color: c.text,
-      fontWeight: '700',
-      marginTop: 2,
     },
     headerActionBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      paddingHorizontal: 8,
+      paddingHorizontal: 9,
       height: 36,
       borderRadius: 10,
       borderWidth: 1,
@@ -910,13 +1042,13 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       backgroundColor: c.iconBg,
     },
     headerActionText: {
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: '700',
       color: c.text,
     },
     topButton: {
       minHeight: 36,
-      paddingHorizontal: 10,
+      paddingHorizontal: 11,
       borderRadius: 10,
       flexDirection: 'row',
       alignItems: 'center',
@@ -924,160 +1056,90 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       gap: 4,
     },
     draftButton: { backgroundColor: PURPLE_COLOR },
-    downloadButton: { backgroundColor: PURPLE_COLOR },
-    topButtonText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
+    downloadButton: { backgroundColor: '#059669' },
+    topButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
 
-    keyboardArea: { flex: 1, minHeight: 0 },
-    editorScroll: { flex: 1 },
-    editorContent: { flexGrow: 1, padding: 12, paddingBottom: 40, gap: 14 },
-
-    canvasArea: {
-      flex: 1,
-      backgroundColor: c.iconBg,
-      borderRadius: 20,
-      padding: 10,
+    quickBar: {
+      flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 300,
+      justifyContent: 'space-between',
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      backgroundColor: c.iconBg,
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
+      gap: 8,
+    },
+    quickBarLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    miniBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 9,
+      height: 28,
+      borderRadius: 8,
       borderWidth: 1,
       borderColor: c.border,
-      position: 'relative',
-      overflow: 'hidden',
+      backgroundColor: c.screen,
+    },
+    miniBtnActive: {
+      backgroundColor: PURPLE_COLOR,
+      borderColor: PURPLE_COLOR,
+    },
+    miniBtnDisabled: {
+      opacity: 0.4,
+    },
+    miniBtnText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: c.text,
+    },
+    miniBtnTextActive: {
+      color: '#FFFFFF',
+    },
+
+    pinnedCanvasArea: {
+      backgroundColor: c.iconBg,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: c.border,
     },
     poster: {
       overflow: 'hidden',
       borderRadius: 10,
       borderWidth: 1,
       borderColor: c.border,
-      shadowColor: c.text,
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 5 },
       shadowOpacity: 0.16,
-      shadowRadius: 10,
+      shadowRadius: 8,
       elevation: 5,
     },
 
-    canvasDoneBtn: {
-      position: 'absolute',
-      right: 15,
-      backgroundColor: PURPLE_COLOR,
-      paddingHorizontal: 16,
-      paddingVertical: 6,
-      borderRadius: 20,
-      zIndex: 1000,
-      elevation: 20,
-    },
-    canvasDoneText: {
-      color: '#FFFFFF',
-      fontSize: 14,
-      fontWeight: '700',
-    },
-    canvasSizeSliderContainer: {
-      position: 'absolute',
-      left: 15,
-      top: '20%',
-      height: 120,
-      width: 30,
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 90,
-    },
-    canvasSliderTrack: {
-      width: 3,
-      height: '100%',
-      backgroundColor: c.border,
-      borderRadius: 2,
-      position: 'relative',
-    },
-    canvasSliderThumb: {
-      position: 'absolute',
-      left: -8,
-      width: 20,
-      height: 20,
-      borderRadius: 10,
-      backgroundColor: c.card,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.3,
-      shadowRadius: 4,
-      elevation: 3,
-      marginBottom: -10,
-    },
-    canvasToolbar: {
-      position: 'absolute',
-      bottom: 15,
-      left: 10,
-      right: 10,
-      height: 54,
-      backgroundColor: c.card,
-      borderRadius: 12,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-around',
-      paddingHorizontal: 8,
-      zIndex: 100,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    canvasToolBtn: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 8,
-      flex: 1,
-    },
-    canvasToolText: {
-      color: c.text,
-      fontSize: 16,
-      fontWeight: '600',
-    },
-    canvasColorPickerOverlay: {
-      position: 'absolute',
-      left: 20,
-      right: 20,
-      bottom: 75,
-      backgroundColor: c.card,
-      borderRadius: 16,
-      padding: 16,
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'center',
-      gap: 12,
-      zIndex: 110,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    canvasColorCircle: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-      borderWidth: 2,
-      borderColor: 'transparent',
-    },
-    canvasColorCircleActive: {
-      borderColor: '#FFFFFF',
-      transform: [{ scale: 1.15 }],
-    },
-    canvasSwapColor: {
-      backgroundColor: '#FFFFFF',
-    },
+    keyboardArea: { flex: 1, minHeight: 0 },
+    controlsScroll: { flex: 1 },
+    controlsContent: { padding: 12, paddingBottom: 24, gap: 12 },
 
     controlPanel: {
       backgroundColor: c.iconBg,
-      borderRadius: 18,
+      borderRadius: 16,
       borderWidth: 1,
       borderColor: c.border,
-      padding: 14,
-      gap: 12,
-      shadowColor: c.text,
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.06,
-      shadowRadius: 9,
-      elevation: 2,
+      padding: 13,
+      gap: 11,
     },
     controlHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
-      paddingBottom: 9,
+      paddingBottom: 8,
       borderBottomWidth: 1,
       borderBottomColor: c.border,
     },
@@ -1087,7 +1149,14 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       fontWeight: '900',
       flex: 1,
     },
-    smallText: { color: c.subText, fontSize: 11, lineHeight: 18 },
+    sectionLabel: {
+      color: c.subText,
+      fontSize: 10,
+      fontWeight: '800',
+      textTransform: 'uppercase',
+      letterSpacing: 0.6,
+    },
+    smallText: { color: c.subText, fontSize: 11, lineHeight: 17 },
     chipRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1098,24 +1167,132 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderWidth: 1,
       borderColor: c.border,
       backgroundColor: c.screen,
-      borderRadius: 13,
-      paddingHorizontal: 12,
-      minHeight: 39,
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      minHeight: 34,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 6,
+      gap: 5,
     },
-    chipText: { color: c.text, fontSize: 10, fontWeight: '800' },
+    chipActive: {
+      backgroundColor: PURPLE_COLOR,
+      borderColor: PURPLE_COLOR,
+    },
+    chipText: { color: c.text, fontSize: 11, fontWeight: '700' },
+    chipTextActive: { color: '#FFFFFF' },
+
+    formatRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      flexWrap: 'wrap',
+    },
+    formatIconBtn: {
+      minWidth: 38,
+      height: 34,
+      paddingHorizontal: 10,
+      borderRadius: 9,
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.screen,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    formatIconBtnActive: {
+      backgroundColor: PURPLE_COLOR,
+      borderColor: PURPLE_COLOR,
+    },
+    formatIconLabel: {
+      fontSize: 14,
+      fontWeight: '800',
+      color: c.text,
+    },
+    formatIconLabelActive: {
+      color: '#FFFFFF',
+    },
+    stepperBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: c.screen,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: 10,
+      overflow: 'hidden',
+    },
+    stepperBtn: {
+      paddingHorizontal: 10,
+      height: 32,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    stepperValue: {
+      paddingHorizontal: 7,
+      fontSize: 11,
+      fontWeight: '800',
+      color: c.text,
+      minWidth: 40,
+      textAlign: 'center',
+    },
+    colorPaletteGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
+    colorSwatch: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    colorSwatchSelected: {
+      borderWidth: 2.5,
+      borderColor: PURPLE_COLOR,
+      transform: [{ scale: 1.14 }],
+    },
+    bgSwatchChip: {
+      paddingHorizontal: 10,
+      height: 29,
+      borderRadius: 15,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    bgSwatchDot: {
+      width: 13,
+      height: 13,
+      borderRadius: 7,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    fontPresetCard: {
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.screen,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    fontPresetCardActive: {
+      backgroundColor: PURPLE_COLOR,
+      borderColor: PURPLE_COLOR,
+    },
 
     toolbar: {
-      paddingTop: 10,
+      paddingTop: 8,
       paddingBottom: Math.max(bottom, 8),
       paddingHorizontal: 8,
       borderTopWidth: 1,
       borderTopColor: c.border,
       backgroundColor: c.screen,
-      shadowColor: c.text,
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: -3 },
       shadowOpacity: 0.05,
       shadowRadius: 8,
@@ -1127,23 +1304,28 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       paddingHorizontal: 2,
     },
     tool: {
-      width: 64,
-      minHeight: 64,
+      width: 62,
+      minHeight: 56,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 16,
+      borderRadius: 14,
       gap: 3,
       borderWidth: 1,
       borderColor: c.border,
     },
-    toolActive: { backgroundColor: c.accent, borderColor: c.accent },
-    toolLabel: { color: c.text, fontSize: 10, fontWeight: '800', textAlign: 'center' },
+    toolActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
+    toolLabel: {
+      color: c.text,
+      fontSize: 10,
+      fontWeight: '800',
+      textAlign: 'center',
+    },
     toolLabelActive: { color: '#FFFFFF' },
 
     frameToolbarContainer: {
       backgroundColor: c.iconBg,
       borderRadius: 16,
-      padding: 10,
+      padding: 12,
       gap: 10,
       borderWidth: 1,
       borderColor: c.border,
@@ -1159,7 +1341,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       gap: 4,
       paddingHorizontal: 8,
-      height: 32,
+      height: 31,
       borderRadius: 8,
       borderWidth: 1,
       borderColor: c.border,
@@ -1168,9 +1350,6 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
     frameActionBtnActive: {
       backgroundColor: PURPLE_COLOR,
       borderColor: PURPLE_COLOR,
-    },
-    frameActionBtnDisabled: {
-      opacity: 0.6,
     },
     frameActionText: {
       fontSize: 9,
@@ -1185,7 +1364,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       gap: 4,
       paddingHorizontal: 10,
-      height: 32,
+      height: 31,
       borderRadius: 8,
       backgroundColor: PURPLE_COLOR,
     },
@@ -1195,80 +1374,418 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       color: '#FFFFFF',
     },
     frameThumbScroll: {
-      gap: 8,
+      gap: 10,
       paddingVertical: 2,
     },
+    frameThumbWrap: {
+      width: 68,
+      alignItems: 'center',
+      gap: 4,
+    },
     frameThumbItem: {
-      width: 60,
-      height: 80,
+      width: 68,
+      height: 86,
       borderRadius: 10,
       overflow: 'hidden',
-      borderWidth: 0,
+      borderWidth: 1,
+      borderColor: c.border,
       position: 'relative',
       backgroundColor: '#FFFFFF',
     },
     frameThumbActive: {
-      borderWidth: 2,
-      borderColor: c.accent,
+      borderWidth: 2.5,
+      borderColor: PURPLE_COLOR,
+    },
+    frameThumbName: {
+      fontSize: 9,
+      fontWeight: '700',
+      color: c.text,
+      textAlign: 'center',
+      width: '100%',
     },
     frameThumbPlaceholder: {
       flex: 1,
       backgroundColor: c.screen,
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
-      borderColor: c.border,
       borderRadius: 8,
+    },
+
+    sheetBackdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.28)',
+      justifyContent: 'flex-end',
+    },
+    sheetBox: {
+      backgroundColor: '#FFFFFF',
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      paddingHorizontal: 16,
+      paddingTop: 10,
+      paddingBottom: Math.max(bottom + 14, 22),
+      maxHeight: '82%',
+      borderTopWidth: 1,
+      borderColor: '#E5E7EB',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 12,
+      elevation: 12,
+    },
+    sheetHandle: {
+      width: 40,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: '#D1D5DB',
+      alignSelf: 'center',
+      marginBottom: 10,
+    },
+    sheetHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingBottom: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: '#EDE9FE',
+      marginBottom: 12,
+    },
+    sheetTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    sheetTitle: {
+      fontSize: 16,
+      fontWeight: '900',
+      color: '#1F1B2E',
+    },
+    sheetCloseBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: '#F5F3FF',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    layerCountBadge: {
+      backgroundColor: '#F5F3FF',
+      borderWidth: 1,
+      borderColor: '#DDD6FE',
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 10,
+    },
+    layerCountText: {
+      fontSize: 11,
+      fontWeight: '800',
+      color: PURPLE_COLOR,
+    },
+    layerCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: '#F8FAFC',
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      borderRadius: 14,
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      gap: 10,
+    },
+    layerCardSelected: {
+      backgroundColor: '#F5F3FF',
+      borderColor: PURPLE_COLOR,
+      borderWidth: 1.5,
+    },
+    layerIconWrap: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      backgroundColor: '#FFFFFF',
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    layerIconWrapSelected: {
+      backgroundColor: PURPLE_COLOR,
+      borderColor: PURPLE_COLOR,
+    },
+    layerInfo: {
+      flex: 1,
+      gap: 2,
+    },
+    layerItemTitle: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: '#1F2937',
+    },
+    layerItemSub: {
+      fontSize: 10,
+      fontWeight: '600',
+      color: '#6B7280',
+      textTransform: 'capitalize',
+    },
+    layerActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    layerActionIconBtn: {
+      width: 30,
+      height: 30,
+      borderRadius: 8,
+      backgroundColor: '#FFFFFF',
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    wmToggleCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: '#F8FAFC',
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    },
+    wmToggleLabel: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: '#1F2937',
+    },
+    wmLightLabel: {
+      fontSize: 11,
+      fontWeight: '800',
+      color: '#6B7280',
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    wmLightChip: {
+      borderWidth: 1,
+      borderColor: '#E2E8F0',
+      backgroundColor: '#F8FAFC',
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      minHeight: 35,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    wmLightChipActive: {
+      backgroundColor: PURPLE_COLOR,
+      borderColor: PURPLE_COLOR,
+    },
+    wmLightChipText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#1F2937',
+    },
+    wmLightChipTextActive: {
+      color: '#FFFFFF',
+    },
+    wmTextInput: {
+      backgroundColor: '#F8FAFC',
+      borderWidth: 1,
+      borderColor: '#DDD6FE',
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 14,
+      fontWeight: '600',
+      color: '#1F2937',
+    },
+    wmDoneBtn: {
+      marginTop: 12,
+      backgroundColor: PURPLE_COLOR,
+      borderRadius: 14,
+      height: 46,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    wmDoneBtnText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontWeight: '800',
     },
 
     modalOverlay: {
       flex: 1,
       backgroundColor: '#000000',
-      justifyContent: 'center',
+      justifyContent: 'space-between',
+    },
+    cropHeader: {
+      paddingTop: top + 10,
+      paddingHorizontal: 16,
+      paddingBottom: 10,
+      flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: '#111827',
+    },
+    cropHeaderTitle: {
+      color: '#FFFFFF',
+      fontSize: 15,
+      fontWeight: '800',
     },
     cropContainer: {
       width: '100%',
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
+      position: 'relative',
+      overflow: 'hidden',
     },
     cropImage: {
       width: '100%',
       height: '100%',
-      resizeMode: 'contain',
+    },
+    cropDimMask: {
+      position: 'absolute',
+      backgroundColor: 'rgba(0,0,0,0.65)',
+      zIndex: 5,
     },
     cropOverlay: {
       position: 'absolute',
-      borderWidth: 2,
+      borderWidth: 1.5,
       borderColor: '#FFFFFF',
-      backgroundColor: 'rgba(255,255,255,0.1)',
+      backgroundColor: 'transparent',
+      zIndex: 10,
     },
-    cropHandle: {
+    cropGridH1: {
       position: 'absolute',
+      top: '33.33%',
+      left: 0,
+      right: 0,
+      height: 1,
+      backgroundColor: 'rgba(255,255,255,0.42)',
+    },
+    cropGridH2: {
+      position: 'absolute',
+      top: '66.66%',
+      left: 0,
+      right: 0,
+      height: 1,
+      backgroundColor: 'rgba(255,255,255,0.42)',
+    },
+    cropGridV1: {
+      position: 'absolute',
+      left: '33.33%',
+      top: 0,
+      bottom: 0,
+      width: 1,
+      backgroundColor: 'rgba(255,255,255,0.42)',
+    },
+    cropGridV2: {
+      position: 'absolute',
+      left: '66.66%',
+      top: 0,
+      bottom: 0,
+      width: 1,
+      backgroundColor: 'rgba(255,255,255,0.42)',
+    },
+    cropCornerTouch: {
+      position: 'absolute',
+      width: 44,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 25,
+    },
+    cropEdgeTouch: {
+      position: 'absolute',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 20,
+    },
+    cropEdgePillH: {
+      width: 34,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: '#FFFFFF',
+    },
+    cropEdgePillV: {
+      width: 4,
+      height: 34,
+      borderRadius: 2,
+      backgroundColor: '#FFFFFF',
+    },
+    cropBracketTL: {
       width: 20,
       height: 20,
-      backgroundColor: '#FFFFFF',
-      borderRadius: 10,
-      borderWidth: 2,
-      borderColor: PURPLE_COLOR,
+      borderTopWidth: 4,
+      borderLeftWidth: 4,
+      borderColor: '#FFFFFF',
+    },
+    cropBracketTR: {
+      width: 20,
+      height: 20,
+      borderTopWidth: 4,
+      borderRightWidth: 4,
+      borderColor: '#FFFFFF',
+    },
+    cropBracketBL: {
+      width: 20,
+      height: 20,
+      borderBottomWidth: 4,
+      borderLeftWidth: 4,
+      borderColor: '#FFFFFF',
+    },
+    cropBracketBR: {
+      width: 20,
+      height: 20,
+      borderBottomWidth: 4,
+      borderRightWidth: 4,
+      borderColor: '#FFFFFF',
+    },
+    cropBottomBar: {
+      paddingHorizontal: 16,
+      paddingTop: 10,
+      paddingBottom: Math.max(bottom + 12, 24),
+      backgroundColor: '#111827',
+      gap: 12,
+    },
+    cropPresetRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 8,
+      flexWrap: 'wrap',
+    },
+    cropPresetChip: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 16,
+      backgroundColor: '#1F2937',
+      borderWidth: 1,
+      borderColor: '#374151',
+    },
+    cropPresetText: {
+      color: '#FFFFFF',
+      fontSize: 11,
+      fontWeight: '700',
     },
     cropActions: {
-      position: 'absolute',
-      bottom: 40,
       flexDirection: 'row',
-      gap: 20,
+      justifyContent: 'space-between',
+      gap: 12,
     },
     cropBtn: {
-      paddingHorizontal: 24,
-      paddingVertical: 12,
-      borderRadius: 25,
+      flex: 1,
+      paddingVertical: 13,
+      borderRadius: 14,
       backgroundColor: PURPLE_COLOR,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     cropBtnText: {
       color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '700',
+      fontSize: 14,
+      fontWeight: '800',
     },
   });
 }
@@ -1295,6 +1812,10 @@ export default function CreateScreen({
   const [imageSize, setImageSize] = useState<{ w: number; h: number } | null>(
     null,
   );
+  const [cropStageSize, setCropStageSize] = useState({
+    w: width,
+    h: height * 0.65,
+  });
 
   const styles = useMemo(
     () => makeStyles(colors, insets.top, insets.bottom),
@@ -1305,7 +1826,6 @@ export default function CreateScreen({
   const overlayShot = useRef<any>(null);
   const [isExportingMedia, setIsExportingMedia] = useState(false);
   const mounted = useRef(false);
-  const ignoreFocusRef = useRef(false);
 
   const restored = initialDraft?.state;
 
@@ -1326,31 +1846,36 @@ export default function CreateScreen({
   const [business, setBusiness] = useState<Business | null>(null);
   const [frameRefreshKey, setFrameRefreshKey] = useState(0);
 
-  const [watermarkOn, setWatermarkOn] = useState<boolean>(
-    restored?.watermarkOn ?? false,
-  );
+  const [watermarkOn] = useState<boolean>(restored?.watermarkOn ?? false);
   const [customLogoUri, setCustomLogoUri] = useState<string | null>(
     restored?.watermarkUri ?? null,
   );
 
-  // New modal & feature states
   const [showLayerModal, setShowLayerModal] = useState(false);
   const [showWatermarkModal, setShowWatermarkModal] = useState(false);
   const [showDraftsModal, setShowDraftsModal] = useState(false);
   const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
   const [isSubscribedUser, setIsSubscribedUser] = useState(false);
-  const [watermarkConfig, setWatermarkConfig] = useState<WatermarkConfig>(() => ({
-    enabled: restored?.watermarkConfig?.enabled ?? restored?.watermarkOn ?? false,
-    type: restored?.watermarkConfig?.type ?? (restored?.watermarkUri ? 'image' : 'text'),
-    text: restored?.watermarkConfig?.text ?? '',
-    fontSize: restored?.watermarkConfig?.fontSize ?? 18,
-    color: restored?.watermarkConfig?.color ?? '#FFFFFF',
-    opacity: restored?.watermarkConfig?.opacity ?? 0.4,
-    position: (restored?.watermarkConfig?.position as WatermarkPosition) ?? 'center',
-    rotation: restored?.watermarkConfig?.rotation ?? -30,
-    isTiled: restored?.watermarkConfig?.isTiled ?? true,
-    imageUri: restored?.watermarkConfig?.imageUri ?? restored?.watermarkUri ?? null,
-  }));
+
+  const [watermarkConfig, setWatermarkConfig] = useState<WatermarkConfig>(
+    () => ({
+      enabled:
+        restored?.watermarkConfig?.enabled ?? restored?.watermarkOn ?? false,
+      type:
+        restored?.watermarkConfig?.type ??
+        (restored?.watermarkUri ? 'image' : 'text'),
+      text: restored?.watermarkConfig?.text ?? '',
+      fontSize: restored?.watermarkConfig?.fontSize ?? 18,
+      color: restored?.watermarkConfig?.color ?? '#6B7280',
+      opacity: restored?.watermarkConfig?.opacity ?? 0.28,
+      position:
+        (restored?.watermarkConfig?.position as WatermarkPosition) ?? 'center',
+      rotation: restored?.watermarkConfig?.rotation ?? -38,
+      isTiled: restored?.watermarkConfig?.isTiled ?? true,
+      imageUri:
+        restored?.watermarkConfig?.imageUri ?? restored?.watermarkUri ?? null,
+    }),
+  );
 
   const [audioTrack, setAudioTrack] = useState<AudioTrack | null>(
     restored?.audioTrack ?? null,
@@ -1361,30 +1886,43 @@ export default function CreateScreen({
   const [activeStickerId, setActiveStickerId] = useState<string | null>(null);
 
   const [logoConfig, setLogoConfig] = useState<CanvasLogoConfig>(() => ({
-    enabled: !!(restored?.watermarkUri || business?.logo),
-    uri: restored?.watermarkUri ?? (business?.logo ? toImageSource(business.logo) : null),
-    x: 0.05,
-    y: 0.05,
-    size: 60,
-    opacity: 1,
-    rotation: 0,
-    isLocked: false,
-    isHidden: false,
+    enabled: !!(restored?.logoConfig?.enabled ?? restored?.watermarkUri),
+    uri: restored?.logoConfig?.uri ?? restored?.watermarkUri ?? null,
+    x: restored?.logoConfig?.x ?? 0.05,
+    y: restored?.logoConfig?.y ?? 0.05,
+    size: restored?.logoConfig?.size ?? 64,
+    opacity: restored?.logoConfig?.opacity ?? 1,
+    rotation: restored?.logoConfig?.rotation ?? 0,
+    isLocked: restored?.logoConfig?.isLocked ?? false,
+    isHidden: restored?.logoConfig?.isHidden ?? false,
   }));
   const [isLogoSelected, setIsLogoSelected] = useState(false);
 
-  // Multi-frame support
+  const manualAspectRef = useRef<boolean>(Boolean(restored?.canvasAspect));
+  const [canvasAspect, setCanvasAspect] = useState<number>(
+    restored?.canvasAspect ?? DEFAULT_CANVAS_ASPECT,
+  );
+  const [photoFilter, setPhotoFilter] = useState<PhotoFilterId>(
+    restored?.photoFilter ?? 'none',
+  );
+  const [photoOpacity, setPhotoOpacity] = useState<number>(
+    restored?.photoOpacity ?? 1,
+  );
+  const [photoFit, setPhotoFit] = useState<'cover' | 'contain'>('cover');
+
   const [framesList, setFramesList] = useState<PostFrameInstance[]>([
     {
       id: makeId(),
       name: 'Frame 1',
-      texts: restored?.texts ?? templateTexts(),
+      texts: (restored?.texts ?? templateTexts()).filter(
+        t => !t.id.startsWith('frame-'),
+      ),
       posterImage: restored?.posterImage ?? null,
       background: restored?.background ?? DEFAULT_BACKGROUND,
       backgroundId: restored?.backgroundId ?? null,
       frameId: restored?.frameId ?? null,
       stickers: restored?.stickers ?? [],
-      logoConfig: undefined,
+      logoConfig: restored?.logoConfig,
     },
   ]);
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
@@ -1396,15 +1934,15 @@ export default function CreateScreen({
 
   const [activeTool, setActiveTool] = useState<ToolKey>(initialTool);
 
-  const [texts, setTexts] = useState<CanvasText[]>(
-    () => restored?.texts ?? templateTexts(),
+  const [texts, setTexts] = useState<CanvasText[]>(() =>
+    (restored?.texts ?? templateTexts()).filter(
+      t => !t.id.startsWith('frame-'),
+    ),
   );
 
   const [activeTextId, setActiveTextId] = useState<string | null>(null);
   const [focusTextId, setFocusTextId] = useState<string | null>(null);
-
-  const [isTextEditing, setIsTextEditing] = useState(false);
-  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   const [posterImage, setPosterImage] = useState<string | null>(
     restored?.posterImage ?? null,
@@ -1417,26 +1955,154 @@ export default function CreateScreen({
   const [backgroundId, setBackgroundId] = useState<string | null>(
     restored?.backgroundId ?? null,
   );
-  const [backgroundCustomSource, setBackgroundCustomSource] = useState<any>(null);
-  const backgroundImage = backgroundCustomSource ?? getBackgroundById(backgroundId)?.source ?? null;
+  const [backgroundCustomSource, setBackgroundCustomSource] = useState<any>(
+    null,
+  );
+  const backgroundImage =
+    backgroundCustomSource ?? getBackgroundById(backgroundId)?.source ?? null;
 
-  // Glass effect only when background image is selected
   const glassOn = backgroundImage != null;
 
-  const [draftSaved, setDraftSaved] = useState(false);
+  const [, setDraftSaved] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
 
-  const activeText = texts.find(item => item.id === activeTextId) ?? null;
-
-  const [cropRect, setCropRect] = useState({
-    x: 0.1,
-    y: 0.1,
-    width: 0.8,
-    height: 0.8,
+  type HistorySnapshot = {
+    texts: CanvasText[];
+    stickers: CanvasSticker[];
+    background: string;
+    backgroundId: string | null;
+    frame: BusinessFrame | null;
+    posterImage: string | null;
+    photoFilter: PhotoFilterId;
+    logoConfig: CanvasLogoConfig;
+  };
+  const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
+  const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
+  const lastHistoryMetaRef = useRef<{ key: string; time: number }>({
+    key: '',
+    time: 0,
   });
 
+  const liveSnapshotRef = useRef<HistorySnapshot>({
+    texts,
+    stickers,
+    background,
+    backgroundId,
+    frame,
+    posterImage,
+    photoFilter,
+    logoConfig,
+  });
+
+  liveSnapshotRef.current = {
+    texts,
+    stickers,
+    background,
+    backgroundId,
+    frame,
+    posterImage,
+    photoFilter,
+    logoConfig,
+  };
+
+  const cloneSnapshot = (snap: HistorySnapshot): HistorySnapshot => ({
+    texts: JSON.parse(JSON.stringify(snap.texts)),
+    stickers: JSON.parse(JSON.stringify(snap.stickers)),
+    background: snap.background,
+    backgroundId: snap.backgroundId,
+    frame: snap.frame ? JSON.parse(JSON.stringify(snap.frame)) : null,
+    posterImage: snap.posterImage,
+    photoFilter: snap.photoFilter,
+    logoConfig: JSON.parse(JSON.stringify(snap.logoConfig)),
+  });
+
+  const pushHistory = useCallback((mergeKey?: string) => {
+    const now = Date.now();
+    if (
+      mergeKey &&
+      lastHistoryMetaRef.current.key === mergeKey &&
+      now - lastHistoryMetaRef.current.time < 1200
+    ) {
+      lastHistoryMetaRef.current.time = now;
+      return;
+    }
+    lastHistoryMetaRef.current = { key: mergeKey ?? '', time: now };
+    const snap = cloneSnapshot(liveSnapshotRef.current);
+    setUndoStack(prev => [...prev.slice(-19), snap]);
+    setRedoStack([]);
+  }, []);
+
+  const applySnapshot = (snap: HistorySnapshot) => {
+    setTexts(snap.texts);
+    setStickers(snap.stickers);
+    setBackground(snap.background);
+    setBackgroundId(snap.backgroundId);
+    setFrame(snap.frame);
+    setPosterImage(snap.posterImage);
+    setPhotoFilter(snap.photoFilter);
+    setLogoConfig(snap.logoConfig);
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length === 0) return;
+    const previous = undoStack[undoStack.length - 1];
+    const current = cloneSnapshot(liveSnapshotRef.current);
+    setRedoStack(prev => [...prev, current]);
+    setUndoStack(prev => prev.slice(0, -1));
+    applySnapshot(previous);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    const current = cloneSnapshot(liveSnapshotRef.current);
+    setUndoStack(prev => [...prev, current]);
+    setRedoStack(prev => prev.slice(0, -1));
+    applySnapshot(next);
+  };
+
+  const userTexts = useMemo(
+    () => texts.filter(t => !t.id.startsWith('frame-')),
+    [texts],
+  );
+  const activeUserText =
+    userTexts.find(item => item.id === activeTextId) ?? null;
+  const activeSticker =
+    stickers.find(item => item.id === activeStickerId) ?? null;
+
+  const [cropRect, setCropRect] = useState({
+    x: 0.08,
+    y: 0.08,
+    width: 0.84,
+    height: 0.84,
+  });
+
+  const isDarkCanvas = background === DARK_BACKGROUND;
+
   const businessLogo = business?.logo ? toImageSource(business.logo) : null;
-  const logoUri = customLogoUri ?? businessLogo;
+  const logoUri = customLogoUri ? toImageSource(customLogoUri) : businessLogo;
+
+  useEffect(() => {
+    if (businessLogo && !logoConfig.uri) {
+      setLogoConfig(prev => ({
+        ...prev,
+        uri: businessLogo,
+      }));
+    }
+  }, [businessLogo, logoConfig.uri]);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () =>
+      setIsKeyboardOpen(true),
+    );
+    const hideSub = Keyboard.addListener('keyboardDidHide', () =>
+      setIsKeyboardOpen(false),
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const templateImage = (currentTemplate as any)?.background;
 
@@ -1453,6 +2119,7 @@ export default function CreateScreen({
   const templateUri = getTemplateUri();
   const cropTargetImage = posterImage || templateUri;
 
+  // Auto-fit canvas aspect ratio to template so frames wrap around the full template cleanly
   useEffect(() => {
     if (!cropTargetImage || typeof cropTargetImage !== 'string') {
       setImageSize(null);
@@ -1460,10 +2127,15 @@ export default function CreateScreen({
     }
     Image.getSize(
       cropTargetImage,
-      (w, h) => setImageSize({ w, h }),
+      (w, h) => {
+        setImageSize({ w, h });
+        if (!posterImage && !manualAspectRef.current && w > 0 && h > 0) {
+          setCanvasAspect(clamp(w / h, 0.5625, 1.777));
+        }
+      },
       () => setImageSize(null),
     );
-  }, [cropTargetImage]);
+  }, [cropTargetImage, posterImage]);
 
   useEffect(() => {
     if (logoUri && /^https?:/.test(logoUri)) {
@@ -1477,9 +2149,11 @@ export default function CreateScreen({
     getUser()
       .then(async data => {
         const u = data?.user ?? data?.data ?? data;
-        const id = String(u?._id ?? u?.id ?? '');
-        if (active) setUserId(id);
-        await setCurrentUserId(id);
+        const id = String(u?._id ?? u?.id ?? u?.userId ?? '');
+        if (active && id) setUserId(id);
+        if (id) {
+          await setCurrentUserId(id);
+        }
       })
       .catch(err => console.warn('user load failed', err));
 
@@ -1489,41 +2163,52 @@ export default function CreateScreen({
   }, []);
 
   const containRect = useMemo(() => {
-    if (!imageSize) return { left: 0, top: 0, width, height };
-    const scale = Math.min(width / imageSize.w, height / imageSize.h);
+    const stageW = cropStageSize.w;
+    const stageH = cropStageSize.h;
+    if (!imageSize || stageW <= 0 || stageH <= 0) {
+      return { left: 0, top: 0, width: stageW, height: stageH };
+    }
+    const scale = Math.min(stageW / imageSize.w, stageH / imageSize.h);
     const dispW = imageSize.w * scale;
     const dispH = imageSize.h * scale;
     return {
-      left: (width - dispW) / 2,
-      top: (height - dispH) / 2,
+      left: (stageW - dispW) / 2,
+      top: (stageH - dispH) / 2,
       width: dispW,
       height: dispH,
     };
-  }, [imageSize, width, height]);
+  }, [imageSize, cropStageSize]);
 
   const openCropModal = () => {
     if (!cropTargetImage) {
       Alert.alert('No image', 'Pehla image / template select karo.');
       return;
     }
-
-    let cropW = 0.8;
-    let cropH = 0.8;
-    const imgAspect = imageSize ? imageSize.w / imageSize.h : 1;
-
-    if (imgAspect > CANVAS_ASPECT) {
-      cropW = (CANVAS_ASPECT / imgAspect) * 0.9;
-      cropH = 0.9;
-    } else {
-      cropW = 0.9;
-      cropH = (imgAspect / CANVAS_ASPECT) * 0.9;
-    }
-
-    const cropX = (1 - cropW) / 2;
-    const cropY = (1 - cropH) / 2;
-
-    setCropRect({ x: cropX, y: cropY, width: cropW, height: cropH });
+    setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 });
     setShowCropModal(true);
+  };
+
+  const applyCropAspectPreset = (ratio: number | null) => {
+    if (!ratio || !imageSize) {
+      setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 });
+      return;
+    }
+    const imgAspect = imageSize.w / imageSize.h;
+    let cw = 0.85;
+    let ch = 0.85;
+    if (imgAspect > ratio) {
+      cw = clamp((ratio / imgAspect) * 0.85, MIN_CROP_SIZE, 1);
+      ch = 0.85;
+    } else {
+      cw = 0.85;
+      ch = clamp((imgAspect / ratio) * 0.85, MIN_CROP_SIZE, 1);
+    }
+    setCropRect({
+      x: (1 - cw) / 2,
+      y: (1 - ch) / 2,
+      width: cw,
+      height: ch,
+    });
   };
 
   const loadSavedFrames = useCallback(async () => {
@@ -1534,19 +2219,20 @@ export default function CreateScreen({
         current ? frames.find(f => f.id === current.id) ?? null : current,
       );
     } catch {
-      setSavedFrames(BUSINESS_FRAMES);
+      setSavedFrames([]);
     }
   }, []);
 
   const loadBusiness = useCallback(async () => {
-    if (!userId) {
+    const uid = userId || (await loadCurrentUserId());
+    if (!uid) {
       setBusiness(null);
       return;
     }
     try {
       const [list, active] = await Promise.all([
-        getBusinesses(userId),
-        getActiveBusiness(userId),
+        getBusinesses(uid),
+        getActiveBusiness(uid),
       ]);
       const matched =
         (active ? list.find(item => item.id === active.id) : null) ??
@@ -1579,11 +2265,11 @@ export default function CreateScreen({
       return;
     }
 
+    manualAspectRef.current = false;
     setCurrentTemplate(template);
     setTexts(templateTexts());
     setActiveTextId(null);
     setFocusTextId(null);
-    setIsTextEditing(false);
     setPosterImage(null);
     setBackground(DEFAULT_BACKGROUND);
     setBackgroundId(null);
@@ -1603,44 +2289,47 @@ export default function CreateScreen({
     frame,
     currentTemplate,
     watermarkOn,
+    watermarkConfig,
     customLogoUri,
+    stickers,
+    canvasAspect,
+    photoFilter,
   ]);
 
-  const isDarkCanvas = background === DARK_BACKGROUND;
   const placeholderColor = isDarkCanvas ? '#D1D5DB' : '#9AA4B2';
 
-  const posterWidth = Math.min(width - 30, 470);
-  const posterHeight = posterWidth / CANVAS_ASPECT;
+  const maxCanvasW = Math.min(width - 44, 420);
+  const maxCanvasH = Math.min(height * 0.36, 320);
+  let posterWidth = maxCanvasW;
+  let posterHeight = posterWidth / canvasAspect;
+  if (posterHeight > maxCanvasH) {
+    posterHeight = maxCanvasH;
+    posterWidth = posterHeight * canvasAspect;
+  }
 
   const goBack = () => {
     if (onBack) onBack();
     else if (navigation.canGoBack()) navigation.goBack();
   };
 
+  // Frame sets cleanly on template WITHOUT adding dummy labels to canvas
   const selectFrame = (item: BusinessFrame | null) => {
+    pushHistory();
     setFrame(item);
+    setTexts(prev => prev.filter(t => !t.id.startsWith('frame-')));
 
-    // When user selects a business frame, convert all its predesigned elements
-    // (logo, company name, heading, phone, email, website, address, ribbons)
-    // into individual draggable, editable canvas layers instead of a flat uneditable frame.
     if (item) {
       const converted = convertFrameToEditableElements(item, business);
-      if (converted.logoConfig) {
+      if (converted.logoConfig?.uri) {
         setLogoConfig(converted.logoConfig);
       }
-      setTexts(prev => {
-        // Remove prior frame elements to prevent duplication
-        const nonFrameTexts = prev.filter(t => !t.id.startsWith('frame-'));
-        return [...nonFrameTexts, ...converted.texts];
-      });
-    } else {
-      // Remove frame texts when removing frame
-      setTexts(prev => prev.filter(t => !t.id.startsWith('frame-')));
     }
   };
 
-  const addText = (initialValue = '') => {
+  const addText = (initialValue = '', extraStyle?: Partial<CanvasText>) => {
+    pushHistory();
     const id = makeId();
+    const offset = (userTexts.length % 4) * 0.06;
 
     setTexts(items => [
       ...items,
@@ -1648,45 +2337,76 @@ export default function CreateScreen({
         id,
         value: initialValue,
         x: (1 - TEXT_BOX_WIDTH) / 2,
-        y: clamp(0.5 - 28 / Math.max(1, posterHeight), 0, 1),
+        y: clamp(0.38 + offset, 0.05, 0.82),
         fontSize: 22,
         color: isDarkCanvas ? '#FFFFFF' : '#1E293B',
-        fontWeight: '800',
+        fontWeight: '700',
+        fontStyle: 'normal',
+        textDecorationLine: 'none',
+        textTransform: 'none',
+        letterSpacing: 0,
+        textShadow: false,
+        backgroundColor: 'transparent',
+        opacity: 1,
+        rotation: 0,
         align: 'center',
+        ...extraStyle,
       },
     ]);
 
     setActiveTextId(id);
-    setFocusTextId(id);
+    setFocusTextId(initialValue ? null : id);
+    setActiveStickerId(null);
+    setIsLogoSelected(false);
     setActiveTool('Text');
-    setIsTextEditing(true);
-    setShowColorPicker(false);
+  };
+
+  const duplicateActiveText = () => {
+    if (!activeUserText) return;
+    pushHistory();
+    const id = makeId();
+    setTexts(items => [
+      ...items,
+      {
+        ...activeUserText,
+        id,
+        x: clamp(activeUserText.x + 0.04, 0, 0.85),
+        y: clamp(activeUserText.y + 0.06, 0, 0.85),
+      },
+    ]);
+    setActiveTextId(id);
   };
 
   const updateText = (id: string, value: string) => {
+    pushHistory('typing');
     setTexts(items =>
       items.map(item => (item.id === id ? { ...item, value } : item)),
     );
   };
 
   const updateActiveText = (changes: Partial<CanvasText>) => {
-    if (!activeTextId) return;
-
+    if (!activeUserText) return;
+    pushHistory();
     setTexts(items =>
       items.map(item =>
-        item.id === activeTextId ? { ...item, ...changes } : item,
+        item.id === activeUserText.id ? { ...item, ...changes } : item,
       ),
     );
   };
 
-  const deleteActiveText = () => {
-    if (!activeTextId) return;
-    setTexts(items => items.filter(item => item.id !== activeTextId));
-    setActiveTextId(null);
-    setFocusTextId(null);
-    setIsTextEditing(false);
-    setShowColorPicker(false);
+  const deleteTextById = (id: string) => {
+    pushHistory();
+    setTexts(items => items.filter(item => item.id !== id));
+    if (activeTextId === id) {
+      setActiveTextId(null);
+      setFocusTextId(null);
+    }
     Keyboard.dismiss();
+  };
+
+  const deleteActiveText = () => {
+    if (!activeUserText) return;
+    deleteTextById(activeUserText.id);
   };
 
   const moveText = (id: string, x: number, y: number) => {
@@ -1705,11 +2425,11 @@ export default function CreateScreen({
         selectionLimit: 1,
       });
 
-      if (result.didCancel) return;
-      if (result.errorCode) return;
+      if (result.didCancel || result.errorCode) return;
 
       const uri = result.assets?.[0]?.uri;
       if (uri) {
+        pushHistory();
         setPosterImage(uri);
       }
     } catch { }
@@ -1726,11 +2446,11 @@ export default function CreateScreen({
         saveToPhotos: false,
       });
 
-      if (result.didCancel) return;
-      if (result.errorCode) return;
+      if (result.didCancel || result.errorCode) return;
 
       const uri = result.assets?.[0]?.uri;
       if (uri) {
+        pushHistory();
         setPosterImage(uri);
       }
     } catch { }
@@ -1750,40 +2470,77 @@ export default function CreateScreen({
 
       const uri = result.assets?.[0]?.uri;
       if (uri) {
+        pushHistory();
         setCustomLogoUri(uri);
-        setWatermarkOn(true);
+        setLogoConfig(prev => ({
+          ...prev,
+          enabled: true,
+          uri,
+        }));
+        setIsLogoSelected(true);
       }
     } catch { }
   };
 
+  const pickWatermarkImage = async () => {
+    const hasPerm = await requestImageMediaPermission();
+    if (!hasPerm) return;
 
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        selectionLimit: 1,
+      });
+
+      if (result.didCancel || result.errorCode) return;
+
+      const uri = result.assets?.[0]?.uri;
+      if (uri) {
+        setWatermarkConfig(prev => ({
+          ...prev,
+          enabled: true,
+          type: 'image',
+          imageUri: uri,
+        }));
+      }
+    } catch { }
+  };
 
   const applyCrop = async () => {
     if (!cropTargetImage || !imageSize) return;
     setIsCropping(true);
 
     try {
-      const cropData = {
-        offset: {
-          x: Math.round(cropRect.x * imageSize.w),
-          y: Math.round(cropRect.y * imageSize.h),
-        },
-        size: {
-          width: Math.round(cropRect.width * imageSize.w),
-          height: Math.round(cropRect.height * imageSize.h),
-        },
-      };
-
-      const croppedImage = await ImageEditor.cropImage(
-        cropTargetImage,
-        cropData,
+      const offsetX = clamp(
+        Math.round(cropRect.x * imageSize.w),
+        0,
+        Math.max(0, imageSize.w - 10),
+      );
+      const offsetY = clamp(
+        Math.round(cropRect.y * imageSize.h),
+        0,
+        Math.max(0, imageSize.h - 10),
+      );
+      const cropW = clamp(
+        Math.round(cropRect.width * imageSize.w),
+        10,
+        imageSize.w - offsetX,
+      );
+      const cropH = clamp(
+        Math.round(cropRect.height * imageSize.h),
+        10,
+        imageSize.h - offsetY,
       );
 
+      const croppedImage = await ImageEditor.cropImage(cropTargetImage, {
+        offset: { x: offsetX, y: offsetY },
+        size: { width: cropW, height: cropH },
+      });
+
+      pushHistory();
       setPosterImage(croppedImage.uri);
       setCurrentTemplate(undefined);
-
       setShowCropModal(false);
-      setCropRect({ x: 0.1, y: 0.1, width: 0.8, height: 0.8 });
     } catch (error: any) {
       console.warn(error);
       Alert.alert('Crop failed', 'Image crop nathi thai. Fari try karo.');
@@ -1795,9 +2552,11 @@ export default function CreateScreen({
   const capturePoster = async (): Promise<string | null> => {
     try {
       Keyboard.dismiss();
-      setIsTextEditing(false);
-      setShowColorPicker(false);
-      await new Promise<void>(resolve => setTimeout(resolve, 200));
+      setActiveTextId(null);
+      setActiveStickerId(null);
+      setIsLogoSelected(false);
+      setFocusTextId(null);
+      await new Promise<void>(resolve => setTimeout(resolve, 220));
       const uri = await shot.current?.capture?.();
       return uri ? toFileUri(uri) : null;
     } catch (error) {
@@ -1807,7 +2566,7 @@ export default function CreateScreen({
   };
 
   const buildState = (): DraftState => ({
-    texts,
+    texts: texts.filter(t => !t.id.startsWith('frame-')),
     posterImage,
     background,
     backgroundId,
@@ -1818,8 +2577,12 @@ export default function CreateScreen({
     watermarkConfig,
     audioTrack,
     stickers,
+    logoConfig,
     framesList,
     currentFrameIndex: activeFrameIndex,
+    canvasAspect,
+    photoFilter,
+    photoOpacity,
   });
 
   const loadAllDrafts = useCallback(async () => {
@@ -1835,41 +2598,122 @@ export default function CreateScreen({
     loadAllDrafts();
   }, [loadAllDrafts]);
 
+  const syncDraftToServer = async (
+    id: string,
+    title: string,
+    state: DraftState,
+  ): Promise<string | null> => {
+    try {
+      const token =
+        (await tokenStorage.get()) ||
+        (await AsyncStorage.getItem('auth_token'));
+      if (!token) return null;
+
+      const tplBg = (state.template as any)?.background;
+      const tplUri =
+        typeof tplBg === 'string'
+          ? tplBg
+          : tplBg && typeof tplBg === 'object' && typeof tplBg.uri === 'string'
+            ? tplBg.uri
+            : '';
+
+      const payload = {
+        title: title || 'Untitled post',
+        type: 'photo',
+        imageUrl: state.posterImage || tplUri || '',
+        texts: state.texts || [],
+        background: state.background || '#FFFFFF',
+        watermark: state.watermarkConfig || null,
+        stickers: state.stickers || [],
+        images: state.posterImage ? [{ uri: state.posterImage }] : [],
+        layers: [state],
+        status: 'draft',
+      };
+
+      if (/^[a-f0-9]{24}$/i.test(id)) {
+        try {
+          await API.put(`/posts/${id}`, payload);
+          return id;
+        } catch {
+          // Fallback to POST if PUT is not supported
+        }
+      }
+
+      const res = await API.post('/posts', payload);
+      const created = res.data?.post ?? res.data?.data ?? res.data;
+      return created?._id || created?.id || null;
+    } catch {
+      return null;
+    }
+  };
+
   const saveDraft = async () => {
     const now = Date.now();
+    const title = titleFromTexts(texts);
+    const state = buildState();
     try {
       await saveDraftRecord({
         id: draftId,
-        title: titleFromTexts(texts),
+        title,
         createdAt: initialDraft?.createdAt ?? now,
         updatedAt: now,
-        state: buildState(),
+        state,
       });
+
+      const remoteId = await syncDraftToServer(draftId, title, state);
+      if (remoteId && remoteId !== draftId) {
+        await deleteDraft(draftId);
+        await saveDraftRecord({
+          id: remoteId,
+          title,
+          createdAt: initialDraft?.createdAt ?? now,
+          updatedAt: now,
+          state,
+        });
+        setDraftId(remoteId);
+      }
+
       setDraftSaved(true);
-      Alert.alert('Draft Saved', 'Tamarun draft safaltapurvak save thai gayu che.');
+      Alert.alert('Draft Saved', 'Your draft has been saved successfully.');
       loadAllDrafts();
     } catch {
-      Alert.alert('Error', 'Draft save nathi thai sakyu.');
+      Alert.alert('Error', 'Draft could not be saved.');
     }
   };
 
   const saveAsNewDraft = async () => {
     const newId = makeId();
     const now = Date.now();
+    const title = titleFromTexts(texts);
+    const state = buildState();
     try {
       await saveDraftRecord({
         id: newId,
-        title: titleFromTexts(texts),
+        title,
         createdAt: now,
         updatedAt: now,
-        state: buildState(),
+        state,
       });
-      setDraftId(newId);
+
+      const remoteId = await syncDraftToServer(newId, title, state);
+      const finalId = remoteId || newId;
+      if (remoteId && remoteId !== newId) {
+        await deleteDraft(newId);
+        await saveDraftRecord({
+          id: remoteId,
+          title,
+          createdAt: now,
+          updatedAt: now,
+          state,
+        });
+      }
+
+      setDraftId(finalId);
       setDraftSaved(true);
-      Alert.alert('New Draft Saved', 'Navu draft safaltapurvak create thayu che.');
+      Alert.alert('New Draft Saved', 'Your new draft has been saved successfully.');
       loadAllDrafts();
     } catch {
-      Alert.alert('Error', 'Navu draft save nathi thai sakyu.');
+      Alert.alert('Error', 'Draft could not be saved.');
     }
   };
 
@@ -1877,12 +2721,18 @@ export default function CreateScreen({
     try {
       const s = d.state;
       setDraftId(d.id);
-      setTexts(s.texts ?? []);
+      setTexts((s.texts ?? []).filter(t => !t.id.startsWith('frame-')));
       setPosterImage(s.posterImage ?? null);
       setBackground(s.background ?? DEFAULT_BACKGROUND);
       setBackgroundId(s.backgroundId ?? null);
       setCurrentTemplate(s.template as any);
       setFrame(BUSINESS_FRAMES.find(f => f.id === s.frameId) ?? null);
+      if (s.canvasAspect) {
+        manualAspectRef.current = true;
+        setCanvasAspect(s.canvasAspect);
+      }
+      if (s.photoFilter) setPhotoFilter(s.photoFilter);
+      if (typeof s.photoOpacity === 'number') setPhotoOpacity(s.photoOpacity);
       if (s.watermarkConfig) {
         setWatermarkConfig(s.watermarkConfig);
       } else {
@@ -1892,6 +2742,7 @@ export default function CreateScreen({
           imageUri: s.watermarkUri ?? null,
         }));
       }
+      if (s.logoConfig) setLogoConfig(s.logoConfig);
       if (s.audioTrack) setAudioTrack(s.audioTrack);
       if (s.stickers) setStickers(s.stickers);
       if (s.framesList && s.framesList.length > 0) {
@@ -1899,26 +2750,30 @@ export default function CreateScreen({
         setActiveFrameIndex(s.currentFrameIndex ?? 0);
       }
       setShowDraftsModal(false);
-      Alert.alert('Draft Loaded', `"${d.title}" load thai gayu.`);
+      Alert.alert('Draft Loaded', `"${d.title}" loaded successfully.`);
     } catch {
-      Alert.alert('Error', 'Draft load karvama samasya aavi.');
+      Alert.alert('Error', 'Error loading draft.');
     }
   };
 
   const deleteDraftById = async (id: string) => {
     try {
       await deleteDraft(id);
+      const token =
+        (await tokenStorage.get()) ||
+        (await AsyncStorage.getItem('auth_token'));
+      if (token && /^[a-f0-9]{24}$/i.test(id)) {
+        API.delete(`/posts/${id}`).catch(() => { });
+      }
       loadAllDrafts();
     } catch {
-      Alert.alert('Error', 'Draft delete nathi thai sakyu.');
+      Alert.alert('Error', 'Draft could not be deleted.');
     }
   };
 
-  // Convert elements into unified CanvasLayer[]
   const canvasLayers: CanvasLayer[] = useMemo(() => {
     const layers: CanvasLayer[] = [];
 
-    // Background layer
     layers.push({
       id: 'layer-background',
       title: backgroundId ? 'Background Pattern' : 'Canvas Background',
@@ -1929,7 +2784,6 @@ export default function CreateScreen({
       zIndex: 0,
     });
 
-    // Poster Image layer
     if (posterImage || templateImage) {
       layers.push({
         id: 'layer-image',
@@ -1942,7 +2796,6 @@ export default function CreateScreen({
       });
     }
 
-    // Frame layer
     if (frame) {
       layers.push({
         id: 'layer-frame',
@@ -1955,11 +2808,12 @@ export default function CreateScreen({
       });
     }
 
-    // Texts
-    texts.forEach((t, i) => {
+    userTexts.forEach((t, i) => {
       layers.push({
         id: t.id,
-        title: t.value?.trim() ? `Text: ${t.value.substring(0, 15)}...` : `Text Layer ${i + 1}`,
+        title: t.value?.trim()
+          ? `Text: ${t.value.substring(0, 18)}${t.value.length > 18 ? '...' : ''}`
+          : `Text Layer ${i + 1}`,
         type: 'text',
         icon: 'text-outline',
         isHidden: !!t.isHidden,
@@ -1968,7 +2822,6 @@ export default function CreateScreen({
       });
     });
 
-    // Stickers
     stickers.forEach((st, i) => {
       layers.push({
         id: st.id,
@@ -1981,7 +2834,6 @@ export default function CreateScreen({
       });
     });
 
-    // Logo
     if (logoConfig.enabled && logoConfig.uri) {
       layers.push({
         id: 'layer-logo',
@@ -1994,11 +2846,12 @@ export default function CreateScreen({
       });
     }
 
-    // Watermark
     if (watermarkConfig.enabled) {
       layers.push({
         id: 'layer-watermark',
-        title: watermarkConfig.text ? `Watermark (${watermarkConfig.text})` : 'Watermark Logo',
+        title: watermarkConfig.text
+          ? `Watermark (${watermarkConfig.text})`
+          : 'Watermark Logo',
         type: 'watermark',
         icon: 'color-fill-outline',
         isHidden: false,
@@ -2008,18 +2861,32 @@ export default function CreateScreen({
     }
 
     return layers;
-  }, [backgroundId, posterImage, templateImage, frame, texts, stickers, logoConfig, watermarkConfig]);
+  }, [
+    backgroundId,
+    posterImage,
+    templateImage,
+    frame,
+    userTexts,
+    stickers,
+    logoConfig,
+    watermarkConfig,
+  ]);
 
-  const handleMoveLayer = (id: string, direction: 'up' | 'down' | 'top' | 'bottom') => {
+  const handleMoveLayer = (
+    id: string,
+    direction: 'up' | 'down' | 'top' | 'bottom',
+  ) => {
     const isText = texts.some(t => t.id === id);
     if (isText) {
       const idx = texts.findIndex(t => t.id === id);
       if (idx === -1) return;
+      pushHistory();
       const copy = [...texts];
       const item = copy.splice(idx, 1)[0];
       if (direction === 'top') copy.push(item);
       else if (direction === 'bottom') copy.unshift(item);
-      else if (direction === 'up' && idx < copy.length) copy.splice(idx + 1, 0, item);
+      else if (direction === 'up' && idx < copy.length)
+        copy.splice(idx + 1, 0, item);
       else if (direction === 'down' && idx > 0) copy.splice(idx - 1, 0, item);
       else copy.splice(idx, 0, item);
       setTexts(copy);
@@ -2030,25 +2897,27 @@ export default function CreateScreen({
     if (isStk) {
       const idx = stickers.findIndex(s => s.id === id);
       if (idx === -1) return;
+      pushHistory();
       const copy = [...stickers];
       const item = copy.splice(idx, 1)[0];
       if (direction === 'top') copy.push(item);
       else if (direction === 'bottom') copy.unshift(item);
-      else if (direction === 'up' && idx < copy.length) copy.splice(idx + 1, 0, item);
+      else if (direction === 'up' && idx < copy.length)
+        copy.splice(idx + 1, 0, item);
       else if (direction === 'down' && idx > 0) copy.splice(idx - 1, 0, item);
       else copy.splice(idx, 0, item);
       setStickers(copy);
-      return;
     }
   };
 
   const handleToggleLayerVisibility = (layerId: string) => {
+    pushHistory();
     if (layerId === 'layer-logo') {
       setLogoConfig(l => ({ ...l, isHidden: !l.isHidden }));
       return;
     }
     if (layerId === 'layer-frame') {
-      setFrame(f => (f ? null : (BUSINESS_FRAMES[0] ?? null)));
+      setFrame(f => (f ? null : BUSINESS_FRAMES[0] ?? null));
       return;
     }
     if (layerId === 'layer-watermark') {
@@ -2077,6 +2946,7 @@ export default function CreateScreen({
   };
 
   const handleDeleteLayer = (layerId: string) => {
+    pushHistory();
     if (layerId === 'layer-image') {
       setPosterImage(null);
       return;
@@ -2101,32 +2971,36 @@ export default function CreateScreen({
     const isText = texts.some(t => t.id === layerId);
     if (isText) {
       setActiveTextId(layerId);
-      setFocusTextId(layerId);
-      setActiveTool('Text');
-      setIsTextEditing(true);
+      setActiveStickerId(null);
+      setIsLogoSelected(false);
+      if (!layerId.startsWith('frame-')) {
+        setActiveTool('Text');
+      }
       setShowLayerModal(false);
       return;
     }
     const isStk = stickers.some(s => s.id === layerId);
     if (isStk) {
       setActiveStickerId(layerId);
+      setActiveTextId(null);
+      setIsLogoSelected(false);
       setActiveTool('Stickers');
       setShowLayerModal(false);
       return;
     }
     if (layerId === 'layer-logo') {
       setIsLogoSelected(true);
+      setActiveTextId(null);
+      setActiveStickerId(null);
       setShowLayerModal(false);
       return;
     }
     if (layerId === 'layer-watermark') {
       setShowLayerModal(false);
       setShowWatermarkModal(true);
-      return;
     }
   };
 
-  // Multi-frame helpers
   const syncCurrentFrameToInstance = () => {
     setFramesList(prev =>
       prev.map((inst, idx) =>
@@ -2147,11 +3021,17 @@ export default function CreateScreen({
   };
 
   const switchFrame = (targetIdx: number) => {
-    if (targetIdx === activeFrameIndex || targetIdx < 0 || targetIdx >= framesList.length) return;
+    if (
+      targetIdx === activeFrameIndex ||
+      targetIdx < 0 ||
+      targetIdx >= framesList.length
+    ) {
+      return;
+    }
     syncCurrentFrameToInstance();
     const target = framesList[targetIdx];
     setActiveFrameIndex(targetIdx);
-    setTexts(target.texts ?? []);
+    setTexts((target.texts ?? []).filter(t => !t.id.startsWith('frame-')));
     setPosterImage(target.posterImage ?? null);
     setBackground(target.background ?? DEFAULT_BACKGROUND);
     setBackgroundId(target.backgroundId ?? null);
@@ -2211,7 +3091,7 @@ export default function CreateScreen({
     setFramesList(filtered);
     setActiveFrameIndex(newIdx);
     const target = filtered[newIdx];
-    setTexts(target.texts ?? []);
+    setTexts((target.texts ?? []).filter(t => !t.id.startsWith('frame-')));
     setPosterImage(target.posterImage ?? null);
     setBackground(target.background ?? DEFAULT_BACKGROUND);
     setBackgroundId(target.backgroundId ?? null);
@@ -2228,8 +3108,8 @@ export default function CreateScreen({
   const exportCompositedVideoToCache = async (): Promise<string | null> => {
     if (!currentTemplate?.mediaUrl) return null;
     Keyboard.dismiss();
-    setIsTextEditing(false);
-    setShowColorPicker(false);
+    setActiveTextId(null);
+    setActiveStickerId(null);
     await new Promise<void>(resolve => setTimeout(resolve, 180));
 
     let overlayBase64: string | null = null;
@@ -2267,7 +3147,10 @@ export default function CreateScreen({
 
     const hasPerm = await requestStorageSavePermission();
     if (!hasPerm) {
-      Alert.alert('Permission Denied', 'Storage permission is required to save posts to your gallery.');
+      Alert.alert(
+        'Permission Denied',
+        'Storage permission is required to save posts to your gallery.',
+      );
       return;
     }
 
@@ -2276,7 +3159,10 @@ export default function CreateScreen({
       if (isVideoCanvas && currentTemplate?.mediaUrl) {
         const localVideoUri = await exportCompositedVideoToCache();
         if (!localVideoUri) {
-          Alert.alert('Video export failed', 'Could not prepare video for download.');
+          Alert.alert(
+            'Video export failed',
+            'Could not prepare video for download.',
+          );
           return;
         }
         const savedVideo: any = await CameraRoll.saveAsset(localVideoUri, {
@@ -2288,26 +3174,24 @@ export default function CreateScreen({
 
         await addDownload({
           id: makeId(),
-          title: titleFromTexts(texts) || currentTemplate.title || 'Video Post',
+          title:
+            titleFromTexts(texts) || currentTemplate.title || 'Video Post',
           createdAt: Date.now(),
           uri: savedVideoUri,
         });
         await recordImageDownload();
 
         Alert.alert(
-          'Video Saved! 🎬',
+          'Video Saved!',
           'Edited video saved to gallery successfully.',
-          [
-            { text: 'OK' },
-            { text: 'Share Now', onPress: () => sharePost() },
-          ],
+          [{ text: 'OK' }, { text: 'Share Now', onPress: () => sharePost() }],
         );
         return;
       }
 
       const uri = await capturePoster();
       if (!uri) {
-        Alert.alert('Download failed', 'Post capture nathi thayo.');
+        Alert.alert('Download failed', 'Post could not be captured.');
         return;
       }
 
@@ -2318,30 +3202,57 @@ export default function CreateScreen({
 
       const savedUri: string = saved?.node?.image?.uri ?? uri;
 
+      const downloadId = makeId();
       await addDownload({
-        id: makeId(),
+        id: downloadId,
         title: titleFromTexts(texts),
         createdAt: Date.now(),
         uri: savedUri,
       });
 
-      // Increment download counter for subscription usage tracking
+      const token =
+        (await tokenStorage.get()) ||
+        (await AsyncStorage.getItem('auth_token'));
+      if (token) {
+        const state = buildState() as any;
+        try {
+          const res = await API.post('/posts', {
+            title: titleFromTexts(texts) || 'Untitled post',
+            type: 'photo',
+            imageUrl: savedUri,
+            texts: state.texts || [],
+            background: state.bgColor || state.background || '#FFFFFF',
+            watermark: state.watermarkConfig || null,
+            stickers: state.stickers || [],
+            images: state.posterImage ? [{ uri: state.posterImage }] : [],
+            layers: [state],
+            status: 'published',
+          });
+          const created = res.data?.post ?? res.data?.data ?? res.data;
+          const remoteId = created?._id || created?.id;
+          if (remoteId && remoteId !== downloadId) {
+            await deleteDownload(downloadId);
+            await addDownload({
+              id: String(remoteId),
+              title: titleFromTexts(texts),
+              createdAt: Date.now(),
+              uri: savedUri,
+            });
+          }
+        } catch (err) {
+          console.warn('Cloud save failed:', err);
+        }
+      }
+
       await recordImageDownload();
 
-      Alert.alert(
-        'Success! 🎉',
-        'Post saved to gallery successfully.',
-        [
-          { text: 'OK' },
-          {
-            text: 'Share Now',
-            onPress: () => sharePost(),
-          },
-        ],
-      );
+      Alert.alert('Success!', 'Post saved to gallery successfully.', [
+        { text: 'OK' },
+        { text: 'Share Now', onPress: () => sharePost() },
+      ]);
     } catch (error) {
       console.warn('save failed', error);
-      Alert.alert('Download failed', 'Gallery ma save nathi thayu.');
+      Alert.alert('Download failed', 'Failed to save to gallery.');
     } finally {
       setIsExportingMedia(false);
     }
@@ -2354,7 +3265,7 @@ export default function CreateScreen({
       if (isVideoCanvas && currentTemplate?.mediaUrl) {
         const localVideoUri = await exportCompositedVideoToCache();
         if (!localVideoUri) {
-          Alert.alert('Share failed', 'Video prepare nathi thayo.');
+          Alert.alert('Share failed', 'Video could not be prepared.');
           return;
         }
         await Share.open({
@@ -2370,7 +3281,7 @@ export default function CreateScreen({
 
       const uri = await capturePoster();
       if (!uri) {
-        Alert.alert('Share failed', 'Post capture nathi thayo.');
+        Alert.alert('Share failed', 'Post could not be captured.');
         return;
       }
 
@@ -2384,7 +3295,7 @@ export default function CreateScreen({
       });
     } catch (error) {
       console.warn('share failed', error);
-      Alert.alert('Share failed', 'Share thayu nahi. Fari try karo.');
+      Alert.alert('Share failed', 'Share failed. Please try again.');
     } finally {
       setIsSharing(false);
     }
@@ -2393,8 +3304,6 @@ export default function CreateScreen({
   const changeTool = (key: ToolKey) => {
     if (key !== 'Text') {
       Keyboard.dismiss();
-      setIsTextEditing(false);
-      setShowColorPicker(false);
       setFocusTextId(null);
     }
 
@@ -2406,19 +3315,19 @@ export default function CreateScreen({
 
     if (key === 'Text') {
       setActiveTool('Text');
-      if (activeText) {
-        setFocusTextId(activeText.id);
-        setIsTextEditing(true);
-        setShowColorPicker(false);
-      } else {
-        addText();
+      if (!activeUserText && userTexts.length === 0) {
+        addText('Your Text Here');
+      } else if (!activeUserText && userTexts.length > 0) {
+        setActiveTextId(userTexts[userTexts.length - 1].id);
       }
       return;
     }
 
     if (key === 'Image') {
       setActiveTool('Image');
-      pickImage();
+      if (!posterImage) {
+        pickImage();
+      }
       return;
     }
 
@@ -2440,7 +3349,6 @@ export default function CreateScreen({
 
     if (key === 'PostCraft') {
       setActiveTool('PostCraft');
-      // TODO: Post Craft functionality - next step
       return;
     }
 
@@ -2448,13 +3356,17 @@ export default function CreateScreen({
   };
 
   const handleLightFrame = () => {
+    pushHistory();
     setBackgroundId(null);
+    setBackgroundCustomSource(null);
     setBackground(LIGHT_BACKGROUND);
     setMode(LIGHT_MODE);
   };
 
   const handleDarkFrame = () => {
+    pushHistory();
     setBackgroundId(null);
+    setBackgroundCustomSource(null);
     setBackground(DARK_BACKGROUND);
     setMode(DARK_MODE);
   };
@@ -2465,73 +3377,162 @@ export default function CreateScreen({
   };
 
   const handleDoneEditing = () => {
-    ignoreFocusRef.current = true;
     Keyboard.dismiss();
-    setIsTextEditing(false);
-    setShowColorPicker(false);
     setFocusTextId(null);
-
     setTexts(items => items.filter(item => item.value.trim() !== ''));
-
-    setTimeout(() => {
-      ignoreFocusRef.current = false;
-    }, 400);
   };
 
   const handleTextFocus = (id: string) => {
-    if (ignoreFocusRef.current) return;
     setActiveTextId(id);
-    setActiveTool('Text');
-    setIsTextEditing(true);
-    setShowColorPicker(false);
+    setActiveStickerId(null);
+    setIsLogoSelected(false);
+    if (!id.startsWith('frame-')) {
+      setActiveTool('Text');
+    }
   };
 
-  const cropPan = useRef({ x: 0, y: 0 }).current;
+  // ==================== GALLERY-STYLE 8-HANDLE + MOVE CROP ====================
+  const cropLiveRef = useRef({ cropRect, containRect });
+  cropLiveRef.current = { cropRect, containRect };
+  const cropStartRef = useRef(cropRect);
 
-  const cropPanResponder = useMemo(
+  const makeCropPan = (
+    onDelta: (
+      dxNorm: number,
+      dyNorm: number,
+      start: { x: number; y: number; width: number; height: number },
+    ) => { x: number; y: number; width: number; height: number },
+  ) =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponderCapture: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponderCapture: () => true,
+      onPanResponderGrant: () => {
+        cropStartRef.current = { ...cropLiveRef.current.cropRect };
+      },
+      onPanResponderMove: (_, gesture) => {
+        const { containRect: cr } = cropLiveRef.current;
+        if (cr.width <= 0 || cr.height <= 0) return;
+        const dxNorm = gesture.dx / cr.width;
+        const dyNorm = gesture.dy / cr.height;
+        setCropRect(onDelta(dxNorm, dyNorm, cropStartRef.current));
+      },
+    });
+
+  const cropMovePan = useMemo(
     () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderGrant: () => {
-          cropPan.x = cropRect.x;
-          cropPan.y = cropRect.y;
-        },
-        onPanResponderMove: (_, gesture) => {
-          const newX = clamp(
-            cropPan.x + gesture.dx / containRect.width,
-            0,
-            1 - cropRect.width,
-          );
-          const newY = clamp(
-            cropPan.y + gesture.dy / containRect.height,
-            0,
-            1 - cropRect.height,
-          );
-
-          setCropRect(prev => ({
-            ...prev,
-            x: newX,
-            y: newY,
-          }));
-        },
-      }),
-    [
-      cropPan,
-      cropRect.x,
-      cropRect.y,
-      cropRect.width,
-      cropRect.height,
-      containRect.width,
-      containRect.height,
-    ],
+      makeCropPan((dx, dy, s) => ({
+        ...s,
+        x: clamp(s.x + dx, 0, 1 - s.width),
+        y: clamp(s.y + dy, 0, 1 - s.height),
+      })),
+    [],
   );
 
-  const swapColor = activeText?.color === '#FFFFFF' ? '#000000' : '#FFFFFF';
-  const swapIconColor = activeText?.color === '#FFFFFF' ? '#FFFFFF' : '#000000';
+  const cropTopPan = useMemo(
+    () =>
+      makeCropPan((_dx, dy, s) => {
+        const bottomEdge = s.y + s.height;
+        const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
+        return { x: s.x, y: newY, width: s.width, height: bottomEdge - newY };
+      }),
+    [],
+  );
+
+  const cropBottomPan = useMemo(
+    () =>
+      makeCropPan((_dx, dy, s) => ({
+        ...s,
+        height: clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y),
+      })),
+    [],
+  );
+
+  const cropLeftPan = useMemo(
+    () =>
+      makeCropPan((dx, _dy, s) => {
+        const rightEdge = s.x + s.width;
+        const newX = clamp(s.x + dx, 0, rightEdge - MIN_CROP_SIZE);
+        return { x: newX, y: s.y, width: rightEdge - newX, height: s.height };
+      }),
+    [],
+  );
+
+  const cropRightPan = useMemo(
+    () =>
+      makeCropPan((dx, _dy, s) => ({
+        ...s,
+        width: clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x),
+      })),
+    [],
+  );
+
+  const cropTLPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => {
+        const right = s.x + s.width;
+        const bottomEdge = s.y + s.height;
+        const newX = clamp(s.x + dx, 0, right - MIN_CROP_SIZE);
+        const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
+        return {
+          x: newX,
+          y: newY,
+          width: right - newX,
+          height: bottomEdge - newY,
+        };
+      }),
+    [],
+  );
+
+  const cropTRPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => {
+        const bottomEdge = s.y + s.height;
+        const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
+        const newW = clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x);
+        return {
+          x: s.x,
+          y: newY,
+          width: newW,
+          height: bottomEdge - newY,
+        };
+      }),
+    [],
+  );
+
+  const cropBLPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => {
+        const right = s.x + s.width;
+        const newX = clamp(s.x + dx, 0, right - MIN_CROP_SIZE);
+        const newH = clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y);
+        return {
+          x: newX,
+          y: s.y,
+          width: right - newX,
+          height: newH,
+        };
+      }),
+    [],
+  );
+
+  const cropBRPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => ({
+        x: s.x,
+        y: s.y,
+        width: clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x),
+        height: clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y),
+      })),
+    [],
+  );
+  // =========================================================================
 
   const isLightActive = !backgroundId && background === LIGHT_BACKGROUND;
   const isDarkActive = !backgroundId && background === DARK_BACKGROUND;
+  const activeFilterOverlay =
+    PHOTO_FILTERS.find(f => f.id === photoFilter)?.overlay ?? 'transparent';
 
   if (showFrames) {
     return (
@@ -2554,6 +3555,7 @@ export default function CreateScreen({
       <BackgroundScreen
         onBack={() => setShowBackgroundScreen(false)}
         onSelectBackground={bg => {
+          pushHistory();
           setBackgroundId(bg.id);
           setBackgroundCustomSource(bg.source);
           setShowBackgroundScreen(false);
@@ -2567,6 +3569,7 @@ export default function CreateScreen({
       <StickerScreen
         onBack={() => setShowStickerScreen(false)}
         onSelectSticker={(sticker: Sticker) => {
+          pushHistory();
           setShowStickerScreen(false);
           const newSticker: CanvasSticker = {
             id: makeId(),
@@ -2577,866 +3580,1841 @@ export default function CreateScreen({
             y: 0.4,
             size: 64,
             rotation: 0,
+            opacity: 1,
             isLocked: false,
             isHidden: false,
           };
           setStickers(prev => [...prev, newSticker]);
           setActiveStickerId(newSticker.id);
+          setActiveTextId(null);
+          setIsLogoSelected(false);
+          setActiveTool('Stickers');
         }}
       />
     );
   }
 
+  const cropBoxLeft = containRect.left + cropRect.x * containRect.width;
+  const cropBoxTop = containRect.top + cropRect.y * containRect.height;
+  const cropBoxW = cropRect.width * containRect.width;
+  const cropBoxH = cropRect.height * containRect.height;
+  const selectedLayerId =
+    activeTextId || activeStickerId || (isLogoSelected ? 'layer-logo' : null);
+
+  const wmDiagSize = Math.ceil(
+    Math.sqrt(posterWidth * posterWidth + posterHeight * posterHeight) * 1.45,
+  );
+  const wmLabelText = (
+    watermarkConfig.text?.trim() ||
+    business?.businessName?.trim() ||
+    APP_NAME
+  ).toUpperCase();
+  const wmLogoSize = Math.max(26, (watermarkConfig.fontSize ?? 18) * 2.1);
+
   return (
     <View style={styles.root}>
-      {!isTextEditing && (
-        <View style={styles.topbar}>
-          <View style={styles.topActions}>
-            <Pressable style={styles.topIcon} onPress={goBack}>
-              <Icon name="chevron-back" size={20} color={colors.text} />
-              <Text style={styles.topIconText}>Back</Text>
-            </Pressable>
+      {/* Top Bar */}
+      <View style={styles.topbar}>
+        <View style={styles.topActions}>
+          <Pressable style={styles.topIcon} onPress={goBack}>
+            <Icon name="chevron-back" size={18} color={colors.text} />
+          </Pressable>
 
-            <View style={styles.spacer} />
+          <View style={styles.spacer} />
 
-            <Pressable
-              style={styles.headerActionBtn}
-              onPress={() => setShowLayerModal(true)}
-            >
-              <Icon name="layers-outline" size={15} color={colors.text} />
-              <Text style={styles.headerActionText}>Layer</Text>
-            </Pressable>
+          <Pressable
+            style={styles.headerActionBtn}
+            onPress={() => setShowLayerModal(true)}
+          >
+            <Icon name="layers-outline" size={14} color={colors.text} />
+            <Text style={styles.headerActionText}>Layers</Text>
+          </Pressable>
 
-            <Pressable
+          <Pressable
+            style={[
+              styles.headerActionBtn,
+              watermarkConfig.enabled && styles.frameActionBtnActive,
+            ]}
+            onPress={() => setShowWatermarkModal(true)}
+          >
+            <Icon
+              name="color-fill-outline"
+              size={14}
+              color={watermarkConfig.enabled ? '#FFFFFF' : colors.text}
+            />
+            <Text
               style={[
-                styles.headerActionBtn,
-                watermarkConfig.enabled && styles.frameActionBtnActive,
+                styles.headerActionText,
+                watermarkConfig.enabled && styles.frameActionTextActive,
               ]}
-              onPress={() => setShowWatermarkModal(true)}
             >
-              <Icon
-                name="color-fill-outline"
-                size={15}
-                color={watermarkConfig.enabled ? '#FFFFFF' : colors.text}
-              />
-              <Text
-                style={[
-                  styles.headerActionText,
-                  watermarkConfig.enabled && styles.frameActionTextActive,
-                ]}
-              >
-                Watermark
-              </Text>
-            </Pressable>
+              Watermark
+            </Text>
+          </Pressable>
 
-            <Pressable
-              style={[styles.topButton, styles.draftButton]}
-              onPress={() => setShowDraftsModal(true)}
-            >
-              <Icon name="save-outline" size={14} color="#FFFFFF" />
-              <Text style={styles.topButtonText}>
-                {draftSaved ? 'Saved' : 'Draft'}
-              </Text>
-            </Pressable>
+          <Pressable
+            style={[styles.topButton, styles.draftButton]}
+            onPress={() => setShowDraftsModal(true)}
+          >
+            <Icon name="save-outline" size={13} color="#FFFFFF" />
+            <Text style={styles.topButtonText}>Draft</Text>
+          </Pressable>
 
-            <Pressable
-              style={[styles.topButton, styles.downloadButton]}
-              onPress={savePost}
-              disabled={isExportingMedia}
-            >
-              {isExportingMedia ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Icon name="download-outline" size={14} color="#FFFFFF" />
-              )}
-              <Text style={styles.topButtonText}>
-                {isExportingMedia
-                  ? 'Exporting...'
-                  : isVideoCanvas
-                    ? 'Export Video'
-                    : 'Download'}
-              </Text>
-            </Pressable>
-          </View>
+          <Pressable
+            style={[styles.topButton, styles.downloadButton]}
+            onPress={savePost}
+            disabled={isExportingMedia}
+          >
+            {isExportingMedia ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Icon name="download-outline" size={13} color="#FFFFFF" />
+            )}
+            <Text style={styles.topButtonText}>
+              {isExportingMedia
+                ? 'Saving...'
+                : isVideoCanvas
+                  ? 'Export'
+                  : 'Save'}
+            </Text>
+          </Pressable>
         </View>
-      )}
+      </View>
 
-      <KeyboardAvoidingView
-        style={styles.keyboardArea}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={insets.top}
-      >
-        <ScrollView
-          style={styles.editorScroll}
-          contentContainerStyle={styles.editorContent}
-          keyboardShouldPersistTaps="always"
-          keyboardDismissMode="on-drag"
-          showsVerticalScrollIndicator={false}
+      {/* Quick Bar */}
+      <View style={styles.quickBar}>
+        <View style={styles.quickBarLeft}>
+          <Pressable
+            style={[
+              styles.miniBtn,
+              undoStack.length === 0 && styles.miniBtnDisabled,
+            ]}
+            onPress={handleUndo}
+            disabled={undoStack.length === 0}
+          >
+            <Icon name="arrow-undo-outline" size={13} color={colors.text} />
+            <Text style={styles.miniBtnText}>Undo</Text>
+          </Pressable>
+
+          <Pressable
+            style={[
+              styles.miniBtn,
+              redoStack.length === 0 && styles.miniBtnDisabled,
+            ]}
+            onPress={handleRedo}
+            disabled={redoStack.length === 0}
+          >
+            <Icon name="arrow-redo-outline" size={13} color={colors.text} />
+            <Text style={styles.miniBtnText}>Redo</Text>
+          </Pressable>
+        </View>
+
+        {isKeyboardOpen ? (
+          <Pressable
+            style={[styles.miniBtn, styles.miniBtnActive]}
+            onPress={handleDoneEditing}
+          >
+            <Icon name="checkmark" size={13} color="#FFFFFF" />
+            <Text style={[styles.miniBtnText, styles.miniBtnTextActive]}>
+              Done
+            </Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            style={styles.miniBtn}
+            onPress={sharePost}
+            disabled={isSharing}
+          >
+            {isSharing ? (
+              <ActivityIndicator size="small" color={colors.text} />
+            ) : (
+              <Icon name="share-social-outline" size={13} color={colors.text} />
+            )}
+            <Text style={styles.miniBtnText}>Share</Text>
+          </Pressable>
+        )}
+      </View>
+
+      {/* PINNED LIVE CANVAS */}
+      <View style={styles.pinnedCanvasArea}>
+        <ViewShot
+          ref={shot}
+          options={{ format: 'png', quality: 1, result: 'tmpfile' }}
+          style={[
+            styles.poster,
+            {
+              width: posterWidth,
+              height: posterHeight,
+              backgroundColor: background,
+            },
+          ]}
         >
-          <View style={styles.canvasArea}>
-            <ViewShot
-              ref={shot}
-              options={{ format: 'png', quality: 1, result: 'tmpfile' }}
-              style={[
-                styles.poster,
-                {
-                  width: posterWidth,
-                  height: posterHeight,
-                  backgroundColor: background,
-                },
-              ]}
-            >
-              {/* 1. Background Image + soft overlay */}
-              {backgroundImage != null && (
-                <>
-                  <Image
-                    source={backgroundImage}
-                    style={canvasStyles.fillImage}
-                    resizeMode="cover"
-                  />
-                  <View
-                    style={[
-                      canvasStyles.fill,
-                      { backgroundColor: BACKGROUND_OVERLAY },
-                    ]}
-                  />
-                </>
-              )}
+          {backgroundImage != null && (
+            <>
+              <Image
+                source={backgroundImage}
+                style={canvasStyles.fillImage}
+                resizeMode="cover"
+              />
+              <View
+                style={[
+                  canvasStyles.fill,
+                  { backgroundColor: BACKGROUND_OVERLAY },
+                ]}
+              />
+            </>
+          )}
 
-              {/* 2. User poster image */}
-              {posterImage && (
-                <Image
-                  source={{ uri: posterImage }}
+          {posterImage && (
+            <View style={canvasStyles.fill}>
+              <Image
+                source={{ uri: posterImage }}
+                style={[canvasStyles.fillImage, { opacity: photoOpacity }]}
+                resizeMode={photoFit}
+              />
+              {activeFilterOverlay !== 'transparent' && (
+                <View
+                  style={[
+                    canvasStyles.fill,
+                    { backgroundColor: activeFilterOverlay },
+                  ]}
+                  pointerEvents="none"
+                />
+              )}
+            </View>
+          )}
+
+          {templateImage != null && (
+            <View style={canvasStyles.fill} pointerEvents="none">
+              <Image
+                source={
+                  typeof templateImage === 'string'
+                    ? { uri: templateImage }
+                    : templateImage
+                }
+                style={[
+                  canvasStyles.fillImage,
+                  glassOn && canvasStyles.templateImageGlassOn,
+                ]}
+                blurRadius={GLASS_BLUR}
+                resizeMode="cover"
+              />
+
+              {isVideoCanvas && currentTemplate?.mediaUrl && (
+                <Video
+                  source={{ uri: currentTemplate.mediaUrl }}
                   style={canvasStyles.fillImage}
                   resizeMode="cover"
+                  repeat
+                  muted={Boolean(audioTrack)}
                 />
               )}
 
-              {/* 3. Template - Image or Live Video */}
-              {templateImage != null && (
-                <View style={canvasStyles.fill} pointerEvents="none">
-                  <Image
-                    source={
-                      typeof templateImage === 'string'
-                        ? { uri: templateImage }
-                        : templateImage
-                    }
-                    style={[
-                      canvasStyles.fillImage,
-                      glassOn && canvasStyles.templateImageGlassOn,
-                    ]}
-                    blurRadius={GLASS_BLUR} // always 0
-                    resizeMode="cover"
+              {glassOn && (
+                <View
+                  style={[
+                    canvasStyles.fill,
+                    { backgroundColor: GLASS_TINT },
+                  ]}
+                />
+              )}
+            </View>
+          )}
+
+          <ViewShot
+            ref={overlayShot}
+            options={{ format: 'png', quality: 1, result: 'base64' }}
+            style={canvasStyles.fill}
+          >
+            {/* Frame Layer directly fitted over template */}
+            {frame && (
+              <View
+                style={[canvasStyles.fill, { zIndex: 1 }]}
+                pointerEvents="none"
+              >
+                {frame.artisticLayout ? (
+                  <ArtisticFrameCanvas
+                    frame={frame}
+                    posterUri={posterImage || templateUri}
                   />
-
-                  {isVideoCanvas && currentTemplate?.mediaUrl && (
-                    <Video
-                      source={{ uri: currentTemplate.mediaUrl }}
-                      style={canvasStyles.fillImage}
-                      resizeMode="cover"
-                      repeat
-                      muted={Boolean(audioTrack)}
-                    />
-                  )}
-
-                  {/* very light glass tint only when background image exists */}
-                  {glassOn && (
+                ) : (
+                  <View style={canvasStyles.fill}>
                     <View
                       style={[
-                        canvasStyles.fill,
-                        { backgroundColor: GLASS_TINT },
+                        StyleSheet.absoluteFill,
+                        {
+                          borderWidth: 6,
+                          borderColor: frame.accent || '#EA580C',
+                        },
                       ]}
                     />
-                  )}
-                </View>
-              )}
-
-              {/* 4..9. Editable Overlay Layer (Captured transparently for Video Export & together for Image Export) */}
-              <ViewShot
-                ref={overlayShot}
-                options={{ format: 'png', quality: 1, result: 'base64' }}
-                style={canvasStyles.fill}
-              >
-                {/* 4. Artistic Photo Frame Cutout / Decorative Frame */}
-                {frame && (
-                  <View style={canvasStyles.fill} pointerEvents="none">
-                    {frame.artisticLayout ? (
-                      <ArtisticFrameCanvas
-                        frame={frame}
-                        posterUri={posterImage || templateUri}
-                      />
-                    ) : (
-                      <View style={canvasStyles.fill}>
-                        <View
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: 8,
-                            backgroundColor: frame.accent || '#EA580C',
-                          }}
-                        />
-                        <View
-                          style={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            height: 12,
-                            backgroundColor: frame.secondary || frame.accent || '#EA580C',
-                          }}
-                        />
-                      </View>
-                    )}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: 8,
+                        backgroundColor: frame.accent || '#EA580C',
+                      }}
+                    />
+                    <View
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        height: 14,
+                        backgroundColor:
+                          frame.secondary || frame.accent || '#EA580C',
+                      }}
+                    />
                   </View>
                 )}
+              </View>
+            )}
 
-                {/* 5. Watermark */}
-                {watermarkConfig.enabled && (
+            {/* Diagonal / Positioned Watermark */}
+            {watermarkConfig.enabled && (
+              <View
+                collapsable={false}
+                style={[
+                  canvasStyles.fill,
+                  {
+                    zIndex: 950,
+                    justifyContent: watermarkConfig.isTiled
+                      ? 'center'
+                      : watermarkConfig.position.includes('top')
+                        ? 'flex-start'
+                        : watermarkConfig.position.includes('bottom')
+                          ? 'flex-end'
+                          : 'center',
+                    alignItems: watermarkConfig.isTiled
+                      ? 'center'
+                      : watermarkConfig.position.includes('left')
+                        ? 'flex-start'
+                        : watermarkConfig.position.includes('right')
+                          ? 'flex-end'
+                          : 'center',
+                    padding: watermarkConfig.isTiled ? 0 : 16,
+                  },
+                ]}
+                pointerEvents="none"
+              >
+                {watermarkConfig.isTiled ? (
                   <View
-                    style={[
-                      canvasStyles.fill,
-                      {
-                        justifyContent:
-                          watermarkConfig.position.includes('top')
-                            ? 'flex-start'
-                            : watermarkConfig.position.includes('bottom')
-                              ? 'flex-end'
-                              : 'center',
-                        alignItems:
-                          watermarkConfig.position.includes('left')
-                            ? 'flex-start'
-                            : watermarkConfig.position.includes('right')
-                              ? 'flex-end'
-                              : 'center',
-                        padding: 16,
-                      },
-                    ]}
-                    pointerEvents="none"
+                    style={{
+                      width: wmDiagSize,
+                      height: wmDiagSize,
+                      justifyContent: 'space-evenly',
+                      opacity: watermarkConfig.opacity ?? 0.28,
+                      transform: [
+                        { rotate: `${watermarkConfig.rotation ?? -38}deg` },
+                      ],
+                    }}
                   >
-                    {watermarkConfig.isTiled ? (
+                    {Array.from({ length: 8 }).map((_, rowIdx) => (
                       <View
-                        style={[
-                          canvasStyles.fill,
-                          {
-                            flexDirection: 'row',
-                            flexWrap: 'wrap',
-                            justifyContent: 'space-around',
-                            alignContent: 'space-around',
-                            opacity: watermarkConfig.opacity ?? 0.35,
-                            transform: [
-                              { rotate: `${watermarkConfig.rotation ?? -30}deg` },
-                            ],
-                          },
-                        ]}
+                        key={rowIdx}
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-around',
+                          alignItems: 'center',
+                          paddingLeft:
+                            rowIdx % 2 === 1 ? wmDiagSize * 0.08 : 0,
+                          paddingRight:
+                            rowIdx % 2 === 0 ? wmDiagSize * 0.08 : 0,
+                        }}
                       >
-                        {Array.from({ length: 9 }).map((_, i) => (
-                          <View key={i} style={{ padding: 12 }}>
-                            {watermarkConfig.imageUri ? (
+                        {Array.from({ length: 4 }).map((__, colIdx) => (
+                          <View
+                            key={colIdx}
+                            style={{
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              paddingHorizontal: 10,
+                            }}
+                          >
+                            {watermarkConfig.type === 'image' &&
+                              watermarkConfig.imageUri ? (
                               <Image
-                                source={{ uri: watermarkConfig.imageUri }}
-                                style={{ width: 44, height: 44 }}
+                                source={{
+                                  uri: toImageSource(watermarkConfig.imageUri),
+                                }}
+                                style={{
+                                  width: wmLogoSize,
+                                  height: wmLogoSize,
+                                }}
                                 resizeMode="contain"
                               />
                             ) : (
                               <Text
+                                numberOfLines={1}
                                 style={{
-                                  color: watermarkConfig.color ?? '#FFFFFF',
+                                  color: watermarkConfig.color ?? '#6B7280',
                                   fontSize: watermarkConfig.fontSize ?? 16,
-                                  fontWeight: '700',
+                                  fontWeight: '600',
+                                  letterSpacing: 2.2,
                                 }}
                               >
-                                {watermarkConfig.text || APP_NAME}
+                                {wmLabelText}
                               </Text>
                             )}
                           </View>
                         ))}
                       </View>
-                    ) : watermarkConfig.imageUri ? (
-                      <Image
-                        source={{ uri: watermarkConfig.imageUri }}
-                        style={{
-                          width: 70,
-                          height: 70,
-                          opacity: watermarkConfig.opacity ?? 0.5,
-                          transform: [
-                            { rotate: `${watermarkConfig.rotation ?? 0}deg` },
-                          ],
-                        }}
-                        resizeMode="contain"
-                      />
-                    ) : (
-                      <Text
-                        style={{
-                          color: watermarkConfig.color ?? '#FFFFFF',
-                          fontSize: watermarkConfig.fontSize ?? 18,
-                          fontWeight: '800',
-                          opacity: watermarkConfig.opacity ?? 0.4,
-                          transform: [
-                            { rotate: `${watermarkConfig.rotation ?? 0}deg` },
-                          ],
-                        }}
-                      >
-                        {watermarkConfig.text || APP_NAME}
-                      </Text>
-                    )}
+                    ))}
                   </View>
-                )}
-
-                {/* 6. Brand Logo */}
-                {logoConfig.enabled && logoConfig.uri && (
-                  <DraggableLogo
-                    config={logoConfig}
-                    width={posterWidth}
-                    height={posterHeight}
-                    isSelected={isLogoSelected}
-                    onSelect={() => setIsLogoSelected(true)}
-                    onMove={(x, y) => setLogoConfig(prev => ({ ...prev, x, y }))}
-                    onDelete={() => setLogoConfig(prev => ({ ...prev, enabled: false }))}
-                  />
-                )}
-
-                {/* 7. Canvas Stickers */}
-                {stickers.map(st => (
-                  <DraggableSticker
-                    key={st.id}
-                    item={st}
-                    width={posterWidth}
-                    height={posterHeight}
-                    isSelected={st.id === activeStickerId}
-                    onSelect={() => setActiveStickerId(st.id)}
-                    onMove={(id, x, y) =>
-                      setStickers(items =>
-                        items.map(s => (s.id === id ? { ...s, x, y } : s)),
-                      )
-                    }
-                    onDelete={id =>
-                      setStickers(items => items.filter(s => s.id !== id))
-                    }
-                  />
-                ))}
-
-                {/* 8. Texts */}
-                <View style={canvasStyles.fill} pointerEvents="box-none">
-                  {texts.map(item => (
-                    <DraggableText
-                      key={item.id}
-                      item={item}
-                      width={posterWidth}
-                      height={posterHeight}
-                      isSelected={item.id === activeTextId}
-                      autoFocus={item.id === focusTextId}
-                      placeholderColor={placeholderColor}
-                      onFocus={() => handleTextFocus(item.id)}
-                      onChange={value => updateText(item.id, value)}
-                      onMove={moveText}
-                      onDelete={deleteActiveText}
-                      onResize={(id, delta) => {
-                        const cur = texts.find(t => t.id === id);
-                        if (cur) {
-                          const newSize = Math.max(8, Math.min(72, (cur.fontSize ?? 22) + delta));
-                          updateActiveText({ fontSize: newSize });
-                        }
-                      }}
-                    />
-                  ))}
-                </View>
-
-                {!isSubscribedUser && (
-                  <View
-                    pointerEvents="none"
+                ) : watermarkConfig.type === 'image' &&
+                  watermarkConfig.imageUri ? (
+                  <Image
+                    source={{ uri: toImageSource(watermarkConfig.imageUri) }}
                     style={{
-                      position: 'absolute',
-                      right: 10,
-                      bottom: 10,
-                      paddingHorizontal: 8,
-                      paddingVertical: 3,
-                      borderRadius: 6,
-                      backgroundColor: 'rgba(17, 24, 39, 0.55)',
+                      width: Math.max(
+                        48,
+                        (watermarkConfig.fontSize ?? 18) * 3.5,
+                      ),
+                      height: Math.max(
+                        48,
+                        (watermarkConfig.fontSize ?? 18) * 3.5,
+                      ),
+                      opacity: watermarkConfig.opacity ?? 0.5,
+                      transform: [
+                        { rotate: `${watermarkConfig.rotation ?? 0}deg` },
+                      ],
+                    }}
+                    resizeMode="contain"
+                  />
+                ) : (
+                  <Text
+                    style={{
+                      color: watermarkConfig.color ?? '#6B7280',
+                      fontSize: watermarkConfig.fontSize ?? 18,
+                      fontWeight: '700',
+                      letterSpacing: 2,
+                      opacity: watermarkConfig.opacity ?? 0.5,
+                      transform: [
+                        { rotate: `${watermarkConfig.rotation ?? 0}deg` },
+                      ],
+                    }}
+                  >
+                    {wmLabelText}
+                  </Text>
+                )}
+              </View>
+            )}
+
+            {logoConfig.enabled && logoConfig.uri && (
+              <DraggableLogo
+                config={logoConfig}
+                width={posterWidth}
+                height={posterHeight}
+                isSelected={isLogoSelected}
+                onSelect={() => {
+                  setIsLogoSelected(true);
+                  setActiveTextId(null);
+                  setActiveStickerId(null);
+                }}
+                onDragStart={() => pushHistory()}
+                onMove={(x, y) => setLogoConfig(prev => ({ ...prev, x, y }))}
+                onDelete={() => {
+                  pushHistory();
+                  setLogoConfig(prev => ({ ...prev, enabled: false }));
+                }}
+              />
+            )}
+
+            {stickers.map(st => (
+              <DraggableSticker
+                key={st.id}
+                item={st}
+                width={posterWidth}
+                height={posterHeight}
+                isSelected={st.id === activeStickerId}
+                onSelect={() => {
+                  setActiveStickerId(st.id);
+                  setActiveTextId(null);
+                  setIsLogoSelected(false);
+                  setActiveTool('Stickers');
+                }}
+                onDragStart={() => pushHistory()}
+                onMove={(id, x, y) =>
+                  setStickers(items =>
+                    items.map(s => (s.id === id ? { ...s, x, y } : s)),
+                  )
+                }
+                onDelete={id => {
+                  pushHistory();
+                  setStickers(items => items.filter(s => s.id !== id));
+                }}
+              />
+            ))}
+
+            <View style={canvasStyles.fill} pointerEvents="box-none">
+              {userTexts.map(item => (
+                <DraggableText
+                  key={item.id}
+                  item={item}
+                  width={posterWidth}
+                  height={posterHeight}
+                  isSelected={item.id === activeTextId}
+                  autoFocus={item.id === focusTextId}
+                  placeholderColor={placeholderColor}
+                  onFocus={() => handleTextFocus(item.id)}
+                  onDragStart={() => pushHistory()}
+                  onChange={value => updateText(item.id, value)}
+                  onMove={moveText}
+                  onDelete={deleteTextById}
+                />
+              ))}
+            </View>
+          </ViewShot>
+        </ViewShot>
+      </View>
+
+      {/* SCROLLABLE CONTROLS AREA BELOW CANVAS */}
+      <KeyboardAvoidingView
+        style={styles.keyboardArea}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={insets.top}
+      >
+        <ScrollView
+          style={styles.controlsScroll}
+          contentContainerStyle={styles.controlsContent}
+          keyboardShouldPersistTaps="always"
+          keyboardDismissMode="none"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Multi-Page Switcher Bar */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: 10,
+              paddingVertical: 7,
+              backgroundColor: colors.iconBg,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: colors.border,
+              gap: 8,
+            }}
+          >
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, alignItems: 'center' }}
+            >
+              {framesList.map((fItem, fIdx) => {
+                const isFActive = fIdx === activeFrameIndex;
+                return (
+                  <TouchableOpacity
+                    key={fItem.id}
+                    onPress={() => switchFrame(fIdx)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                      backgroundColor: isFActive ? PURPLE_COLOR : colors.card,
+                      borderWidth: 1,
+                      borderColor: isFActive ? PURPLE_COLOR : colors.border,
+                      gap: 6,
                     }}
                   >
                     <Text
                       style={{
-                        color: '#FFFFFF',
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: '700',
-                        letterSpacing: 0.4,
+                        color: isFActive ? '#FFFFFF' : colors.text,
                       }}
                     >
-                      Digital Content
+                      {fItem.name || `Page ${fIdx + 1}`}
                     </Text>
-                  </View>
-                )}
-              </ViewShot>
-            </ViewShot>
-
-            {isTextEditing && (
-              <>
-                <View style={styles.canvasSizeSliderContainer}>
-                  <View style={styles.canvasSliderTrack}>
-                    <View
-                      style={[
-                        styles.canvasSliderThumb,
-                        {
-                          bottom: `${Math.min(
-                            100,
-                            Math.max(
-                              0,
-                              (((activeText?.fontSize ?? 22) - 10) / 62) * 100,
-                            ),
-                          )}%`,
-                        },
-                      ]}
-                    />
-                  </View>
-                </View>
-
-                <View style={styles.canvasToolbar}>
-                  <Pressable
-                    style={styles.canvasToolBtn}
-                    onPress={() =>
-                      updateActiveText({
-                        fontWeight:
-                          activeText?.fontWeight === '800' ? '400' : '800',
-                      })
-                    }
-                  >
-                    <Text style={styles.canvasToolText}>Aa</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.canvasToolBtn}
-                    onPress={() => {
-                      const curSize = activeText?.fontSize ?? 22;
-                      updateActiveText({ fontSize: Math.max(8, curSize - 2) });
-                    }}
-                  >
-                    <Icon name="remove-circle-outline" size={24} color={colors.text} />
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.canvasToolBtn}
-                    onPress={() => {
-                      const curSize = activeText?.fontSize ?? 22;
-                      updateActiveText({ fontSize: Math.min(72, curSize + 2) });
-                    }}
-                  >
-                    <Icon name="add-circle-outline" size={24} color={colors.text} />
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.canvasToolBtn}
-                    onPress={() => setShowColorPicker(!showColorPicker)}
-                  >
-                    <Icon name="color-palette" size={24} color={colors.text} />
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.canvasToolBtn}
-                    onPress={() => {
-                      const current = activeText?.align || 'center';
-                      const next =
-                        current === 'left'
-                          ? 'center'
-                          : current === 'center'
-                            ? 'right'
-                            : 'left';
-                      updateActiveText({ align: next });
-                    }}
-                  >
-                    <Icon
-                      name={
-                        activeText?.align === 'left'
-                          ? 'reorder-three-outline'
-                          : activeText?.align === 'right'
-                            ? 'reorder-two-outline'
-                            : 'menu-outline'
-                      }
-                      size={24}
-                      color={colors.text}
-                    />
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.canvasToolBtn}
-                    onPress={deleteActiveText}
-                  >
-                    <Icon name="trash-outline" size={24} color={DELETE_COLOR} />
-                  </Pressable>
-                </View>
-
-                {showColorPicker && (
-                  <View style={styles.canvasColorPickerOverlay}>
-                    {TEXT_COLORS.map(color => (
-                      <Pressable
-                        key={color}
-                        onPress={() => updateActiveText({ color })}
-                        style={[
-                          styles.canvasColorCircle,
-                          { backgroundColor: color },
-                          activeText?.color === color &&
-                          styles.canvasColorCircleActive,
-                        ]}
-                      />
-                    ))}
-                    <Pressable
-                      onPress={() => updateActiveText({ color: swapColor })}
-                      style={[
-                        styles.canvasColorCircle,
-                        styles.canvasSwapColor,
-                        { backgroundColor: swapColor },
-                      ]}
-                    >
-                      <Icon
-                        name="swap-horizontal"
-                        size={16}
-                        color={swapIconColor}
-                      />
-                    </Pressable>
-                  </View>
-                )}
-              </>
-            )}
-          </View>
-
-          {!isTextEditing && (
-            <>
-              {/* Multi-Frame Switcher Bar */}
-              <View
+                    {framesList.length > 1 && isFActive && (
+                      <TouchableOpacity
+                        onPress={removeCurrentFrame}
+                        hitSlop={8}
+                      >
+                        <Icon name="close" size={12} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity
+                onPress={addNewFrameInstance}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  backgroundColor: colors.iconBg,
-                  borderRadius: 12,
-                  marginBottom: 10,
-                  gap: 8,
+                  paddingHorizontal: 10,
+                  paddingVertical: 5,
+                  borderRadius: 8,
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderStyle: 'dashed',
+                  borderColor: PURPLE_COLOR,
+                  gap: 4,
                 }}
               >
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
-                  {framesList.map((fItem, fIdx) => {
-                    const isFActive = fIdx === activeFrameIndex;
-                    return (
-                      <TouchableOpacity
-                        key={fItem.id}
-                        onPress={() => switchFrame(fIdx)}
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          paddingHorizontal: 10,
-                          paddingVertical: 5,
-                          borderRadius: 8,
-                          backgroundColor: isFActive ? '#7C3AED' : colors.card,
-                          borderWidth: 1,
-                          borderColor: isFActive ? '#7C3AED' : colors.border,
-                          gap: 6,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 11,
-                            fontWeight: '700',
-                            color: isFActive ? '#FFFFFF' : colors.text,
-                          }}
-                        >
-                          {fItem.name || `Frame ${fIdx + 1}`}
-                        </Text>
-                        {framesList.length > 1 && isFActive && (
-                          <TouchableOpacity
-                            onPress={removeCurrentFrame}
-                            hitSlop={8}
-                          >
-                            <Icon name="close" size={12} color="#FFFFFF" />
-                          </TouchableOpacity>
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                  <TouchableOpacity
-                    onPress={addNewFrameInstance}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 8,
-                      backgroundColor: colors.card,
-                      borderWidth: 1,
-                      borderStyle: 'dashed',
-                      borderColor: '#7C3AED',
-                      gap: 4,
-                    }}
-                  >
-                    <Icon name="add" size={13} color="#7C3AED" />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#7C3AED' }}>
-                      Add Frame
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={duplicateCurrentFrame}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      borderRadius: 8,
-                      backgroundColor: colors.card,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      gap: 4,
-                    }}
-                  >
-                    <Icon name="copy-outline" size={13} color={colors.text} />
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.text }}>
-                      Duplicate
-                    </Text>
-                  </TouchableOpacity>
-                </ScrollView>
+                <Icon name="add" size={13} color={PURPLE_COLOR} />
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: '700',
+                    color: PURPLE_COLOR,
+                  }}
+                >
+                  Add Page
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={duplicateCurrentFrame}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingHorizontal: 10,
+                  paddingVertical: 5,
+                  borderRadius: 8,
+                  backgroundColor: colors.card,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  gap: 4,
+                }}
+              >
+                <Icon name="copy-outline" size={13} color={colors.text} />
+                <Text
+                  style={{ fontSize: 11, fontWeight: '700', color: colors.text }}
+                >
+                  Duplicate
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+
+          {/* ================= TEXT STUDIO PANEL ================= */}
+          {activeTool === 'Text' && (
+            <View style={styles.controlPanel}>
+              <View style={styles.controlHeader}>
+                <Icon name="text-outline" size={18} color={PURPLE_COLOR} />
+                <Text style={styles.panelTitle}>Text Studio</Text>
+
+                <Pressable
+                  onPress={() => addText('')}
+                  style={[styles.chip, styles.chipActive, { minHeight: 30 }]}
+                >
+                  <Icon name="add" size={14} color="#FFFFFF" />
+                  <Text style={[styles.chipText, styles.chipTextActive]}>
+                    Add Text
+                  </Text>
+                </Pressable>
+
+                {activeUserText && (
+                  <>
+                    <Pressable
+                      onPress={duplicateActiveText}
+                      style={[
+                        styles.chip,
+                        { minHeight: 30, paddingHorizontal: 8 },
+                      ]}
+                    >
+                      <Icon name="copy-outline" size={14} color={colors.text} />
+                    </Pressable>
+                    <Pressable
+                      onPress={deleteActiveText}
+                      style={[
+                        styles.chip,
+                        {
+                          minHeight: 30,
+                          paddingHorizontal: 8,
+                          borderColor: DELETE_COLOR,
+                        },
+                      ]}
+                    >
+                      <Icon
+                        name="trash-outline"
+                        size={14}
+                        color={DELETE_COLOR}
+                      />
+                    </Pressable>
+                  </>
+                )}
               </View>
 
-              <View style={styles.frameToolbarContainer}>
-                <View style={styles.frameToolbarRow}>
-                  <Pressable
-                    style={[
-                      styles.frameActionBtn,
-                      isLightActive && styles.frameActionBtnActive,
-                    ]}
-                    onPress={handleLightFrame}
-                  >
-                    <Icon
-                      name="sunny-outline"
-                      size={12}
-                      color={isLightActive ? '#FFFFFF' : colors.text}
-                    />
-                    <Text
-                      style={[
-                        styles.frameActionText,
-                        isLightActive && styles.frameActionTextActive,
-                      ]}
-                    >
-                      LIGHT FRAME
-                    </Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={[
-                      styles.frameActionBtn,
-                      isDarkActive && styles.frameActionBtnActive,
-                    ]}
-                    onPress={handleDarkFrame}
-                  >
-                    <Icon
-                      name="moon-outline"
-                      size={12}
-                      color={isDarkActive ? '#FFFFFF' : colors.text}
-                    />
-                    <Text
-                      style={[
-                        styles.frameActionText,
-                        isDarkActive && styles.frameActionTextActive,
-                      ]}
-                    >
-                      DARK FRAME
-                    </Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.frameActionBtn}
-                    onPress={handleRefreshFrame}
-                  >
-                    <Icon name="refresh-outline" size={12} color={colors.text} />
-                    <Text style={styles.frameActionText}>REFRESH FRAME</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={[
-                      styles.frameActionBtn,
-                      isSharing && styles.frameActionBtnDisabled,
-                    ]}
-                    onPress={sharePost}
-                    disabled={isSharing}
-                  >
-                    {isSharing ? (
-                      <ActivityIndicator size="small" color={colors.text} />
-                    ) : (
-                      <Icon
-                        name="share-social-outline"
-                        size={12}
-                        color={colors.text}
-                      />
-                    )}
-                    <Text style={styles.frameActionText}>SHARE</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.frameActionBtn}
-                    onPress={() => selectFrame(null)}
-                  >
-                    <Icon
-                      name="close-circle-outline"
-                      size={12}
-                      color={colors.text}
-                    />
-                    <Text style={styles.frameActionText}>REMOVE FRAME</Text>
-                  </Pressable>
-
-                  <Pressable style={styles.frameActionBtn} onPress={pickLogo}>
-                    <Icon
-                      name="business-outline"
-                      size={12}
-                      color={colors.text}
-                    />
-                    <Text style={styles.frameActionText}>LOGO</Text>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.addMoreFramesBtn}
-                    onPress={() => setShowFrames(true)}
-                  >
-                    <Icon name="add" size={12} color="#FFFFFF" />
-                    <Text style={styles.addMoreFramesText}>
-                      ADD MORE FRAMES
-                    </Text>
-                  </Pressable>
-                </View>
-
+              {userTexts.length > 0 && (
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.frameThumbScroll}
+                  contentContainerStyle={{ gap: 6 }}
                 >
-                  <Pressable onPress={() => selectFrame(null)}>
-                    <View
-                      style={[
-                        styles.frameThumbItem,
-                        !frame && styles.frameThumbActive,
-                      ]}
-                    >
-                      <View style={styles.frameThumbPlaceholder}>
-                        <Icon
-                          name="ban-outline"
-                          size={20}
-                          color={colors.subText}
-                        />
-                      </View>
-                    </View>
-                  </Pressable>
-
-                  {savedFrames.map(item => {
-                    const selected = frame?.id === item.id;
+                  {userTexts.map((t, idx) => {
+                    const selected = t.id === activeTextId;
                     return (
                       <Pressable
-                        key={`${item.id}-${frameRefreshKey}`}
-                        onPress={() => selectFrame(item)}
+                        key={t.id}
+                        onPress={() => setActiveTextId(t.id)}
+                        style={[
+                          styles.chip,
+                          selected && styles.chipActive,
+                          { minHeight: 30, paddingHorizontal: 10 },
+                        ]}
                       >
-                        <View
+                        <Text
+                          numberOfLines={1}
                           style={[
-                            styles.frameThumbItem,
-                            selected && styles.frameThumbActive,
+                            styles.chipText,
+                            selected && styles.chipTextActive,
+                            { maxWidth: 110 },
                           ]}
                         >
-                          {posterImage ? (
-                            <Image
-                              source={{ uri: posterImage }}
-                              style={canvasStyles.absoluteFill}
-                              resizeMode="contain"
-                            />
-                          ) : (
-                            <View style={canvasStyles.absoluteFillWhite} />
-                          )}
-
-                          <FrameThumbnail
-                            frame={item}
-                            business={business}
-                            height={80}
-                            transparent
-                            posterUri={posterImage || templateUri}
-                          />
-                        </View>
+                          {t.value?.trim() || `Text ${idx + 1}`}
+                        </Text>
                       </Pressable>
                     );
                   })}
                 </ScrollView>
-              </View>
+              )}
 
-              {activeTool === 'Image' && (
-                <View style={styles.controlPanel}>
-                  <View style={styles.controlHeader}>
-                    <Icon
-                      name="image-outline"
-                      size={17}
-                      color={colors.accent}
-                    />
-                    <Text style={styles.panelTitle}>Image</Text>
+              {activeUserText ? (
+                <>
+                  <Text style={styles.sectionLabel}>Formatting & Style</Text>
+                  <View style={styles.formatRow}>
+                    <Pressable
+                      onPress={() =>
+                        updateActiveText({
+                          fontWeight:
+                            activeUserText.fontWeight === '800' ||
+                              activeUserText.fontWeight === '900' ||
+                              activeUserText.fontWeight === 'bold'
+                              ? '400'
+                              : '800',
+                        })
+                      }
+                      style={[
+                        styles.formatIconBtn,
+                        (activeUserText.fontWeight === '800' ||
+                          activeUserText.fontWeight === '900' ||
+                          activeUserText.fontWeight === 'bold') &&
+                        styles.formatIconBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.formatIconLabel,
+                          (activeUserText.fontWeight === '800' ||
+                            activeUserText.fontWeight === '900' ||
+                            activeUserText.fontWeight === 'bold') &&
+                          styles.formatIconLabelActive,
+                        ]}
+                      >
+                        B
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() =>
+                        updateActiveText({
+                          fontStyle:
+                            activeUserText.fontStyle === 'italic'
+                              ? 'normal'
+                              : 'italic',
+                        })
+                      }
+                      style={[
+                        styles.formatIconBtn,
+                        activeUserText.fontStyle === 'italic' &&
+                        styles.formatIconBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.formatIconLabel,
+                          { fontStyle: 'italic' },
+                          activeUserText.fontStyle === 'italic' &&
+                          styles.formatIconLabelActive,
+                        ]}
+                      >
+                        I
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => {
+                        const cur = activeUserText.textDecorationLine ?? 'none';
+                        const hasStrike = cur.includes('line-through');
+                        const hasUnder = cur.includes('underline');
+                        const next = hasUnder
+                          ? hasStrike
+                            ? 'line-through'
+                            : 'none'
+                          : hasStrike
+                            ? 'underline line-through'
+                            : 'underline';
+                        updateActiveText({ textDecorationLine: next });
+                      }}
+                      style={[
+                        styles.formatIconBtn,
+                        (activeUserText.textDecorationLine ?? '').includes(
+                          'underline',
+                        ) && styles.formatIconBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.formatIconLabel,
+                          { textDecorationLine: 'underline' },
+                          (activeUserText.textDecorationLine ?? '').includes(
+                            'underline',
+                          ) && styles.formatIconLabelActive,
+                        ]}
+                      >
+                        U
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => {
+                        const cur = activeUserText.textDecorationLine ?? 'none';
+                        const hasStrike = cur.includes('line-through');
+                        const hasUnder = cur.includes('underline');
+                        const next = hasStrike
+                          ? hasUnder
+                            ? 'underline'
+                            : 'none'
+                          : hasUnder
+                            ? 'underline line-through'
+                            : 'line-through';
+                        updateActiveText({ textDecorationLine: next });
+                      }}
+                      style={[
+                        styles.formatIconBtn,
+                        (activeUserText.textDecorationLine ?? '').includes(
+                          'line-through',
+                        ) && styles.formatIconBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.formatIconLabel,
+                          { textDecorationLine: 'line-through' },
+                          (activeUserText.textDecorationLine ?? '').includes(
+                            'line-through',
+                          ) && styles.formatIconLabelActive,
+                        ]}
+                      >
+                        S
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => {
+                        const order: CanvasText['textTransform'][] = [
+                          'none',
+                          'uppercase',
+                          'capitalize',
+                          'lowercase',
+                        ];
+                        const curIdx = order.indexOf(
+                          activeUserText.textTransform ?? 'none',
+                        );
+                        const next = order[(curIdx + 1) % order.length];
+                        updateActiveText({ textTransform: next });
+                      }}
+                      style={[
+                        styles.formatIconBtn,
+                        activeUserText.textTransform &&
+                        activeUserText.textTransform !== 'none' &&
+                        styles.formatIconBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.formatIconLabel,
+                          { fontSize: 12 },
+                          activeUserText.textTransform &&
+                          activeUserText.textTransform !== 'none' &&
+                          styles.formatIconLabelActive,
+                        ]}
+                      >
+                        {activeUserText.textTransform === 'uppercase'
+                          ? 'AA'
+                          : activeUserText.textTransform === 'lowercase'
+                            ? 'aa'
+                            : 'Aa'}
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() =>
+                        updateActiveText({
+                          textShadow: !activeUserText.textShadow,
+                        })
+                      }
+                      style={[
+                        styles.formatIconBtn,
+                        activeUserText.textShadow && styles.formatIconBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.formatIconLabel,
+                          { fontSize: 11 },
+                          activeUserText.textShadow &&
+                          styles.formatIconLabelActive,
+                        ]}
+                      >
+                        Shadow
+                      </Text>
+                    </Pressable>
                   </View>
 
-                  <Text style={styles.smallText}>
-                    {posterImage
-                      ? 'An image is added. Choosing another image will replace it.'
-                      : 'Choose an image from your gallery.'}
+                  <Text style={styles.sectionLabel}>Font Style</Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {FONT_STYLE_PRESETS.map(preset => {
+                      const active =
+                        activeUserText.fontFamily === preset.fontFamily &&
+                        activeUserText.fontWeight === preset.fontWeight;
+                      return (
+                        <Pressable
+                          key={preset.id}
+                          onPress={() =>
+                            updateActiveText({
+                              fontFamily: preset.fontFamily,
+                              fontWeight: preset.fontWeight,
+                              letterSpacing: preset.letterSpacing,
+                            })
+                          }
+                          style={[
+                            styles.fontPresetCard,
+                            active && styles.fontPresetCardActive,
+                          ]}
+                        >
+                          <Text
+                            style={{
+                              fontFamily: preset.fontFamily,
+                              fontWeight: preset.fontWeight,
+                              fontSize: 13,
+                              color: active ? '#FFFFFF' : colors.text,
+                            }}
+                          >
+                            {preset.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <Text style={styles.sectionLabel}>Alignment</Text>
+                  <View style={styles.formatRow}>
+                    {(
+                      [
+                        {
+                          key: 'left',
+                          icon: 'reorder-three-outline',
+                          label: 'Left',
+                        },
+                        {
+                          key: 'center',
+                          icon: 'menu-outline',
+                          label: 'Center',
+                        },
+                        {
+                          key: 'right',
+                          icon: 'reorder-two-outline',
+                          label: 'Right',
+                        },
+                        {
+                          key: 'justify',
+                          icon: 'list-outline',
+                          label: 'Justify',
+                        },
+                      ] as const
+                    ).map(item => {
+                      const active =
+                        (activeUserText.align ?? 'center') === item.key;
+                      return (
+                        <Pressable
+                          key={item.key}
+                          onPress={() => updateActiveText({ align: item.key })}
+                          style={[
+                            styles.chip,
+                            active && styles.chipActive,
+                            { minHeight: 33, paddingHorizontal: 10 },
+                          ]}
+                        >
+                          <Icon
+                            name={item.icon as any}
+                            size={14}
+                            color={active ? '#FFFFFF' : colors.text}
+                          />
+                          <Text
+                            style={[
+                              styles.chipText,
+                              active && styles.chipTextActive,
+                            ]}
+                          >
+                            {item.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+
+                    <Pressable
+                      onPress={() =>
+                        updateActiveText({
+                          x: (1 - TEXT_BOX_WIDTH) / 2,
+                          y: 0.45,
+                        })
+                      }
+                      style={[
+                        styles.chip,
+                        { minHeight: 33, paddingHorizontal: 10 },
+                      ]}
+                    >
+                      <Icon
+                        name="locate-outline"
+                        size={14}
+                        color={PURPLE_COLOR}
+                      />
+                      <Text style={styles.chipText}>Center Box</Text>
+                    </Pressable>
+                  </View>
+
+                  <Text style={styles.sectionLabel}>
+                    Size, Spacing & Rotation
                   </Text>
-
-                  <View style={styles.chipRow}>
-                    <Pressable onPress={pickImage} style={styles.chip}>
-                      <Icon
-                        name="images-outline"
-                        size={15}
-                        color={colors.text}
-                      />
-                      <Text style={styles.chipText}>Gallery</Text>
-                    </Pressable>
-
-                    <Pressable onPress={captureFromCamera} style={styles.chip}>
-                      <Icon
-                        name="camera-outline"
-                        size={15}
-                        color={colors.text}
-                      />
-                      <Text style={styles.chipText}>Camera</Text>
-                    </Pressable>
-
-                    {!!posterImage && (
+                  <View style={styles.formatRow}>
+                    <View style={styles.stepperBox}>
                       <Pressable
-                        onPress={() => setPosterImage(null)}
-                        style={styles.chip}
+                        style={styles.stepperBtn}
+                        onPress={() =>
+                          updateActiveText({
+                            fontSize: Math.max(
+                              8,
+                              (activeUserText.fontSize ?? 22) - 2,
+                            ),
+                          })
+                        }
+                      >
+                        <Icon name="remove" size={15} color={colors.text} />
+                      </Pressable>
+                      <Text style={styles.stepperValue}>
+                        {activeUserText.fontSize ?? 22}px
+                      </Text>
+                      <Pressable
+                        style={styles.stepperBtn}
+                        onPress={() =>
+                          updateActiveText({
+                            fontSize: Math.min(
+                              76,
+                              (activeUserText.fontSize ?? 22) + 2,
+                            ),
+                          })
+                        }
+                      >
+                        <Icon name="add" size={15} color={colors.text} />
+                      </Pressable>
+                    </View>
+
+                    <View style={styles.stepperBox}>
+                      <Pressable
+                        style={styles.stepperBtn}
+                        onPress={() =>
+                          updateActiveText({
+                            letterSpacing: Math.max(
+                              -1,
+                              (activeUserText.letterSpacing ?? 0) - 0.5,
+                            ),
+                          })
+                        }
+                      >
+                        <Icon name="remove" size={14} color={colors.text} />
+                      </Pressable>
+                      <Text style={styles.stepperValue}>
+                        Sp {(activeUserText.letterSpacing ?? 0).toFixed(1)}
+                      </Text>
+                      <Pressable
+                        style={styles.stepperBtn}
+                        onPress={() =>
+                          updateActiveText({
+                            letterSpacing: Math.min(
+                              10,
+                              (activeUserText.letterSpacing ?? 0) + 0.5,
+                            ),
+                          })
+                        }
+                      >
+                        <Icon name="add" size={14} color={colors.text} />
+                      </Pressable>
+                    </View>
+
+                    <View style={styles.stepperBox}>
+                      <Pressable
+                        style={styles.stepperBtn}
+                        onPress={() =>
+                          updateActiveText({
+                            rotation: (activeUserText.rotation ?? 0) - 5,
+                          })
+                        }
                       >
                         <Icon
-                          name="trash-outline"
-                          size={15}
+                          name="refresh-outline"
+                          size={14}
                           color={colors.text}
                         />
-                        <Text style={styles.chipText}>Remove image</Text>
                       </Pressable>
-                    )}
+                      <Text style={styles.stepperValue}>
+                        {activeUserText.rotation ?? 0}°
+                      </Text>
+                      <Pressable
+                        style={styles.stepperBtn}
+                        onPress={() =>
+                          updateActiveText({
+                            rotation: (activeUserText.rotation ?? 0) + 5,
+                          })
+                        }
+                      >
+                        <Icon
+                          name="reload-outline"
+                          size={14}
+                          color={colors.text}
+                        />
+                      </Pressable>
+                    </View>
                   </View>
-                </View>
-              )}
 
-              {activeTool === 'Audio' && (
-                <View style={{ marginTop: 12 }}>
-                  <AudioPanel
-                    currentAudio={audioTrack}
-                    onSelectAudio={track => setAudioTrack(track)}
-                  />
-                </View>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6, alignItems: 'center' }}
+                  >
+                    {FONT_SIZE_PRESETS.map(sz => {
+                      const active = (activeUserText.fontSize ?? 22) === sz;
+                      return (
+                        <Pressable
+                          key={sz}
+                          onPress={() => updateActiveText({ fontSize: sz })}
+                          style={[
+                            styles.chip,
+                            active && styles.chipActive,
+                            { minHeight: 28, paddingHorizontal: 10 },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              active && styles.chipTextActive,
+                            ]}
+                          >
+                            {sz}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+
+                    <View style={{ width: 8 }} />
+                    {[1, 0.75, 0.5].map(op => {
+                      const active = (activeUserText.opacity ?? 1) === op;
+                      return (
+                        <Pressable
+                          key={op}
+                          onPress={() => updateActiveText({ opacity: op })}
+                          style={[
+                            styles.chip,
+                            active && styles.chipActive,
+                            { minHeight: 28, paddingHorizontal: 9 },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              active && styles.chipTextActive,
+                            ]}
+                          >
+                            {Math.round(op * 100)}%
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <Text style={styles.sectionLabel}>Text Color</Text>
+                  <View style={styles.colorPaletteGrid}>
+                    {TEXT_COLORS.map(color => {
+                      const isSel =
+                        (activeUserText.color ?? '').toUpperCase() ===
+                        color.toUpperCase();
+                      const isLight =
+                        color === '#FFFFFF' ||
+                        color === '#F8FAFC' ||
+                        color === '#CBD5E1' ||
+                        color === '#FACC15';
+                      return (
+                        <Pressable
+                          key={color}
+                          onPress={() => updateActiveText({ color })}
+                          style={[
+                            styles.colorSwatch,
+                            { backgroundColor: color },
+                            isSel && styles.colorSwatchSelected,
+                          ]}
+                        >
+                          {isSel && (
+                            <Icon
+                              name="checkmark"
+                              size={15}
+                              color={isLight ? '#111827' : '#FFFFFF'}
+                            />
+                          )}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  <Text style={styles.sectionLabel}>Text Highlight Box</Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {TEXT_BG_COLORS.map(bg => {
+                      const isSel =
+                        (activeUserText.backgroundColor ?? 'transparent') ===
+                        bg.value;
+                      return (
+                        <Pressable
+                          key={bg.label}
+                          onPress={() =>
+                            updateActiveText({ backgroundColor: bg.value })
+                          }
+                          style={[
+                            styles.bgSwatchChip,
+                            {
+                              backgroundColor: isSel
+                                ? PURPLE_COLOR
+                                : colors.screen,
+                              borderColor: isSel ? PURPLE_COLOR : colors.border,
+                            },
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.bgSwatchDot,
+                              {
+                                backgroundColor:
+                                  bg.value === 'transparent'
+                                    ? colors.screen
+                                    : bg.value,
+                              },
+                            ]}
+                          />
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: '700',
+                              color: isSel ? '#FFFFFF' : colors.text,
+                            }}
+                          >
+                            {bg.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </>
+              ) : (
+                <Text style={styles.smallText}>
+                  Tap "Add Text" or tap your text on the canvas to edit font,
+                  size, color, alignment, and style.
+                </Text>
               )}
-            </>
+            </View>
+          )}
+
+          {/* ================= STICKER ADJUSTMENT PANEL ================= */}
+          {activeSticker && (
+            <View style={styles.controlPanel}>
+              <View style={styles.controlHeader}>
+                <Icon name="happy-outline" size={18} color={PURPLE_COLOR} />
+                <Text style={styles.panelTitle}>Sticker Controls</Text>
+                <Pressable
+                  onPress={() => setShowStickerScreen(true)}
+                  style={[styles.chip, { minHeight: 30 }]}
+                >
+                  <Icon name="add" size={14} color={colors.text} />
+                  <Text style={styles.chipText}>More</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    pushHistory();
+                    setStickers(prev =>
+                      prev.filter(s => s.id !== activeSticker.id),
+                    );
+                    setActiveStickerId(null);
+                  }}
+                  style={[
+                    styles.chip,
+                    { minHeight: 30, borderColor: DELETE_COLOR },
+                  ]}
+                >
+                  <Icon name="trash-outline" size={14} color={DELETE_COLOR} />
+                </Pressable>
+              </View>
+
+              <View style={styles.formatRow}>
+                <View style={styles.stepperBox}>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => {
+                      pushHistory();
+                      setStickers(prev =>
+                        prev.map(s =>
+                          s.id === activeSticker.id
+                            ? { ...s, size: Math.max(28, s.size - 8) }
+                            : s,
+                        ),
+                      );
+                    }}
+                  >
+                    <Icon name="remove" size={15} color={colors.text} />
+                  </Pressable>
+                  <Text style={styles.stepperValue}>
+                    {activeSticker.size}px
+                  </Text>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => {
+                      pushHistory();
+                      setStickers(prev =>
+                        prev.map(s =>
+                          s.id === activeSticker.id
+                            ? { ...s, size: Math.min(180, s.size + 8) }
+                            : s,
+                        ),
+                      );
+                    }}
+                  >
+                    <Icon name="add" size={15} color={colors.text} />
+                  </Pressable>
+                </View>
+
+                <View style={styles.stepperBox}>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => {
+                      pushHistory();
+                      setStickers(prev =>
+                        prev.map(s =>
+                          s.id === activeSticker.id
+                            ? { ...s, rotation: (s.rotation ?? 0) - 10 }
+                            : s,
+                        ),
+                      );
+                    }}
+                  >
+                    <Icon
+                      name="refresh-outline"
+                      size={14}
+                      color={colors.text}
+                    />
+                  </Pressable>
+                  <Text style={styles.stepperValue}>
+                    {activeSticker.rotation ?? 0}°
+                  </Text>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => {
+                      pushHistory();
+                      setStickers(prev =>
+                        prev.map(s =>
+                          s.id === activeSticker.id
+                            ? { ...s, rotation: (s.rotation ?? 0) + 10 }
+                            : s,
+                        ),
+                      );
+                    }}
+                  >
+                    <Icon name="reload-outline" size={14} color={colors.text} />
+                  </Pressable>
+                </View>
+
+                {[1, 0.7, 0.4].map(op => {
+                  const active = (activeSticker.opacity ?? 1) === op;
+                  return (
+                    <Pressable
+                      key={op}
+                      onPress={() => {
+                        pushHistory();
+                        setStickers(prev =>
+                          prev.map(s =>
+                            s.id === activeSticker.id
+                              ? { ...s, opacity: op }
+                              : s,
+                          ),
+                        );
+                      }}
+                      style={[
+                        styles.chip,
+                        active && styles.chipActive,
+                        { minHeight: 32, paddingHorizontal: 8 },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {Math.round(op * 100)}%
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* ================= LOGO CONTROLS PANEL ================= */}
+          {isLogoSelected && logoConfig.enabled && logoConfig.uri && (
+            <View style={styles.controlPanel}>
+              <View style={styles.controlHeader}>
+                <Icon name="business-outline" size={18} color={PURPLE_COLOR} />
+                <Text style={styles.panelTitle}>Brand Logo</Text>
+                <Pressable
+                  onPress={pickLogo}
+                  style={[styles.chip, { minHeight: 30 }]}
+                >
+                  <Text style={styles.chipText}>Change</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    pushHistory();
+                    setLogoConfig(prev => ({ ...prev, enabled: false }));
+                    setIsLogoSelected(false);
+                  }}
+                  style={[
+                    styles.chip,
+                    { minHeight: 30, borderColor: DELETE_COLOR },
+                  ]}
+                >
+                  <Icon name="trash-outline" size={14} color={DELETE_COLOR} />
+                </Pressable>
+              </View>
+              <View style={styles.formatRow}>
+                <View style={styles.stepperBox}>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => {
+                      pushHistory();
+                      setLogoConfig(prev => ({
+                        ...prev,
+                        size: Math.max(28, prev.size - 8),
+                      }));
+                    }}
+                  >
+                    <Icon name="remove" size={15} color={colors.text} />
+                  </Pressable>
+                  <Text style={styles.stepperValue}>{logoConfig.size}px</Text>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() => {
+                      pushHistory();
+                      setLogoConfig(prev => ({
+                        ...prev,
+                        size: Math.min(180, prev.size + 8),
+                      }));
+                    }}
+                  >
+                    <Icon name="add" size={15} color={colors.text} />
+                  </Pressable>
+                </View>
+
+                {[1, 0.8, 0.5].map(op => (
+                  <Pressable
+                    key={op}
+                    onPress={() => {
+                      pushHistory();
+                      setLogoConfig(prev => ({ ...prev, opacity: op }));
+                    }}
+                    style={[
+                      styles.chip,
+                      logoConfig.opacity === op && styles.chipActive,
+                      { minHeight: 32, paddingHorizontal: 9 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        logoConfig.opacity === op && styles.chipTextActive,
+                      ]}
+                    >
+                      {Math.round(op * 100)}%
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* ================= FRAME TOOLBAR (Clean: No colors or dummy label chips) ================= */}
+          {activeTool === 'Frame' && (
+            <View style={styles.frameToolbarContainer}>
+              <View style={styles.frameToolbarRow}>
+                <Pressable
+                  style={[
+                    styles.frameActionBtn,
+                    isLightActive && styles.frameActionBtnActive,
+                  ]}
+                  onPress={handleLightFrame}
+                >
+                  <Icon
+                    name="sunny-outline"
+                    size={12}
+                    color={isLightActive ? '#FFFFFF' : colors.text}
+                  />
+                  <Text
+                    style={[
+                      styles.frameActionText,
+                      isLightActive && styles.frameActionTextActive,
+                    ]}
+                  >
+                    LIGHT
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  style={[
+                    styles.frameActionBtn,
+                    isDarkActive && styles.frameActionBtnActive,
+                  ]}
+                  onPress={handleDarkFrame}
+                >
+                  <Icon
+                    name="moon-outline"
+                    size={12}
+                    color={isDarkActive ? '#FFFFFF' : colors.text}
+                  />
+                  <Text
+                    style={[
+                      styles.frameActionText,
+                      isDarkActive && styles.frameActionTextActive,
+                    ]}
+                  >
+                    DARK
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  style={styles.frameActionBtn}
+                  onPress={handleRefreshFrame}
+                >
+                  <Icon name="refresh-outline" size={12} color={colors.text} />
+                  <Text style={styles.frameActionText}>REFRESH</Text>
+                </Pressable>
+
+                <Pressable
+                  style={styles.frameActionBtn}
+                  onPress={() => selectFrame(null)}
+                >
+                  <Icon
+                    name="close-circle-outline"
+                    size={12}
+                    color={colors.text}
+                  />
+                  <Text style={styles.frameActionText}>NO FRAME</Text>
+                </Pressable>
+
+                <Pressable style={styles.frameActionBtn} onPress={pickLogo}>
+                  <Icon name="business-outline" size={12} color={colors.text} />
+                  <Text style={styles.frameActionText}>LOGO</Text>
+                </Pressable>
+
+                <Pressable
+                  style={styles.addMoreFramesBtn}
+                  onPress={() => setShowFrames(true)}
+                >
+                  <Icon name="add" size={12} color="#FFFFFF" />
+                  <Text style={styles.addMoreFramesText}>MORE FRAMES</Text>
+                </Pressable>
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.frameThumbScroll}
+              >
+                <Pressable
+                  onPress={() => selectFrame(null)}
+                  style={styles.frameThumbWrap}
+                >
+                  <View
+                    style={[
+                      styles.frameThumbItem,
+                      !frame && styles.frameThumbActive,
+                    ]}
+                  >
+                    <View style={styles.frameThumbPlaceholder}>
+                      <Icon
+                        name="ban-outline"
+                        size={20}
+                        color={colors.subText}
+                      />
+                    </View>
+                  </View>
+                  <Text numberOfLines={1} style={styles.frameThumbName}>
+                    None
+                  </Text>
+                </Pressable>
+
+                {savedFrames.map(item => {
+                  const selected = frame?.id === item.id;
+                  return (
+                    <Pressable
+                      key={`${item.id}-${frameRefreshKey}`}
+                      onPress={() => selectFrame(item)}
+                      style={styles.frameThumbWrap}
+                    >
+                      <View
+                        style={[
+                          styles.frameThumbItem,
+                          selected && styles.frameThumbActive,
+                        ]}
+                      >
+                        {posterImage ? (
+                          <Image
+                            source={{ uri: posterImage }}
+                            style={canvasStyles.absoluteFill}
+                            resizeMode="cover"
+                          />
+                        ) : (
+                          <View style={canvasStyles.absoluteFillWhite} />
+                        )}
+
+                        <FrameThumbnail
+                          frame={item}
+                          business={business}
+                          height={86}
+                          transparent
+                          posterUri={posterImage || templateUri}
+                        />
+                      </View>
+                      <Text numberOfLines={1} style={styles.frameThumbName}>
+                        {item.name || 'Frame'}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
+
+          {/* ================= IMAGE & FILTER PANEL ================= */}
+          {activeTool === 'Image' && (
+            <View style={styles.controlPanel}>
+              <View style={styles.controlHeader}>
+                <Icon name="image-outline" size={17} color={PURPLE_COLOR} />
+                <Text style={styles.panelTitle}>Image & Filters</Text>
+              </View>
+
+              <View style={styles.chipRow}>
+                <Pressable onPress={pickImage} style={styles.chip}>
+                  <Icon name="images-outline" size={15} color={colors.text} />
+                  <Text style={styles.chipText}>Gallery</Text>
+                </Pressable>
+
+                <Pressable onPress={captureFromCamera} style={styles.chip}>
+                  <Icon name="camera-outline" size={15} color={colors.text} />
+                  <Text style={styles.chipText}>Camera</Text>
+                </Pressable>
+
+                {!!posterImage && (
+                  <>
+                    <Pressable onPress={openCropModal} style={styles.chip}>
+                      <Icon name="crop-outline" size={15} color={colors.text} />
+                      <Text style={styles.chipText}>Crop</Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() =>
+                        setPhotoFit(f => (f === 'cover' ? 'contain' : 'cover'))
+                      }
+                      style={styles.chip}
+                    >
+                      <Icon
+                        name="expand-outline"
+                        size={15}
+                        color={colors.text}
+                      />
+                      <Text style={styles.chipText}>
+                        Fit: {photoFit === 'cover' ? 'Fill' : 'Contain'}
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => {
+                        pushHistory();
+                        setPosterImage(null);
+                      }}
+                      style={[styles.chip, { borderColor: DELETE_COLOR }]}
+                    >
+                      <Icon
+                        name="trash-outline"
+                        size={15}
+                        color={DELETE_COLOR}
+                      />
+                      <Text style={[styles.chipText, { color: DELETE_COLOR }]}>
+                        Remove
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+
+              {!!posterImage && (
+                <>
+                  <Text style={styles.sectionLabel}>Photo Tone Filter</Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {PHOTO_FILTERS.map(f => {
+                      const active = photoFilter === f.id;
+                      return (
+                        <Pressable
+                          key={f.id}
+                          onPress={() => {
+                            pushHistory();
+                            setPhotoFilter(f.id);
+                          }}
+                          style={[styles.chip, active && styles.chipActive]}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              active && styles.chipTextActive,
+                            ]}
+                          >
+                            {f.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <Text style={styles.sectionLabel}>Photo Opacity</Text>
+                  <View style={styles.chipRow}>
+                    {[1, 0.85, 0.65, 0.4].map(op => {
+                      const active = photoOpacity === op;
+                      return (
+                        <Pressable
+                          key={op}
+                          onPress={() => setPhotoOpacity(op)}
+                          style={[styles.chip, active && styles.chipActive]}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              active && styles.chipTextActive,
+                            ]}
+                          >
+                            {Math.round(op * 100)}%
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+            </View>
+          )}
+
+          {/* ================= AUDIO PANEL ================= */}
+          {activeTool === 'Audio' && (
+            <View>
+              <AudioPanel
+                currentAudio={audioTrack}
+                onSelectAudio={track => setAudioTrack(track)}
+              />
+            </View>
+          )}
+
+          {/* ================= POST CRAFT STUDIO ================= */}
+          {activeTool === 'PostCraft' && (
+            <View style={styles.controlPanel}>
+              <View style={styles.controlHeader}>
+                <Icon name="sparkles-outline" size={18} color={PURPLE_COLOR} />
+                <Text style={styles.panelTitle}>Post Craft</Text>
+              </View>
+
+              <Text style={styles.sectionLabel}>Canvas Aspect Ratio</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {ASPECT_RATIOS.map(ar => {
+                  const active = Math.abs(canvasAspect - ar.ratio) < 0.02;
+                  return (
+                    <Pressable
+                      key={ar.label}
+                      onPress={() => {
+                        manualAspectRef.current = true;
+                        setCanvasAspect(ar.ratio);
+                      }}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
+                      <Icon
+                        name={ar.icon as any}
+                        size={14}
+                        color={active ? '#FFFFFF' : colors.text}
+                      />
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {ar.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              <Text style={styles.sectionLabel}>Quick Caption Starters</Text>
+              <View style={styles.chipRow}>
+                {QUICK_CAPTIONS.map(caption => (
+                  <Pressable
+                    key={caption}
+                    onPress={() =>
+                      addText(caption, {
+                        fontSize: 22,
+                        fontWeight: '800',
+                        textShadow: true,
+                      })
+                    }
+                    style={styles.chip}
+                  >
+                    <Icon
+                      name="add-circle-outline"
+                      size={14}
+                      color={PURPLE_COLOR}
+                    />
+                    <Text style={styles.chipText}>{caption}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {isTextEditing && (
-        <Pressable
-          style={[styles.canvasDoneBtn, { top: insets.top + 8 }]}
-          hitSlop={12}
-          onPress={handleDoneEditing}
-        >
-          <Text style={styles.canvasDoneText}>Done</Text>
-        </Pressable>
-      )}
-
+      {/* Bottom Tool Bar */}
       <View style={styles.toolbar}>
         <ScrollView
           horizontal
@@ -3454,7 +5432,7 @@ export default function CreateScreen({
               >
                 <Icon
                   name={tool.icon as any}
-                  size={22}
+                  size={21}
                   color={active ? '#FFFFFF' : colors.text}
                 />
                 <Text
@@ -3469,104 +5447,812 @@ export default function CreateScreen({
         </ScrollView>
       </View>
 
+      {/* ================= GALLERY-STYLE FINGER CROP MODAL ================= */}
       <Modal visible={showCropModal} animationType="slide" transparent={false}>
         <View style={styles.modalOverlay}>
-          <View style={styles.cropContainer}>
+          <View style={styles.cropHeader}>
+            <Pressable onPress={() => setShowCropModal(false)} hitSlop={10}>
+              <Icon name="close" size={24} color="#FFFFFF" />
+            </Pressable>
+            <Text style={styles.cropHeaderTitle}>
+              Crop{' '}
+              {imageSize
+                ? `${Math.round(cropRect.width * imageSize.w)} × ${Math.round(
+                  cropRect.height * imageSize.h,
+                )}`
+                : ''}
+            </Text>
+            <Pressable
+              onPress={() =>
+                setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 })
+              }
+              hitSlop={10}
+            >
+              <Text
+                style={{ color: '#A78BFA', fontWeight: '800', fontSize: 13 }}
+              >
+                Reset
+              </Text>
+            </Pressable>
+          </View>
+
+          <View
+            style={styles.cropContainer}
+            onLayout={e => {
+              const { width: sw, height: sh } = e.nativeEvent.layout;
+              if (sw > 0 && sh > 0) setCropStageSize({ w: sw, h: sh });
+            }}
+          >
             {cropTargetImage && (
               <Image
                 source={{ uri: cropTargetImage }}
                 style={styles.cropImage}
                 resizeMode="contain"
+                onLoad={e => {
+                  const src = e.nativeEvent?.source;
+                  if (src?.width && src?.height) {
+                    setImageSize({ w: src.width, h: src.height });
+                  }
+                }}
               />
             )}
 
-            {imageSize && (
-              <View
-                style={[
-                  styles.cropOverlay,
-                  {
-                    left: containRect.left + cropRect.x * containRect.width,
-                    top: containRect.top + cropRect.y * containRect.height,
-                    width: cropRect.width * containRect.width,
-                    height: cropRect.height * containRect.height,
-                  },
-                ]}
-                {...cropPanResponder.panHandlers}
-              >
-                <View style={canvasStyles.cropMoveCenter}>
-                  <Icon
-                    name="move"
-                    size={24}
-                    color={canvasStyles.cropMoveIcon.color}
-                  />
+            {imageSize && containRect.width > 0 && (
+              <>
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: containRect.left,
+                      top: containRect.top,
+                      width: containRect.width,
+                      height: Math.max(0, cropBoxTop - containRect.top),
+                    },
+                  ]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: containRect.left,
+                      top: cropBoxTop + cropBoxH,
+                      width: containRect.width,
+                      height: Math.max(
+                        0,
+                        containRect.top +
+                        containRect.height -
+                        (cropBoxTop + cropBoxH),
+                      ),
+                    },
+                  ]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: containRect.left,
+                      top: cropBoxTop,
+                      width: Math.max(0, cropBoxLeft - containRect.left),
+                      height: cropBoxH,
+                    },
+                  ]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: cropBoxLeft + cropBoxW,
+                      top: cropBoxTop,
+                      width: Math.max(
+                        0,
+                        containRect.left +
+                        containRect.width -
+                        (cropBoxLeft + cropBoxW),
+                      ),
+                      height: cropBoxH,
+                    },
+                  ]}
+                />
+
+                <View
+                  style={[
+                    styles.cropOverlay,
+                    {
+                      left: cropBoxLeft,
+                      top: cropBoxTop,
+                      width: cropBoxW,
+                      height: cropBoxH,
+                    },
+                  ]}
+                  {...cropMovePan.panHandlers}
+                >
+                  <View style={styles.cropGridH1} pointerEvents="none" />
+                  <View style={styles.cropGridH2} pointerEvents="none" />
+                  <View style={styles.cropGridV1} pointerEvents="none" />
+                  <View style={styles.cropGridV2} pointerEvents="none" />
                 </View>
 
                 <View
-                  style={[styles.cropHandle, canvasStyles.cropHandleTopLeft]}
-                />
-                <View
-                  style={[styles.cropHandle, canvasStyles.cropHandleTopRight]}
-                />
-                <View
+                  {...cropTopPan.panHandlers}
                   style={[
-                    styles.cropHandle,
-                    canvasStyles.cropHandleBottomLeft,
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft + 22,
+                      top: cropBoxTop - 16,
+                      width: Math.max(24, cropBoxW - 44),
+                      height: 32,
+                    },
                   ]}
-                />
+                >
+                  <View style={styles.cropEdgePillH} />
+                </View>
+
                 <View
+                  {...cropBottomPan.panHandlers}
                   style={[
-                    styles.cropHandle,
-                    canvasStyles.cropHandleBottomRight,
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft + 22,
+                      top: cropBoxTop + cropBoxH - 16,
+                      width: Math.max(24, cropBoxW - 44),
+                      height: 32,
+                    },
                   ]}
-                />
-              </View>
+                >
+                  <View style={styles.cropEdgePillH} />
+                </View>
+
+                <View
+                  {...cropLeftPan.panHandlers}
+                  style={[
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft - 16,
+                      top: cropBoxTop + 22,
+                      width: 32,
+                      height: Math.max(24, cropBoxH - 44),
+                    },
+                  ]}
+                >
+                  <View style={styles.cropEdgePillV} />
+                </View>
+
+                <View
+                  {...cropRightPan.panHandlers}
+                  style={[
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft + cropBoxW - 16,
+                      top: cropBoxTop + 22,
+                      width: 32,
+                      height: Math.max(24, cropBoxH - 44),
+                    },
+                  ]}
+                >
+                  <View style={styles.cropEdgePillV} />
+                </View>
+
+                <View
+                  {...cropTLPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    { left: cropBoxLeft - 14, top: cropBoxTop - 14 },
+                  ]}
+                >
+                  <View style={styles.cropBracketTL} />
+                </View>
+
+                <View
+                  {...cropTRPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    { left: cropBoxLeft + cropBoxW - 30, top: cropBoxTop - 14 },
+                  ]}
+                >
+                  <View style={styles.cropBracketTR} />
+                </View>
+
+                <View
+                  {...cropBLPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    { left: cropBoxLeft - 14, top: cropBoxTop + cropBoxH - 30 },
+                  ]}
+                >
+                  <View style={styles.cropBracketBL} />
+                </View>
+
+                <View
+                  {...cropBRPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    {
+                      left: cropBoxLeft + cropBoxW - 30,
+                      top: cropBoxTop + cropBoxH - 30,
+                    },
+                  ]}
+                >
+                  <View style={styles.cropBracketBR} />
+                </View>
+              </>
             )}
           </View>
 
-          <View style={styles.cropActions}>
-            <Pressable
-              style={[styles.cropBtn, canvasStyles.cropCancelBtn]}
-              onPress={() => setShowCropModal(false)}
-              disabled={isCropping}
-            >
-              <Text style={styles.cropBtnText}>Cancel</Text>
-            </Pressable>
-            <Pressable
-              style={styles.cropBtn}
-              onPress={applyCrop}
-              disabled={isCropping}
-            >
-              {isCropping ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.cropBtnText}>Save Crop</Text>
-              )}
-            </Pressable>
+          <View style={styles.cropBottomBar}>
+            <View style={styles.cropPresetRow}>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(null)}
+              >
+                <Text style={styles.cropPresetText}>Free</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(1)}
+              >
+                <Text style={styles.cropPresetText}>1:1</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(0.8)}
+              >
+                <Text style={styles.cropPresetText}>4:5</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(16 / 9)}
+              >
+                <Text style={styles.cropPresetText}>16:9</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() =>
+                  setCropRect({ x: 0, y: 0, width: 1, height: 1 })
+                }
+              >
+                <Text style={styles.cropPresetText}>Full</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.cropActions}>
+              <Pressable
+                style={[styles.cropBtn, canvasStyles.cropCancelBtn]}
+                onPress={() => setShowCropModal(false)}
+                disabled={isCropping}
+              >
+                <Text style={styles.cropBtnText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropBtn}
+                onPress={applyCrop}
+                disabled={isCropping}
+              >
+                {isCropping ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.cropBtnText}>Apply Crop</Text>
+                )}
+              </Pressable>
+            </View>
           </View>
         </View>
       </Modal>
 
-      {/* Layer Management Modal */}
-      <LayerManagerModal
+      {/* ================= LIGHT CANVAS-MATCHED LAYERS MODAL ================= */}
+      <Modal
         visible={showLayerModal}
-        layers={canvasLayers}
-        selectedLayerId={activeTextId || activeStickerId || (isLogoSelected ? 'layer-logo' : null)}
-        onClose={() => setShowLayerModal(false)}
-        onSelectLayer={handleSelectLayer}
-        onToggleHide={handleToggleLayerVisibility}
-        onToggleLock={handleToggleLayerLock}
-        onDeleteLayer={handleDeleteLayer}
-        onMoveLayer={handleMoveLayer}
-      />
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowLayerModal(false)}
+      >
+        <View style={styles.sheetBackdrop}>
+          <View style={styles.sheetBox}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.sheetHeader}>
+              <View style={styles.sheetTitleRow}>
+                <Icon name="layers-outline" size={20} color={PURPLE_COLOR} />
+                <Text style={styles.sheetTitle}>Layers</Text>
+                <View style={styles.layerCountBadge}>
+                  <Text style={styles.layerCountText}>
+                    {canvasLayers.length}
+                  </Text>
+                </View>
+              </View>
 
-      {/* Watermark Editor Modal */}
-      <WatermarkModal
+              <Pressable
+                style={styles.sheetCloseBtn}
+                onPress={() => setShowLayerModal(false)}
+                hitSlop={10}
+              >
+                <Icon name="close" size={18} color={PURPLE_COLOR} />
+              </Pressable>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, paddingBottom: 8 }}
+            >
+              {[...canvasLayers].reverse().map(layer => {
+                const isSelected = layer.id === selectedLayerId;
+                const isBg = layer.type === 'background';
+                const canReorder =
+                  layer.type === 'text' || layer.type === 'sticker';
+                return (
+                  <Pressable
+                    key={layer.id}
+                    onPress={() => handleSelectLayer(layer.id)}
+                    style={[
+                      styles.layerCard,
+                      isSelected && styles.layerCardSelected,
+                      layer.isHidden && { opacity: 0.55 },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.layerIconWrap,
+                        isSelected && styles.layerIconWrapSelected,
+                      ]}
+                    >
+                      <Icon
+                        name={layer.icon as any}
+                        size={17}
+                        color={isSelected ? '#FFFFFF' : PURPLE_COLOR}
+                      />
+                    </View>
+
+                    <View style={styles.layerInfo}>
+                      <Text numberOfLines={1} style={styles.layerItemTitle}>
+                        {layer.title}
+                      </Text>
+                      <Text style={styles.layerItemSub}>
+                        {layer.type}
+                        {layer.isLocked ? ' • Locked' : ''}
+                        {layer.isHidden ? ' • Hidden' : ''}
+                      </Text>
+                    </View>
+
+                    {!isBg && (
+                      <View style={styles.layerActions}>
+                        {canReorder && (
+                          <>
+                            <Pressable
+                              style={styles.layerActionIconBtn}
+                              onPress={() => handleMoveLayer(layer.id, 'up')}
+                              hitSlop={4}
+                            >
+                              <Icon
+                                name="chevron-up"
+                                size={15}
+                                color="#374151"
+                              />
+                            </Pressable>
+                            <Pressable
+                              style={styles.layerActionIconBtn}
+                              onPress={() => handleMoveLayer(layer.id, 'down')}
+                              hitSlop={4}
+                            >
+                              <Icon
+                                name="chevron-down"
+                                size={15}
+                                color="#374151"
+                              />
+                            </Pressable>
+                          </>
+                        )}
+
+                        <Pressable
+                          style={styles.layerActionIconBtn}
+                          onPress={() => handleToggleLayerVisibility(layer.id)}
+                          hitSlop={4}
+                        >
+                          <Icon
+                            name={
+                              layer.isHidden
+                                ? 'eye-off-outline'
+                                : 'eye-outline'
+                            }
+                            size={15}
+                            color={layer.isHidden ? '#9CA3AF' : PURPLE_COLOR}
+                          />
+                        </Pressable>
+
+                        <Pressable
+                          style={styles.layerActionIconBtn}
+                          onPress={() => handleToggleLayerLock(layer.id)}
+                          hitSlop={4}
+                        >
+                          <Icon
+                            name={
+                              layer.isLocked
+                                ? 'lock-closed-outline'
+                                : 'lock-open-outline'
+                            }
+                            size={15}
+                            color={layer.isLocked ? '#D97706' : '#6B7280'}
+                          />
+                        </Pressable>
+
+                        <Pressable
+                          style={styles.layerActionIconBtn}
+                          onPress={() => handleDeleteLayer(layer.id)}
+                          hitSlop={4}
+                        >
+                          <Icon
+                            name="trash-outline"
+                            size={15}
+                            color={DELETE_COLOR}
+                          />
+                        </Pressable>
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* ================= LIGHT CANVAS-MATCHED WATERMARK MODAL ================= */}
+      <Modal
         visible={showWatermarkModal}
-        config={watermarkConfig}
-        onClose={() => setShowWatermarkModal(false)}
-        onChangeConfig={cfg => setWatermarkConfig(prev => ({ ...prev, ...cfg }))}
-        defaultLogoUri={logoUri}
-      />
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowWatermarkModal(false)}
+      >
+        <View style={styles.sheetBackdrop}>
+          <View style={styles.sheetBox}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.sheetHeader}>
+              <View style={styles.sheetTitleRow}>
+                <Icon
+                  name="color-fill-outline"
+                  size={20}
+                  color={PURPLE_COLOR}
+                />
+                <Text style={styles.sheetTitle}>Watermark</Text>
+              </View>
+
+              <Pressable
+                style={styles.sheetCloseBtn}
+                onPress={() => setShowWatermarkModal(false)}
+                hitSlop={10}
+              >
+                <Icon name="close" size={18} color={PURPLE_COLOR} />
+              </Pressable>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
+            >
+              <View style={styles.wmToggleCard}>
+                <Text style={styles.wmToggleLabel}>Enable Watermark</Text>
+                <Switch
+                  value={watermarkConfig.enabled}
+                  onValueChange={val =>
+                    setWatermarkConfig(prev => ({ ...prev, enabled: val }))
+                  }
+                  trackColor={{ false: '#CBD5E1', true: PURPLE_COLOR }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+
+              <Text style={styles.wmLightLabel}>Type</Text>
+              <View style={styles.chipRow}>
+                <Pressable
+                  onPress={() =>
+                    setWatermarkConfig(prev => ({ ...prev, type: 'text' }))
+                  }
+                  style={[
+                    styles.wmLightChip,
+                    watermarkConfig.type === 'text' && styles.wmLightChipActive,
+                  ]}
+                >
+                  <Icon
+                    name="text-outline"
+                    size={15}
+                    color={
+                      watermarkConfig.type === 'text' ? '#FFFFFF' : '#1F2937'
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.wmLightChipText,
+                      watermarkConfig.type === 'text' &&
+                      styles.wmLightChipTextActive,
+                    ]}
+                  >
+                    Text
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() =>
+                    setWatermarkConfig(prev => ({
+                      ...prev,
+                      type: 'image',
+                      imageUri: prev.imageUri ?? logoUri,
+                    }))
+                  }
+                  style={[
+                    styles.wmLightChip,
+                    watermarkConfig.type === 'image' && styles.wmLightChipActive,
+                  ]}
+                >
+                  <Icon
+                    name="image-outline"
+                    size={15}
+                    color={
+                      watermarkConfig.type === 'image' ? '#FFFFFF' : '#1F2937'
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.wmLightChipText,
+                      watermarkConfig.type === 'image' &&
+                      styles.wmLightChipTextActive,
+                    ]}
+                  >
+                    Image / Logo
+                  </Text>
+                </Pressable>
+              </View>
+
+              {watermarkConfig.type === 'text' ? (
+                <>
+                  <Text style={styles.wmLightLabel}>Watermark Text</Text>
+                  <TextInput
+                    value={watermarkConfig.text}
+                    onChangeText={val =>
+                      setWatermarkConfig(prev => ({ ...prev, text: val }))
+                    }
+                    placeholder={business?.businessName || APP_NAME}
+                    placeholderTextColor="#9CA3AF"
+                    style={styles.wmTextInput}
+                  />
+                </>
+              ) : (
+                <>
+                  <Text style={styles.wmLightLabel}>Watermark Image</Text>
+                  <View style={styles.chipRow}>
+                    {logoUri && (
+                      <Pressable
+                        onPress={() =>
+                          setWatermarkConfig(prev => ({
+                            ...prev,
+                            imageUri: logoUri,
+                          }))
+                        }
+                        style={[
+                          styles.wmLightChip,
+                          watermarkConfig.imageUri === logoUri &&
+                          styles.wmLightChipActive,
+                        ]}
+                      >
+                        <Icon
+                          name="business-outline"
+                          size={14}
+                          color={
+                            watermarkConfig.imageUri === logoUri
+                              ? '#FFFFFF'
+                              : '#1F2937'
+                          }
+                        />
+                        <Text
+                          style={[
+                            styles.wmLightChipText,
+                            watermarkConfig.imageUri === logoUri &&
+                            styles.wmLightChipTextActive,
+                          ]}
+                        >
+                          Business Logo
+                        </Text>
+                      </Pressable>
+                    )}
+
+                    <Pressable
+                      onPress={pickWatermarkImage}
+                      style={styles.wmLightChip}
+                    >
+                      <Icon
+                        name="images-outline"
+                        size={14}
+                        color={PURPLE_COLOR}
+                      />
+                      <Text style={styles.wmLightChipText}>
+                        Choose from Gallery
+                      </Text>
+                    </Pressable>
+                  </View>
+                </>
+              )}
+
+              <View style={styles.wmToggleCard}>
+                <Text style={styles.wmToggleLabel}>Repeat Across Canvas</Text>
+                <Switch
+                  value={watermarkConfig.isTiled}
+                  onValueChange={val =>
+                    setWatermarkConfig(prev => ({ ...prev, isTiled: val }))
+                  }
+                  trackColor={{ false: '#CBD5E1', true: PURPLE_COLOR }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+
+              {!watermarkConfig.isTiled && (
+                <>
+                  <Text style={styles.wmLightLabel}>Position</Text>
+                  <View style={styles.chipRow}>
+                    {WATERMARK_POSITIONS.map(pos => {
+                      const active = watermarkConfig.position === pos.key;
+                      return (
+                        <Pressable
+                          key={pos.key}
+                          onPress={() =>
+                            setWatermarkConfig(prev => ({
+                              ...prev,
+                              position: pos.key,
+                            }))
+                          }
+                          style={[
+                            styles.wmLightChip,
+                            active && styles.wmLightChipActive,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.wmLightChipText,
+                              active && styles.wmLightChipTextActive,
+                            ]}
+                          >
+                            {pos.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+
+              <Text style={styles.wmLightLabel}>Size & Rotation</Text>
+              <View style={styles.formatRow}>
+                <View
+                  style={[
+                    styles.stepperBox,
+                    { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' },
+                  ]}
+                >
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() =>
+                      setWatermarkConfig(prev => ({
+                        ...prev,
+                        fontSize: Math.max(10, (prev.fontSize ?? 18) - 2),
+                      }))
+                    }
+                  >
+                    <Icon name="remove" size={14} color="#1F2937" />
+                  </Pressable>
+                  <Text style={[styles.stepperValue, { color: '#1F2937' }]}>
+                    {watermarkConfig.fontSize ?? 18}px
+                  </Text>
+                  <Pressable
+                    style={styles.stepperBtn}
+                    onPress={() =>
+                      setWatermarkConfig(prev => ({
+                        ...prev,
+                        fontSize: Math.min(44, (prev.fontSize ?? 18) + 2),
+                      }))
+                    }
+                  >
+                    <Icon name="add" size={14} color="#1F2937" />
+                  </Pressable>
+                </View>
+
+                {[0, -18, -38, -45].map(deg => {
+                  const active = (watermarkConfig.rotation ?? -38) === deg;
+                  return (
+                    <Pressable
+                      key={deg}
+                      onPress={() =>
+                        setWatermarkConfig(prev => ({ ...prev, rotation: deg }))
+                      }
+                      style={[
+                        styles.wmLightChip,
+                        active && styles.wmLightChipActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.wmLightChipText,
+                          active && styles.wmLightChipTextActive,
+                        ]}
+                      >
+                        {deg}°
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {watermarkConfig.type === 'text' && (
+                <>
+                  <Text style={styles.wmLightLabel}>Color</Text>
+                  <View style={styles.colorPaletteGrid}>
+                    {WATERMARK_COLORS.map(c => {
+                      const isSel =
+                        (watermarkConfig.color ?? '#6B7280').toUpperCase() ===
+                        c.toUpperCase();
+                      return (
+                        <Pressable
+                          key={c}
+                          onPress={() =>
+                            setWatermarkConfig(prev => ({ ...prev, color: c }))
+                          }
+                          style={[
+                            styles.colorSwatch,
+                            { backgroundColor: c, borderColor: '#CBD5E1' },
+                            isSel && styles.colorSwatchSelected,
+                          ]}
+                        >
+                          {isSel && (
+                            <Icon
+                              name="checkmark"
+                              size={14}
+                              color={c === '#FFFFFF' ? '#111827' : '#FFFFFF'}
+                            />
+                          )}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+
+              <Text style={styles.wmLightLabel}>Opacity</Text>
+              <View style={styles.chipRow}>
+                {[0.15, 0.28, 0.45, 0.65, 0.9].map(op => {
+                  const active =
+                    Math.abs((watermarkConfig.opacity ?? 0.28) - op) < 0.05;
+                  return (
+                    <Pressable
+                      key={op}
+                      onPress={() =>
+                        setWatermarkConfig(prev => ({ ...prev, opacity: op }))
+                      }
+                      style={[
+                        styles.wmLightChip,
+                        active && styles.wmLightChipActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.wmLightChipText,
+                          active && styles.wmLightChipTextActive,
+                        ]}
+                      >
+                        {Math.round(op * 100)}%
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
+
+            <Pressable
+              style={styles.wmDoneBtn}
+              onPress={() => setShowWatermarkModal(false)}
+            >
+              <Text style={styles.wmDoneBtnText}>Done</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       {/* Drafts Modal */}
       <DraftsListModal
@@ -3585,7 +6271,9 @@ export default function CreateScreen({
         visible={showSubscriptionModal}
         onClose={() => setShowSubscriptionModal(false)}
         initialReason="limit_reached"
-        onSubscribed={status => setIsSubscribedUser(Boolean(status?.isSubscribed))}
+        onSubscribed={status =>
+          setIsSubscribedUser(Boolean(status?.isSubscribed))
+        }
       />
     </View>
   );

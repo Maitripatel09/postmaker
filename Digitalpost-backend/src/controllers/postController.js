@@ -43,11 +43,8 @@ function validId(id) {
 }
 
 function getUserId(req) {
-  return (
-    req.params.userId ||
-    req.query.userId ||
-    (req.body && req.body.userId)
-  );
+  const raw = req.user && (req.user.id || req.user._id);
+  return raw ? String(raw) : '';
 }
 
 function validUserId(userId) {
@@ -73,7 +70,7 @@ exports.listPosts = async (req, res) => {
     if (req.query.status) filter.status = req.query.status;
 
     const posts = await Post.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ updatedAt: -1, createdAt: -1 })
       .lean();
 
     return res.status(200).json({
@@ -146,10 +143,7 @@ exports.createPost = async (req, res) => {
     const data = cleanPayload(req.body || {});
 
     if (typeof data.title !== 'string' || !data.title.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: 'title is required',
-      });
+      data.title = 'Untitled post';
     }
 
     const post = await Post.create({
@@ -203,10 +197,7 @@ exports.updatePost = async (req, res) => {
     const data = cleanPayload(req.body || {});
 
     if (data.title !== undefined && !data.title) {
-      return res.status(400).json({
-        success: false,
-        message: 'title cannot be empty',
-      });
+      data.title = 'Untitled post';
     }
 
     const post = await Post.findOneAndUpdate(

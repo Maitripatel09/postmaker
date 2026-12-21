@@ -120,11 +120,13 @@ import { setupNotificationListeners } from './utils/notifications';
 
 import DashboardScreen from './Home/DashboardScreen';
 import CustomPostScreen from './CustomPost/CustomPostScreen';
+import SavePostScreen from './SavePost/SavePostScreen';
 import ProfileScreen from './Profile/ProfileScreen';
 
 export type BottomTabParamList = {
   Home: undefined;
   CustomPost: undefined;
+  SavePost: undefined;
   Profile: undefined;
 };
 
@@ -136,6 +138,7 @@ const TAB_ICONS: Record<
 > = {
   Home: { focused: 'home', unfocused: 'home-outline' },
   CustomPost: { focused: 'create', unfocused: 'create-outline' },
+  SavePost: { focused: 'images', unfocused: 'images-outline' },
   Profile: { focused: 'person-circle', unfocused: 'person-circle-outline' },
 };
 
@@ -215,6 +218,12 @@ export default function BottomTabNavigator() {
         name="CustomPost"
         component={CustomPostScreen}
         options={{ tabBarLabel: 'Custom Post' }}
+      />
+
+      <Tab.Screen
+        name="SavePost"
+        component={SavePostScreen}
+        options={{ tabBarLabel: 'Save Post' }}
       />
 
       <Tab.Screen

@@ -45,9 +45,9 @@ import CreateScreen, {
 import {
   getStoredSelectedLanguages,
   setStoredSelectedLanguages,
-  setPreferredAppLanguage,
   languageNameToCode,
 } from '../Home/templateApi';
+import { useTranslation } from '../i18n/LanguageContext';
 
 import {
   getBusinesses,
@@ -924,6 +924,7 @@ export default function ProfileScreen() {
 
   const [profileName, setProfileName] = useState('Digital Content User');
   const [profileEmail, setProfileEmail] = useState('');
+  const { setLanguage: setAppLanguage } = useTranslation();
   const [profileLoading, setProfileLoading] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -1275,7 +1276,7 @@ export default function ProfileScreen() {
       setStoredSelectedLanguages(next);
       const primaryChoice = removing ? next[next.length - 1] : item;
       if (primaryChoice) {
-        setPreferredAppLanguage(languageNameToCode(primaryChoice));
+        setAppLanguage(languageNameToCode(primaryChoice));
       }
 
       return next;
@@ -1487,7 +1488,7 @@ export default function ProfileScreen() {
           ? [...previous, savedToBackend]
           : previous.map((item, i) => i === index ? savedToBackend : item);
 
-        AsyncStorage.setItem(userStorageKey, JSON.stringify(updated)).catch(error => {
+        AsyncStorage.setItem(userStorageKey, JSON.stringify(updated)).catch((error: any) => {
           console.warn('Unable to save business cache:', error);
         });
 
@@ -2176,15 +2177,6 @@ export default function ProfileScreen() {
             badge={subStatus?.isSubscribed ? 'MEMBER' : 'UPGRADE'}
             badgeColor={subStatus?.isSubscribed ? '#DEF7EC' : '#EDE9FE'}
             onPress={() => setShowSubscription(true)}
-          />
-
-          <Separator />
-
-          <MenuItem
-            icon="download-outline"
-            title="Downloaded Posts"
-            subtitle="View your saved downloads"
-            onPress={() => openSection('downloads')}
           />
 
           <Separator />

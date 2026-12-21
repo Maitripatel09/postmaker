@@ -25,6 +25,8 @@ import { useTheme, type ThemeColors } from '../theme/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getUser } from '../api/auth';
+import { getBusinesses } from '../api/business';
+import { verifyBusinessAccount } from '../utils/businessGate';
 
 import CreateScreen, { type ToolType } from './CreateScreen';
 import UpcomingScreen from './UpcomingPosts';
@@ -74,23 +76,36 @@ const SLIDE_GAP = 12;
 
 const PURPLE = '#7C3AED';
 const BUSINESS_EMOJI = '💼';
-const BUSINESS_FALLBACK_TITLE = 'Business';
+const BUSINESS_FALLBACK_TITLE = 'Business Category';
+const GENERAL_BUSINESS_TITLE = 'Business';
 const INSPIRATION_EMOJI = '🎨';
 const INSPIRATION_TITLE = 'Inspiring Posters & Videos';
 const INSPIRATION_CATEGORY = 'inspiring' as const;
-const FILTER_PAGE_SIZE = 12;
 
-// DashboardScreen.tsx is in src/Home, so this resolves to:
-// D:\\InnovateIQ\\src\\Image\\iiqt.png
 const BRAND_LOGO = require('../Image/iiqt.png');
 
-// 👇 Dashboard par pratyek section ma ketla templates dekhava (max)
 const HOME_SECTION_LIMIT = 6;
+const HOME_BUSINESS_SECTION_LIMIT = 9;
 const HOME_UPCOMING_EVENT_LIMIT = 3;
 
 const VIDEO_EXTENSION_REGEX = /\.(mp4|mov|m4v|webm)(\?|#|$)/i;
 
-function getRemoteImageUri(background: Template['background'] | null | undefined): string | null {
+const BUSINESS_SUB_FILTERS = [
+  'All',
+  'Promotion',
+  'Offers & Sale',
+  'Hiring',
+  'Coming Soon',
+  'Grand Opening',
+  'Thank You',
+  'Services',
+] as const;
+
+type BusinessSubFilter = (typeof BUSINESS_SUB_FILTERS)[number];
+
+function getRemoteImageUri(
+  background: Template['background'] | null | undefined,
+): string | null {
   if (
     background &&
     typeof background === 'object' &&
@@ -103,7 +118,6 @@ function getRemoteImageUri(background: Template['background'] | null | undefined
   return null;
 }
 
-// Festival cards should only show templates that have an actual image background.
 function hasRenderableTemplateBackground(template: Template): boolean {
   const background = template?.background;
   return (
@@ -112,7 +126,6 @@ function hasRenderableTemplateBackground(template: Template): boolean {
   );
 }
 
-// Template video chhe ke nahi: mediaType/type field, athva URI ma video extension
 function isVideoTemplate(template: Template): boolean {
   const raw = template as unknown as { mediaType?: unknown; type?: unknown };
   if (raw.mediaType === 'video' || raw.type === 'video') {
@@ -122,12 +135,10 @@ function isVideoTemplate(template: Template): boolean {
   return uri !== null && VIDEO_EXTENSION_REGEX.test(uri);
 }
 
-// Category text ne compare karva mate normalize karvu (trim + lowercase)
 function normalizeCategoryText(value: unknown): string {
   return String(value ?? '').trim().toLowerCase();
 }
 
-// Profile user object mathi business category kaadhvi, ghana possible key names par check karvu
 function extractBusinessCategory(user: any): string {
   const raw =
     user?.businessCategory ??
@@ -147,41 +158,131 @@ function extractBusinessCategory(user: any): string {
   return '';
 }
 
-// ==============================
-// BANNER SLIDES
-// ==============================
+function matchesOfferTemplate(t: Template): boolean {
+  const s = getTemplateSearchText(t);
+  return (
+    s.includes('offer') ||
+    s.includes('sale') ||
+    s.includes('discount') ||
+    s.includes('promo') ||
+    s.includes('deal') ||
+    s.includes('flat') ||
+    s.includes('cashback')
+  );
+}
 
-const SLIDES = [
+function matchesComingSoonTemplate(t: Template): boolean {
+  const s = getTemplateSearchText(t);
+  return (
+    s.includes('coming soon') ||
+    s.includes('launch') ||
+    s.includes('opening') ||
+    s.includes('announcement') ||
+    s.includes('stay tuned')
+  );
+}
+
+function matchesHiringTemplate(t: Template): boolean {
+  const s = getTemplateSearchText(t);
+  return (
+    s.includes('hiring') ||
+    s.includes('vacancy') ||
+    s.includes('recruit') ||
+    s.includes('job') ||
+    s.includes('career') ||
+    s.includes('interview')
+  );
+}
+
+function matchesGeneralBusinessTemplate(t: Template): boolean {
+  const s = getTemplateSearchText(t);
+  const cat = normalizeCategoryText(t.category);
+  return (
+    cat === 'business' ||
+    cat === 'marketing' ||
+    cat === 'promotion' ||
+    cat === 'corporate' ||
+    s.includes('business') ||
+    s.includes('marketing') ||
+    s.includes('promotion') ||
+    s.includes('brand') ||
+    s.includes('service') ||
+    s.includes('product') ||
+    s.includes('corporate') ||
+    s.includes('company') ||
+    s.includes('shop') ||
+    s.includes('store') ||
+    s.includes('thank you') ||
+    s.includes('feedback') ||
+    s.includes('booking') ||
+    s.includes('contact') ||
+    matchesOfferTemplate(t) ||
+    matchesComingSoonTemplate(t) ||
+    matchesHiringTemplate(t)
+  );
+}
+
+function matchesBusinessSubFilter(
+  t: Template,
+  filter: BusinessSubFilter,
+): boolean {
+  if (filter === 'All') return true;
+  const s = getTemplateSearchText(t);
+  switch (filter) {
+    case 'Promotion':
+      return (
+        s.includes('promo') ||
+        s.includes('marketing') ||
+        s.includes('brand') ||
+        s.includes('business')
+      );
+    case 'Offers & Sale':
+      return matchesOfferTemplate(t);
+    case 'Hiring':
+      return matchesHiringTemplate(t);
+    case 'Coming Soon':
+      return matchesComingSoonTemplate(t);
+    case 'Grand Opening':
+      return (
+        s.includes('grand opening') ||
+        s.includes('inauguration') ||
+        s.includes('now open') ||
+        s.includes('opening')
+      );
+    case 'Thank You':
+      return (
+        s.includes('thank you') ||
+        s.includes('thanks') ||
+        s.includes('feedback') ||
+        s.includes('review')
+      );
+    case 'Services':
+      return (
+        s.includes('service') ||
+        s.includes('consult') ||
+        s.includes('agency') ||
+        s.includes('booking') ||
+        s.includes('contact')
+      );
+    default:
+      return true;
+  }
+}
+
+const BANNER_SLIDES = [
   {
-    id: '1',
-    image:
-      'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=85',
+    id: 'emerald-green',
+    image: require('../Image/big_festivals_offers_emerald_green.jpg'),
   },
   {
-    id: '2',
-    image:
-      'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=85',
+    id: 'royal-blue',
+    image: require('../Image/big_festivals_offers_royal_blue.jpg'),
   },
   {
-    id: '3',
-    image:
-      'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: '4',
-    image:
-      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: '5',
-    image:
-      'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=85',
+    id: 'festivals-offers',
+    image: require('../Image/big_festivals_offers.jpg'),
   },
 ];
-
-// ==============================
-// CREATE OPTIONS
-// ==============================
 
 const CREATE_OPTIONS: {
   type: ToolType;
@@ -227,10 +328,6 @@ const CREATE_OPTIONS: {
     },
   ];
 
-// ==============================
-// STYLES
-// ==============================
-
 function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
   return StyleSheet.create({
     screen: {
@@ -248,7 +345,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
     },
 
     scrollContent: {
-      // Tab bar height keeps the last row above the bottom tabs
       paddingBottom: tabBarHeight + 24,
     },
 
@@ -275,7 +371,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       marginRight: 8,
     },
 
-    // Keep the logo visible and prevent the title from shrinking it.
     brandLogo: {
       width: 44,
       height: 44,
@@ -369,8 +464,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       textAlign: 'center',
     },
 
-    // Banner
-
     banner: {
       width: CONTENT_WIDTH,
       height: 216,
@@ -426,8 +519,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       backgroundColor: PURPLE,
     },
 
-    // Sections
-
     sectionBlock: {
       marginTop: 22,
     },
@@ -477,8 +568,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       fontWeight: '700',
     },
 
-    // Today's Post
-
     todayListContainer: {
       marginHorizontal: -20,
     },
@@ -489,43 +578,47 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
     },
 
     todayCard: {
-      width: 110,
+      width: 112,
+      borderRadius: 14,
+      backgroundColor: c.card,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 3,
     },
 
     todayImageBox: {
       width: '100%',
       aspectRatio: 1,
-      borderRadius: 12,
+      borderRadius: 14,
       overflow: 'hidden',
       backgroundColor: c.iconBg,
     },
-
-    todayName: {
-      color: c.text,
-      fontSize: 11,
-      fontWeight: '700',
-      marginTop: 6,
-      textAlign: 'center',
-    },
-
-    // Template Grid
 
     templateGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'flex-start',
-      columnGap: 7,
-      rowGap: 14,
+      columnGap: 8,
+      rowGap: 10,
     },
 
     templateCard: {
       width: '31.5%',
+      borderRadius: 14,
+      backgroundColor: c.card,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 3,
     },
 
     templateImageBox: {
       width: '100%',
       aspectRatio: 1,
-      borderRadius: 10,
+      borderRadius: 14,
       overflow: 'hidden',
       backgroundColor: c.iconBg,
     },
@@ -598,73 +691,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       marginBottom: 12,
     },
 
-    aiBannerButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      backgroundColor: '#F5F3FF',
-      borderWidth: 1,
-      borderColor: '#DDD6FE',
-      borderRadius: 14,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      marginBottom: 14,
-    },
-
-    aiBannerLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-      flex: 1,
-    },
-
-    aiBannerIcon: {
-      width: 34,
-      height: 34,
-      borderRadius: 10,
-      backgroundColor: PURPLE,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-
-    aiBannerTitle: {
-      fontSize: 13,
-      fontWeight: '800',
-      color: '#4C1D95',
-    },
-
-    aiBannerSub: {
-      fontSize: 11,
-      color: '#6D28D9',
-      marginTop: 1,
-    },
-
-    stateCard: {
-      borderRadius: 14,
-      backgroundColor: c.iconBg,
-      padding: 16,
-      alignItems: 'center',
-      gap: 8,
-    },
-
-    stateButton: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 16,
-      backgroundColor: PURPLE,
-    },
-
-    stateButtonText: {
-      color: '#FFFFFF',
-      fontSize: 12,
-      fontWeight: '800',
-    },
-
-    loadMoreRow: {
-      alignItems: 'center',
-      marginTop: 14,
-    },
-
     fillerBox: {
       width: '100%',
       aspectRatio: 1,
@@ -672,11 +698,10 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       backgroundColor: c.iconBg,
     },
 
-    templateName: {
-      color: c.text,
-      fontSize: 11,
-      fontWeight: '700',
-      marginTop: 6,
+    loadMoreRow: {
+      alignItems: 'center',
+      marginTop: 14,
+      gap: 6,
     },
 
     emptyText: {
@@ -684,8 +709,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       fontSize: 12,
       paddingVertical: 10,
     },
-
-    // View All Page
 
     categoryHeader: {
       flexDirection: 'row',
@@ -717,12 +740,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
       color: c.text,
     },
 
-    categoryCount: {
-      fontSize: 11,
-      color: c.subText,
-      marginTop: 3,
-    },
-
     categorySearch: {
       marginHorizontal: 20,
       marginTop: 16,
@@ -731,7 +748,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
 
     categoryContent: {
       paddingHorizontal: 20,
-      // Tab bar height keeps the last row of the View All page visible
       paddingBottom: tabBarHeight + 24,
     },
 
@@ -750,10 +766,6 @@ function createStyles(c: ThemeColors, topInset: number, tabBarHeight: number) {
   });
 }
 
-// ==============================
-// DASHBOARD SCREEN
-// ==============================
-
 export default function DashboardScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -764,10 +776,6 @@ export default function DashboardScreen({ navigation }: Props) {
     [colors, insets.top, tabBarHeight],
   );
 
-  // ==============================
-  // STATES
-  // ==============================
-
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState<AppLanguage>('en');
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -775,54 +783,62 @@ export default function DashboardScreen({ navigation }: Props) {
   const [templateLoadError, setTemplateLoadError] = useState('');
   const [profileName, setProfileName] = useState('DigitalPost User');
   const [businessCategory, setBusinessCategory] = useState('');
+  const [businessName, setBusinessName] = useState('');
 
+  const [todayCalendarEvents, setTodayCalendarEvents] = useState<
+    TodayCalendarEvent[]
+  >([]);
+  const [allUpcomingFestivals, setAllUpcomingFestivals] = useState<Festival[]>(
+    [],
+  );
   const [activeSlide, setActiveSlide] = useState(0);
-
-  const [todayCalendarEvents, setTodayCalendarEvents] = useState<TodayCalendarEvent[]>([]);
-  const [allUpcomingFestivals, setAllUpcomingFestivals] = useState<Festival[]>([]);
   const [upcomingLoading, setUpcomingLoading] = useState(true);
   const [upcomingError, setUpcomingError] = useState('');
-  const [backendTodayTemplates, setBackendTodayTemplates] = useState<Template[]>([]);
+  const [backendTodayTemplates, setBackendTodayTemplates] = useState<
+    Template[]
+  >([]);
 
   const [createType, setCreateType] = useState<ToolType | null>(null);
   const [activeTemplate, setActiveTemplate] = useState<Template | null>(null);
-
   const [showUpcoming, setShowUpcoming] = useState(false);
 
-  // Template detail: kaya list ma thi khulyu ane kaya index par chhe
   const [detailList, setDetailList] = useState<Template[]>([]);
   const [detailIndex, setDetailIndex] = useState(0);
   const [detailFromInspiring, setDetailFromInspiring] = useState(false);
 
-  // View All section state
+  // View All states
   const [selectedCategory, setSelectedCategory] = useState<SectionKey | null>(
     null,
   );
   const [selectedFestival, setSelectedFestival] = useState<Festival | null>(
     null,
   );
-  // Business section na badha templates View All ma batave
   const [showBusinessCategory, setShowBusinessCategory] = useState(false);
+  const [showGeneralBusinessAll, setShowGeneralBusinessAll] = useState(false);
+  const [businessSubFilter, setBusinessSubFilter] =
+    useState<BusinessSubFilter>('All');
+
   const [categorySearch, setCategorySearch] = useState('');
-  // Inspiration sub-category, media filter & pagination
-  const [inspirationSubCategory, setInspirationSubCategory] = useState<
-    InspirationFilterCategory
-  >('All');
+  const [inspirationSubCategory, setInspirationSubCategory] =
+    useState<InspirationFilterCategory>('All');
   const [inspirationMediaFilter, setInspirationMediaFilter] =
     useState<InspiringMediaFilter>('all');
-  const [homeInspirationCategory, setHomeInspirationCategory] = useState<
-    InspirationFilterCategory
-  >('All');
-  const [homeInspirationMedia, setHomeInspirationMedia] =
-    useState<InspiringMediaFilter>('all');
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [categoryPage, setCategoryPage] = useState(1);
+  const [failedTemplateIds, setFailedTemplateIds] = useState<
+    Record<string, boolean>
+  >({});
 
-  const bannerRef = useRef<FlatList<(typeof SLIDES)[number]>>(null);
+  const markTemplateFailed = useCallback((id: string) => {
+    setFailedTemplateIds(prev => (prev[id] ? prev : { ...prev, [id]: true }));
+  }, []);
+
+  const loadingMoreRef = useRef(false);
+  const bannerRef = useRef<FlatList<(typeof BANNER_SLIDES)[number]>>(null);
   const slideIndexRef = useRef(0);
   const mountedRef = useRef(true);
   const loadedLanguageRef = useRef<AppLanguage | null>(null);
 
-  // Screen mount vakhte ni tarikh (festival calculation mate)
   const now = useMemo(() => new Date(), []);
 
   const loadDashboardData = useCallback(
@@ -849,17 +865,12 @@ export default function DashboardScreen({ navigation }: Props) {
         fetchTodayFestivalTemplates(targetLang),
       ]);
 
-      if (!mountedRef.current) {
-        return;
-      }
+      if (!mountedRef.current) return;
 
       if (templatesRes.status === 'fulfilled' && Array.isArray(templatesRes.value)) {
         setTemplates(templatesRes.value);
         setTemplateLoadError('');
       } else {
-        const errReason =
-          templatesRes.status === 'rejected' ? templatesRes.reason : null;
-        console.warn('[Dashboard] Failed to fetch templates from backend:', errReason);
         setTemplates([]);
         setTemplateLoadError(
           'Unable to load templates from the backend. Check your internet connection and server.',
@@ -941,25 +952,40 @@ export default function DashboardScreen({ navigation }: Props) {
     const loadProfile = async () => {
       try {
         const response = await getUser();
-
         const user =
           response?.user ??
           response?.data?.user ??
           response?.data ??
           response;
 
-        // Debug: user object ma kaya keys chhe te Metro logs ma jojo
-        if (__DEV__) {
-          console.log('[Dashboard] profile keys:', Object.keys(user ?? {}));
-          console.log('[Dashboard] businessCategory raw:', user?.businessCategory);
-        }
-
         if (mounted && user?.name) {
           setProfileName(user.name);
         }
 
         if (mounted) {
-          setBusinessCategory(extractBusinessCategory(user));
+          let resolvedName = String(
+            user?.businessName || user?.business_name || '',
+          ).trim();
+          let resolvedCat = extractBusinessCategory(user);
+          const uid = String(user?._id || user?.id || '').trim();
+          if (uid) {
+            try {
+              const businesses = await getBusinesses(uid);
+              const activeBiz = Array.isArray(businesses) ? businesses[0] : null;
+              if (activeBiz) {
+                if (activeBiz.businessName) {
+                  resolvedName = String(activeBiz.businessName).trim();
+                }
+                if (activeBiz.category) {
+                  resolvedCat = String(activeBiz.category).trim();
+                }
+              }
+            } catch {
+              // Keep user-level fallback
+            }
+          }
+          setBusinessName(resolvedName);
+          setBusinessCategory(resolvedCat);
         }
       } catch (error: any) {
         console.log('Could not load profile:', error?.message);
@@ -973,29 +999,21 @@ export default function DashboardScreen({ navigation }: Props) {
     };
   }, []);
 
-  // ==============================
-  // AUTO BANNER SLIDER
-  // ==============================
+  useFocusEffect(
+    useCallback(() => {
+      const timer = setInterval(() => {
+        const next = (slideIndexRef.current + 1) % BANNER_SLIDES.length;
+        slideIndexRef.current = next;
+        setActiveSlide(next);
+        bannerRef.current?.scrollToIndex({
+          index: next,
+          animated: true,
+        });
+      }, 3500);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const next = (slideIndexRef.current + 1) % SLIDES.length;
-
-      slideIndexRef.current = next;
-      setActiveSlide(next);
-
-      bannerRef.current?.scrollToIndex({
-        index: next,
-        animated: true,
-      });
-    }, 3500);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  // ==============================
-  // NAVIGATION FUNCTIONS
-  // ==============================
+      return () => clearInterval(timer);
+    }, []),
+  );
 
   const openProfile = () => {
     navigation.navigate('Profile' as never);
@@ -1007,14 +1025,16 @@ export default function DashboardScreen({ navigation }: Props) {
     setSelectedCategory(null);
     setSelectedFestival(null);
     setShowBusinessCategory(false);
+    setShowGeneralBusinessAll(false);
   };
 
-  // Template par click: detail page khule, list ma aa template ni position set thay
-  const openTemplate = (
+  const openTemplate = async (
     template: Template,
     list: Template[] = [template],
     fromInspiring = false,
   ) => {
+    const allowed = await verifyBusinessAccount(navigation);
+    if (!allowed) return;
     const safeList = list.some(item => item.id === template.id)
       ? list
       : [template];
@@ -1032,7 +1052,6 @@ export default function DashboardScreen({ navigation }: Props) {
     setDetailFromInspiring(false);
   };
 
-  // Use Template: detail band karo ane CreateScreen khulo
   const startCreateWithTemplate = (template: Template) => {
     closeDetail();
     setActiveTemplate(template);
@@ -1045,8 +1064,10 @@ export default function DashboardScreen({ navigation }: Props) {
     setCategorySearch('');
     setInspirationSubCategory('All');
     setInspirationMediaFilter('all');
+    setBusinessSubFilter('All');
     setCategoryPage(1);
     setShowBusinessCategory(false);
+    setShowGeneralBusinessAll(false);
     setSelectedFestival(festival ?? null);
     setSelectedCategory(category);
   };
@@ -1055,25 +1076,37 @@ export default function DashboardScreen({ navigation }: Props) {
     setCategorySearch('');
     setInspirationSubCategory('All');
     setInspirationMediaFilter('all');
+    setBusinessSubFilter('All');
     setCategoryPage(1);
     setSelectedCategory(null);
     setSelectedFestival(null);
+    setShowGeneralBusinessAll(false);
     setShowBusinessCategory(true);
+  };
+
+  const openGeneralBusinessAll = () => {
+    setCategorySearch('');
+    setInspirationSubCategory('All');
+    setInspirationMediaFilter('all');
+    setBusinessSubFilter('All');
+    setCategoryPage(1);
+    setSelectedCategory(null);
+    setSelectedFestival(null);
+    setShowBusinessCategory(false);
+    setShowGeneralBusinessAll(true);
   };
 
   const closeCategory = () => {
     setSelectedCategory(null);
     setSelectedFestival(null);
     setShowBusinessCategory(false);
+    setShowGeneralBusinessAll(false);
     setCategorySearch('');
     setInspirationSubCategory('All');
     setInspirationMediaFilter('all');
+    setBusinessSubFilter('All');
     setCategoryPage(1);
   };
-
-  // ==============================
-  // SEARCH
-  // ==============================
 
   const searchTerm = query.trim().toLowerCase();
 
@@ -1086,10 +1119,6 @@ export default function DashboardScreen({ navigation }: Props) {
     [templates, searchTerm],
   );
 
-  // ==============================
-  // DATA
-  // ==============================
-
   const todayFestival: Festival | null = useMemo(
     () =>
       selectTodayFestivalFromUpcoming(
@@ -1100,8 +1129,6 @@ export default function DashboardScreen({ navigation }: Props) {
     [allUpcomingFestivals, todayCalendarEvents, now],
   );
 
-  // Dashboard par hamesha fakt nearest 3 unique upcoming festivals j batavvana.
-  // Full festival list allUpcomingFestivals ma rahe chhe, etle Upcoming Posts page par asar nahi pade.
   const upcomingFestivals: Festival[] = useMemo(
     () =>
       selectNextUniqueUpcomingFestivals(
@@ -1112,11 +1139,9 @@ export default function DashboardScreen({ navigation }: Props) {
     [allUpcomingFestivals, now],
   );
 
-  // Today's Post: fakt aaj na festival na templates. Festival na hoy to kai pan nahi batave.
+  // 1. TODAY'S POST
   const todayTemplates: Template[] = useMemo(() => {
-    if (!todayFestival) {
-      return [];
-    }
+    if (!todayFestival) return [];
 
     const byId = new Map<string, Template>();
     const apiTodayMatches = [
@@ -1140,9 +1165,7 @@ export default function DashboardScreen({ navigation }: Props) {
     return Array.from(byId.values());
   }, [backendTodayTemplates, todayFestival, searchedTemplates, searchTerm]);
 
-  // Business templates:
-  // 1) profile ni business category sathi match thata templates
-  // 2) category na malti hoy to 'business' category na templates (fallback)
+  // 3. USER'S BUSINESS CATEGORY
   const businessCategoryTemplates: Template[] = useMemo(() => {
     const term = normalizeCategoryText(businessCategory);
 
@@ -1150,7 +1173,8 @@ export default function DashboardScreen({ navigation }: Props) {
       const matched = searchedTemplates.filter(template => {
         const category = normalizeCategoryText(template.category);
         return (
-          category === term || getTemplateSearchText(template).includes(term)
+          (category === term || getTemplateSearchText(template).includes(term)) &&
+          (hasRenderableTemplateBackground(template) || isVideoTemplate(template))
         );
       });
       if (matched.length > 0) {
@@ -1159,14 +1183,16 @@ export default function DashboardScreen({ navigation }: Props) {
     }
 
     return searchedTemplates.filter(
-      template => normalizeCategoryText(template.category) === 'business',
+      template =>
+        normalizeCategoryText(template.category) === 'business' &&
+        (hasRenderableTemplateBackground(template) || isVideoTemplate(template)),
     );
   }, [businessCategory, searchedTemplates]);
 
-  // Business section ni heading: category nu naam, na male to "Business"
-  const businessTitle = businessCategory || BUSINESS_FALLBACK_TITLE;
+  const businessCategoryHeading =
+    businessCategory || businessName || BUSINESS_FALLBACK_TITLE;
 
-  // Inspiration pool: section key + sub-category matched templates (e.g. Good Morning, Devotional, Motivation, etc.)
+  // 4. INSPIRING POSTERS & VIDEOS
   const inspirationPool: Template[] = useMemo(() => {
     const byId = new Map<string, Template>();
     const fromSection = getSectionTemplates(
@@ -1187,7 +1213,6 @@ export default function DashboardScreen({ navigation }: Props) {
     return Array.from(byId.values());
   }, [searchedTemplates, businessCategory]);
 
-  // Post & Templates section: image ane video bane, tabs vagar ek j grid ma
   const inspirationTemplates: Template[] = useMemo(
     () =>
       inspirationPool.filter(
@@ -1197,10 +1222,37 @@ export default function DashboardScreen({ navigation }: Props) {
     [inspirationPool],
   );
 
-  // View All data: business selected hoy to ene j, nahi to section mujab
+  // 5. BUSINESS (Includes Offers, Coming Soon, Hiring, Promotions, Services, Opening, Thank You — NO separate sections)
+  const generalBusinessTemplates: Template[] = useMemo(() => {
+    const matched = searchedTemplates.filter(
+      t =>
+        (hasRenderableTemplateBackground(t) || isVideoTemplate(t)) &&
+        matchesGeneralBusinessTemplate(t),
+    );
+    if (matched.length > 0) {
+      return matched;
+    }
+    return searchedTemplates.filter(
+      t => hasRenderableTemplateBackground(t) || isVideoTemplate(t),
+    );
+  }, [searchedTemplates]);
+
+  // View All data
   const allSelectedTemplates: Template[] = useMemo(() => {
     if (showBusinessCategory) {
       return businessCategoryTemplates;
+    }
+    if (showGeneralBusinessAll) {
+      const matched = templates.filter(
+        t =>
+          (hasRenderableTemplateBackground(t) || isVideoTemplate(t)) &&
+          matchesGeneralBusinessTemplate(t),
+      );
+      return matched.length > 0
+        ? matched
+        : templates.filter(
+          t => hasRenderableTemplateBackground(t) || isVideoTemplate(t),
+        );
     }
     if (!selectedCategory) {
       return [];
@@ -1226,6 +1278,7 @@ export default function DashboardScreen({ navigation }: Props) {
   }, [
     showBusinessCategory,
     businessCategoryTemplates,
+    showGeneralBusinessAll,
     selectedCategory,
     selectedFestival,
     templates,
@@ -1238,7 +1291,8 @@ export default function DashboardScreen({ navigation }: Props) {
         if (
           selectedCategory === INSPIRATION_CATEGORY &&
           !showBusinessCategory &&
-          !selectedFestival
+          !selectedFestival &&
+          !showGeneralBusinessAll
         ) {
           if (!matchesInspirationFilterCategory(template, inspirationSubCategory)) {
             return false;
@@ -1251,6 +1305,11 @@ export default function DashboardScreen({ navigation }: Props) {
             return false;
           }
         }
+        if (showGeneralBusinessAll) {
+          if (!matchesBusinessSubFilter(template, businessSubFilter)) {
+            return false;
+          }
+        }
         const term = categorySearch.trim().toLowerCase();
         return !term || getTemplateSearchText(template).includes(term);
       }),
@@ -1259,23 +1318,35 @@ export default function DashboardScreen({ navigation }: Props) {
       selectedCategory,
       showBusinessCategory,
       selectedFestival,
+      showGeneralBusinessAll,
       inspirationSubCategory,
       inspirationMediaFilter,
+      businessSubFilter,
       categorySearch,
     ],
   );
 
+  const FILTER_PAGE_SIZE = 12;
   const pagedCategoryTemplates = useMemo(
     () => filteredCategoryTemplates.slice(0, categoryPage * FILTER_PAGE_SIZE),
     [filteredCategoryTemplates, categoryPage],
   );
 
-  // ==============================
-  // TEMPLATE CARD
-  // ==============================
-
   const renderTemplateCard = (template: Template, list: Template[]) => {
     const remoteUri = getRemoteImageUri(template.background);
+    const hasLocalImage =
+      template.background && typeof template.background === 'number';
+    const videoItem = isVideoTemplate(template);
+
+    if (
+      failedTemplateIds[template.id] ||
+      (!remoteUri && !hasLocalImage && !videoItem)
+    ) {
+      return null;
+    }
+
+    const isVideoFile = remoteUri !== null && VIDEO_EXTENSION_REGEX.test(remoteUri);
+    const posterUri = remoteUri && !isVideoFile ? remoteUri : null;
 
     return (
       <Pressable
@@ -1289,30 +1360,37 @@ export default function DashboardScreen({ navigation }: Props) {
         accessibilityLabel={`Use template ${template.title}`}
       >
         <View style={styles.templateImageBox}>
-          {remoteUri ? (
+          {posterUri ? (
             <FastImage
               source={{
-                uri: remoteUri,
+                uri: posterUri,
                 priority: 'normal',
                 cache: 'immutable',
               }}
               style={styles.templateImage}
               objectFit="cover"
+              onError={() => markTemplateFailed(template.id)}
             />
-          ) : template.background && typeof template.background === 'number' ? (
+          ) : hasLocalImage ? (
             <Image
               source={template.background}
               style={styles.templateImage}
               resizeMode="cover"
             />
+          ) : videoItem ? (
+            <View style={styles.videoPlaceholder}>
+              <Icon name="play" size={26} color="#FFFFFF" />
+            </View>
           ) : (
             <View style={styles.fillerBox} />
           )}
-        </View>
 
-        <Text style={styles.templateName} numberOfLines={1}>
-          {template.title}
-        </Text>
+          {videoItem && posterUri && (
+            <View style={styles.videoPlayBadge}>
+              <Icon name="play" size={13} color="#FFFFFF" />
+            </View>
+          )}
+        </View>
       </Pressable>
     );
   };
@@ -1323,17 +1401,20 @@ export default function DashboardScreen({ navigation }: Props) {
     </View>
   );
 
-  // ==============================
-  // POST & TEMPLATES TILE
-  // Upar na templates jevi j look; video file hoy ane poster na hoy tyare dark placeholder
-  // ==============================
-
   const renderInspirationTile = (template: Template, list: Template[]) => {
     const remoteUri = getRemoteImageUri(template.background);
+    const hasLocalImage =
+      template.background && typeof template.background === 'number';
     const isVideoFile = remoteUri !== null && VIDEO_EXTENSION_REGEX.test(remoteUri);
     const posterUri = remoteUri && !isVideoFile ? remoteUri : null;
-
     const isVideoItem = isVideoFile || template.mediaType === 'video';
+
+    if (
+      failedTemplateIds[template.id] ||
+      (!posterUri && !hasLocalImage && !isVideoItem)
+    ) {
+      return null;
+    }
 
     return (
       <Pressable
@@ -1356,8 +1437,9 @@ export default function DashboardScreen({ navigation }: Props) {
               }}
               style={styles.templateImage}
               objectFit="cover"
+              onError={() => markTemplateFailed(template.id)}
             />
-          ) : template.background && typeof template.background === 'number' ? (
+          ) : hasLocalImage ? (
             <Image
               source={template.background}
               style={styles.templateImage}
@@ -1377,20 +1459,13 @@ export default function DashboardScreen({ navigation }: Props) {
             </View>
           )}
         </View>
-
-        <Text style={styles.templateName} numberOfLines={1}>
-          {template.title}
-        </Text>
       </Pressable>
     );
   };
 
-  // ==============================
-  // TODAY'S POST CARD
-  // ==============================
-
   const renderTodayTemplateCard = (template: Template) => {
     const remoteUri = getRemoteImageUri(template.background);
+    if (failedTemplateIds[template.id]) return null;
 
     return (
       <Pressable
@@ -1412,6 +1487,7 @@ export default function DashboardScreen({ navigation }: Props) {
               }}
               style={styles.templateImage}
               objectFit="cover"
+              onError={() => markTemplateFailed(template.id)}
             />
           ) : template.background && typeof template.background === 'number' ? (
             <Image
@@ -1423,17 +1499,9 @@ export default function DashboardScreen({ navigation }: Props) {
             <View style={styles.fillerBox} />
           )}
         </View>
-
-        <Text style={styles.todayName} numberOfLines={1}>
-          {template.title}
-        </Text>
       </Pressable>
     );
   };
-
-  // ==============================
-  // SECTION SHELL (heading + optional View All)
-  // ==============================
 
   const renderSectionShell = (
     key: string,
@@ -1445,7 +1513,9 @@ export default function DashboardScreen({ navigation }: Props) {
     <View style={[styles.section, styles.sectionBlock]} key={key}>
       <View style={styles.sectionHeader}>
         <View style={styles.headingGroup}>
-          <Text style={styles.sectionTitle}>{title}</Text>
+          <Text style={styles.sectionTitle} numberOfLines={1}>
+            {title}
+          </Text>
           <Text style={styles.sectionEmoji}>{emoji}</Text>
         </View>
 
@@ -1508,15 +1578,11 @@ export default function DashboardScreen({ navigation }: Props) {
     );
   };
 
-  // ==============================
-  // UPCOMING POSTS PAGE
-  // ==============================
-
   if (showUpcoming) {
     return (
       <UpcomingScreen
         onBack={() => setShowUpcoming(false)}
-        onPostPress={(festivalName) => {
+        onPostPress={festivalName => {
           setShowUpcoming(false);
           if (festivalName) {
             const targetKey = normalizeFestivalKey(festivalName);
@@ -1539,10 +1605,6 @@ export default function DashboardScreen({ navigation }: Props) {
     );
   }
 
-  // ==============================
-  // TEMPLATE DETAIL PAGE
-  // ==============================
-
   if (activeDetail) {
     return (
       <TemplateDetailScreen
@@ -1558,10 +1620,6 @@ export default function DashboardScreen({ navigation }: Props) {
     );
   }
 
-  // ==============================
-  // CREATE SCREEN
-  // ==============================
-
   if (createType !== null) {
     return (
       <CreateScreen
@@ -1575,35 +1633,40 @@ export default function DashboardScreen({ navigation }: Props) {
     );
   }
 
-  // ==============================
   // VIEW ALL SCREEN
-  // ==============================
-
-  if (selectedCategory !== null || showBusinessCategory) {
+  if (
+    selectedCategory !== null ||
+    showBusinessCategory ||
+    showGeneralBusinessAll
+  ) {
     const info = showBusinessCategory
       ? {
-        title: businessTitle,
+        title: businessCategoryHeading,
         emoji: BUSINESS_EMOJI,
-        pageTitle: `${BUSINESS_EMOJI} All ${businessTitle} Templates`,
+        pageTitle: `${BUSINESS_EMOJI} All ${businessCategoryHeading} Templates`,
       }
-      : selectedFestival
-        ? (() => {
-          const localizedName = getLocalizedFestivalName(
-            selectedFestival,
-            language,
-          );
-          return {
-            title: localizedName,
-            emoji: selectedFestival.emoji,
-            pageTitle: `${selectedFestival.emoji} All ${localizedName} Templates`,
-          };
-        })()
-        : getSectionInfo(selectedCategory as SectionKey);
+      : showGeneralBusinessAll
+        ? {
+          title: GENERAL_BUSINESS_TITLE,
+          emoji: '🏢',
+          pageTitle: '🏢 All Business Templates',
+        }
+        : selectedFestival
+          ? (() => {
+            const localizedName = getLocalizedFestivalName(
+              selectedFestival,
+              language,
+            );
+            return {
+              title: localizedName,
+              emoji: selectedFestival.emoji,
+              pageTitle: `${selectedFestival.emoji} All ${localizedName} Templates`,
+            };
+          })()
+          : getSectionInfo(selectedCategory as SectionKey);
 
     return (
       <View style={styles.screen}>
-        {/* Header */}
-
         <View style={styles.categoryHeader}>
           <Pressable
             style={styles.backButton}
@@ -1616,14 +1679,8 @@ export default function DashboardScreen({ navigation }: Props) {
 
           <View style={styles.categoryTitleGroup}>
             <Text style={styles.categoryHeaderTitle}>{info.pageTitle}</Text>
-
-            <Text style={styles.categoryCount}>
-              {filteredCategoryTemplates.length} templates
-            </Text>
           </View>
         </View>
-
-        {/* Search */}
 
         <View style={[styles.search, styles.categorySearch]}>
           <Icon name="search-outline" size={20} color={colors.subText} />
@@ -1633,8 +1690,8 @@ export default function DashboardScreen({ navigation }: Props) {
             placeholder={`Search ${info.title.toLowerCase()}...`}
             placeholderTextColor={colors.subText}
             value={categorySearch}
-            onChangeText={val => {
-              setCategorySearch(val);
+            onChangeText={text => {
+              setCategorySearch(text);
               setCategoryPage(1);
             }}
             returnKeyType="search"
@@ -1655,7 +1712,8 @@ export default function DashboardScreen({ navigation }: Props) {
 
         {selectedCategory === INSPIRATION_CATEGORY &&
           !showBusinessCategory &&
-          !selectedFestival && (
+          !selectedFestival &&
+          !showGeneralBusinessAll && (
             <>
               <View style={[styles.mediaFilterRow, styles.section]}>
                 {(
@@ -1729,19 +1787,76 @@ export default function DashboardScreen({ navigation }: Props) {
             </>
           )}
 
-        {/* Templates */}
+        {showGeneralBusinessAll && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.filterScroll}
+            contentContainerStyle={styles.filterRow}
+          >
+            {BUSINESS_SUB_FILTERS.map(subCat => {
+              const isSelected = businessSubFilter === subCat;
+              return (
+                <Pressable
+                  key={subCat}
+                  onPress={() => {
+                    setBusinessSubFilter(subCat);
+                    setCategoryPage(1);
+                  }}
+                  style={[
+                    styles.filterChip,
+                    isSelected && styles.filterChipActive,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filter business by ${subCat}`}
+                >
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      isSelected && styles.filterChipTextActive,
+                    ]}
+                  >
+                    {subCat}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        )}
 
         <ScrollView
           style={styles.flexOne}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.categoryContent}
           keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={({ nativeEvent }) => {
+            const { layoutMeasurement, contentOffset, contentSize } =
+              nativeEvent;
+            const isNearBottom =
+              layoutMeasurement.height + contentOffset.y >=
+              contentSize.height - 220;
+            if (
+              isNearBottom &&
+              !loadingMoreRef.current &&
+              pagedCategoryTemplates.length < filteredCategoryTemplates.length
+            ) {
+              loadingMoreRef.current = true;
+              setIsLoadingMore(true);
+              setCategoryPage(prev => prev + 1);
+              setTimeout(() => {
+                loadingMoreRef.current = false;
+                setIsLoadingMore(false);
+              }, 150);
+            }
+          }}
         >
-          {pagedCategoryTemplates.length > 0 ? (
+          {filteredCategoryTemplates.length > 0 ? (
             <>
               {selectedCategory === INSPIRATION_CATEGORY &&
-              !showBusinessCategory &&
-              !selectedFestival ? (
+                !showBusinessCategory &&
+                !selectedFestival &&
+                !showGeneralBusinessAll ? (
                 <View style={styles.templateGrid}>
                   {pagedCategoryTemplates.map(item =>
                     renderInspirationTile(item, filteredCategoryTemplates),
@@ -1751,27 +1866,17 @@ export default function DashboardScreen({ navigation }: Props) {
                 renderTemplateGrid(pagedCategoryTemplates)
               )}
 
-              {pagedCategoryTemplates.length <
+              {isLoadingMore &&
+                pagedCategoryTemplates.length <
                 filteredCategoryTemplates.length && (
-                <View style={styles.loadMoreRow}>
-                  <Pressable
-                    style={styles.stateButton}
-                    onPress={() => setCategoryPage(prev => prev + 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Load more templates"
-                  >
-                    <Text style={styles.stateButtonText}>
-                      Load More ({pagedCategoryTemplates.length} /{' '}
-                      {filteredCategoryTemplates.length})
-                    </Text>
-                  </Pressable>
-                </View>
-              )}
+                  <View style={styles.loadMoreRow}>
+                    <ActivityIndicator size="small" color={PURPLE} />
+                  </View>
+                )}
             </>
           ) : (
             <View style={styles.categoryEmpty}>
               <Icon name="images-outline" size={45} color={colors.subText} />
-
               <Text style={styles.categoryEmptyText}>
                 No templates available in this category.
               </Text>
@@ -1782,25 +1887,15 @@ export default function DashboardScreen({ navigation }: Props) {
     );
   }
 
-  // ==============================
   // MAIN DASHBOARD
-  // ==============================
-
-  const homeFilteredInspiration = inspirationTemplates.filter(item => {
-    if (!matchesInspirationFilterCategory(item, homeInspirationCategory)) {
-      return false;
-    }
-    const videoItem = isVideoTemplate(item);
-    if (homeInspirationMedia === 'image' && videoItem) return false;
-    if (homeInspirationMedia === 'video' && !videoItem) return false;
-    return true;
-  });
-  const inspirationShown = homeFilteredInspiration.slice(0, HOME_SECTION_LIMIT);
+  const inspirationShown = inspirationTemplates.slice(0, HOME_SECTION_LIMIT);
+  const businessShown = generalBusinessTemplates.slice(
+    0,
+    HOME_BUSINESS_SECTION_LIMIT,
+  );
 
   return (
     <View style={styles.screen}>
-      {/* FIXED HEADER */}
-
       <View style={styles.fixedHeader}>
         <View style={styles.header}>
           <View style={styles.brand}>
@@ -1809,12 +1904,6 @@ export default function DashboardScreen({ navigation }: Props) {
               style={styles.brandLogo}
               resizeMode="contain"
               fadeDuration={0}
-              onError={event => {
-                console.warn(
-                  '[Dashboard] Logo failed to load. Check src/Image/iiqt.png:',
-                  event.nativeEvent.error,
-                );
-              }}
               accessibilityLabel="Digital Content logo"
             />
             <Text style={styles.appName} numberOfLines={1}>
@@ -1846,11 +1935,8 @@ export default function DashboardScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        {/* MAIN SEARCH */}
-
         <View style={styles.search}>
           <Icon name="search-outline" size={20} color={colors.subText} />
-
           <TextInput
             style={styles.searchInput}
             placeholder="Search Diwali, thoughts, business..."
@@ -1862,8 +1948,6 @@ export default function DashboardScreen({ navigation }: Props) {
             autoCorrect={false}
           />
         </View>
-
-        {/* CREATE OPTIONS */}
 
         <View style={styles.quickActions}>
           {CREATE_OPTIONS.map(option => (
@@ -1890,18 +1974,14 @@ export default function DashboardScreen({ navigation }: Props) {
         </View>
       </View>
 
-      {/* SCROLLABLE DASHBOARD */}
-
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* BANNER CAROUSEL */}
-
         <FlatList
           ref={bannerRef}
-          data={SLIDES}
+          data={BANNER_SLIDES}
           horizontal
           showsHorizontalScrollIndicator={false}
           snapToInterval={CONTENT_WIDTH + SLIDE_GAP}
@@ -1918,19 +1998,21 @@ export default function DashboardScreen({ navigation }: Props) {
               event.nativeEvent.contentOffset.x /
               (CONTENT_WIDTH + SLIDE_GAP),
             );
-
             const safeIndex = Math.max(
               0,
-              Math.min(index, SLIDES.length - 1),
+              Math.min(index, BANNER_SLIDES.length - 1),
             );
-
             slideIndexRef.current = safeIndex;
             setActiveSlide(safeIndex);
           }}
           renderItem={({ item }) => (
-            <View style={styles.banner}>
+            <Pressable
+              style={styles.banner}
+              onPress={() => openCreate('photo')}
+              accessibilityRole="button"
+            >
               <Image
-                source={{ uri: item.image }}
+                source={item.image}
                 style={styles.bannerImage}
                 resizeMode="cover"
               />
@@ -1944,24 +2026,20 @@ export default function DashboardScreen({ navigation }: Props) {
                 accessibilityRole="button"
               >
                 <Text style={styles.bannerCreateText}>Create Post</Text>
-
                 <Icon name="arrow-forward" size={18} color="#FFFFFF" />
               </Pressable>
-            </View>
+            </Pressable>
           )}
         />
 
-        {/* BANNER DOTS */}
-
         {!searchTerm && (
           <View style={styles.dots}>
-            {SLIDES.map((slide, index) => (
+            {BANNER_SLIDES.map((slide, index) => (
               <Pressable
                 key={slide.id}
                 onPress={() => {
                   slideIndexRef.current = index;
                   setActiveSlide(index);
-
                   bannerRef.current?.scrollToIndex({
                     index,
                     animated: true,
@@ -1978,8 +2056,7 @@ export default function DashboardScreen({ navigation }: Props) {
           </View>
         )}
 
-        {/* TODAY'S POST — fakt aaj na festival na templates */}
-
+        {/* STEP 1: TODAY'S POST */}
         <View style={[styles.section, styles.sectionBlock]}>
           <View style={styles.sectionHeader}>
             <View style={styles.headingGroup}>
@@ -1988,7 +2065,6 @@ export default function DashboardScreen({ navigation }: Props) {
                   ? `${getLocalizedFestivalName(todayFestival, language)} Today`
                   : "Today's Post"}
               </Text>
-
               <Text style={styles.sectionEmoji}>
                 {todayFestival?.emoji ?? '✨'}
               </Text>
@@ -2000,7 +2076,6 @@ export default function DashboardScreen({ navigation }: Props) {
               accessibilityRole="button"
             >
               <Text style={styles.viewAllText}>Upcoming</Text>
-
               <Icon name="chevron-forward" size={15} color={PURPLE} />
             </Pressable>
           </View>
@@ -2022,13 +2097,12 @@ export default function DashboardScreen({ navigation }: Props) {
                   ? 'Loading templates...'
                   : todayFestival
                     ? "No templates for today's festival yet."
-                    : 'today no festival.')}
+                    : 'Today no festival.')}
             </Text>
           )}
         </View>
 
-        {/* UPCOMING FESTIVALS — next 3 unique festivals, sorted nearest date first */}
-
+        {/* STEP 2: FESTIVALS */}
         {upcomingLoading && upcomingFestivals.length === 0 ? (
           <View style={[styles.section, styles.sectionBlock]}>
             <ActivityIndicator size="small" color={PURPLE} />
@@ -2048,11 +2122,10 @@ export default function DashboardScreen({ navigation }: Props) {
           </View>
         ) : null}
 
-        {/* BUSINESS — profile ni category nu naam, na male to "Business" */}
-
+        {/* STEP 3: BUSINESS CATEGORY */}
         {renderSectionShell(
-          `business-${businessTitle}`,
-          businessTitle,
+          `business-category-${businessCategoryHeading}`,
+          businessCategoryHeading,
           BUSINESS_EMOJI,
           openBusinessCategory,
           businessCategoryTemplates.length > 0 ? (
@@ -2065,100 +2138,47 @@ export default function DashboardScreen({ navigation }: Props) {
                 ? 'Loading templates...'
                 : businessCategory
                   ? `No templates yet for ${businessCategory}.`
-                  : 'No business templates yet.'}
+                  : 'No business category templates yet.'}
             </Text>
           ),
         )}
 
-        {/* INSPIRING POSTERS & VIDEOS — category + poster/video filters */}
-
+        {/* STEP 4: INSPIRING POSTERS & VIDEOS */}
         {renderSectionShell(
           'post-and-templates',
           INSPIRATION_TITLE,
           INSPIRATION_EMOJI,
-          () => {
-            openCategory(INSPIRATION_CATEGORY);
-            setInspirationSubCategory(homeInspirationCategory);
-            setInspirationMediaFilter(homeInspirationMedia);
-          },
-          <>
-            <View style={styles.mediaFilterRow}>
-              {(
-                [
-                  { key: 'all', label: 'All' },
-                  { key: 'image', label: 'Posters' },
-                  { key: 'video', label: 'Videos' },
-                ] as const
-              ).map(tab => {
-                const active = homeInspirationMedia === tab.key;
-                return (
-                  <Pressable
-                    key={tab.key}
-                    onPress={() => setHomeInspirationMedia(tab.key)}
-                    style={[
-                      styles.filterChip,
-                      active && styles.filterChipActive,
-                    ]}
-                    accessibilityRole="button"
-                  >
-                    <Text
-                      style={[
-                        styles.filterChipText,
-                        active && styles.filterChipTextActive,
-                      ]}
-                    >
-                      {tab.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+          () => openCategory(INSPIRATION_CATEGORY),
+          inspirationShown.length > 0 ? (
+            <View style={styles.templateGrid}>
+              {inspirationShown.map(item =>
+                renderInspirationTile(item, inspirationTemplates),
+              )}
             </View>
+          ) : (
+            <Text style={styles.emptyText}>
+              {templatesLoading
+                ? 'Loading inspiring posters & videos...'
+                : 'No inspiring posters or videos yet.'}
+            </Text>
+          ),
+        )}
 
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={[styles.filterScroll, styles.todayListContainer]}
-              contentContainerStyle={styles.todayListContent}
-            >
-              {ALL_INSPIRATION_FILTER_CATEGORIES.map(subCat => {
-                const active = homeInspirationCategory === subCat;
-                return (
-                  <Pressable
-                    key={subCat}
-                    onPress={() => setHomeInspirationCategory(subCat)}
-                    style={[
-                      styles.filterChip,
-                      active && styles.filterChipActive,
-                    ]}
-                    accessibilityRole="button"
-                  >
-                    <Text
-                      style={[
-                        styles.filterChipText,
-                        active && styles.filterChipTextActive,
-                      ]}
-                    >
-                      {subCat}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-
-            {inspirationShown.length > 0 ? (
-              <View style={styles.templateGrid}>
-                {inspirationShown.map(item =>
-                  renderInspirationTile(item, homeFilteredInspiration),
-                )}
-              </View>
-            ) : (
-              <Text style={styles.emptyText}>
-                {templatesLoading
-                  ? 'Loading inspiring posters & videos...'
-                  : 'No inspiring templates match this filter yet.'}
-              </Text>
-            )}
-          </>,
+        {/* STEP 5: BUSINESS (Includes Offers, Coming Soon, Hiring, Promotion, etc.) */}
+        {renderSectionShell(
+          'general-business-section',
+          GENERAL_BUSINESS_TITLE,
+          '🏢',
+          openGeneralBusinessAll,
+          businessShown.length > 0 ? (
+            renderTemplateGrid(businessShown)
+          ) : (
+            <Text style={styles.emptyText}>
+              {templatesLoading
+                ? 'Loading business templates...'
+                : 'No business templates yet.'}
+            </Text>
+          ),
         )}
       </ScrollView>
     </View>

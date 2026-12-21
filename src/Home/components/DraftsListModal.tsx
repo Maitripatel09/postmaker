@@ -83,8 +83,12 @@ export default function DraftsListModal({
                 <Text style={styles.badgeText}>{drafts.length}</Text>
               </View>
             </View>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Icon name="close" size={22} color="#9CA3AF" />
+            <TouchableOpacity
+              onPress={onClose}
+              hitSlop={10}
+              style={styles.closeBtn}
+            >
+              <Icon name="close" size={18} color={PURPLE} />
             </TouchableOpacity>
           </View>
 
@@ -108,7 +112,7 @@ export default function DraftsListModal({
                 onClose();
               }}
             >
-              <Icon name="add-circle-outline" size={16} color="#C4B5FD" />
+              <Icon name="add-circle-outline" size={16} color={PURPLE} />
               <Text style={styles.saveAsNewBtnText}>Save As New</Text>
             </TouchableOpacity>
           </View>
@@ -123,7 +127,7 @@ export default function DraftsListModal({
           >
             {drafts.length === 0 ? (
               <View style={styles.emptyContainer}>
-                <Icon name="document-text-outline" size={38} color="#6B7280" />
+                <Icon name="document-text-outline" size={38} color="#9CA3AF" />
                 <Text style={styles.emptyText}>No saved drafts yet</Text>
                 <Text style={styles.emptySubText}>
                   Your saved projects will appear here for easy editing
@@ -202,24 +206,32 @@ export default function DraftsListModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: 'rgba(15, 23, 42, 0.28)',
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    backgroundColor: '#181528',
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 28,
     maxHeight: SCREEN_HEIGHT * 0.75,
-    borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.25)',
+    borderTopWidth: 1,
+    borderColor: '#E5E7EB',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 12,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EDE9FE',
     marginBottom: 16,
   },
   headerLeft: {
@@ -229,21 +241,29 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: '800',
+    color: '#1F1B2E',
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F5F3FF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badge: {
-    backgroundColor: 'rgba(124, 58, 237, 0.25)',
+    backgroundColor: '#F5F3FF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.5)',
+    borderColor: '#DDD6FE',
   },
   badgeText: {
-    color: '#C4B5FD',
+    color: PURPLE,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   saveActionRow: {
     flexDirection: 'row',
@@ -271,21 +291,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(124, 58, 237, 0.18)',
+    backgroundColor: '#F5F3FF',
     paddingVertical: 11,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.4)',
+    borderColor: '#DDD6FE',
   },
   saveAsNewBtnText: {
-    color: '#C4B5FD',
+    color: PURPLE,
     fontSize: 13,
     fontWeight: '700',
   },
   sectionHeader: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: '#9CA3AF',
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#6B7280',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: 10,
@@ -302,13 +322,13 @@ const styles = StyleSheet.create({
     paddingVertical: 36,
   },
   emptyText: {
-    color: '#E5E7EB',
+    color: '#1F2937',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     marginTop: 8,
   },
   emptySubText: {
-    color: '#9CA3AF',
+    color: '#6B7280',
     fontSize: 12,
     marginTop: 4,
     textAlign: 'center',
@@ -317,15 +337,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#231F38',
-    borderRadius: 12,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 14,
     padding: 12,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   draftCardCurrent: {
     borderColor: PURPLE,
-    backgroundColor: '#29224A',
+    borderWidth: 1.5,
+    backgroundColor: '#F5F3FF',
   },
   draftClickable: {
     flex: 1,
@@ -337,8 +358,10 @@ const styles = StyleSheet.create({
   cardIconWrap: {
     width: 38,
     height: 38,
-    borderRadius: 9,
-    backgroundColor: 'rgba(124, 58, 237, 0.18)',
+    borderRadius: 10,
+    backgroundColor: '#F5F3FF',
+    borderWidth: 1,
+    borderColor: '#DDD6FE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -352,24 +375,24 @@ const styles = StyleSheet.create({
   },
   draftTitle: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    fontWeight: '700',
+    color: '#1F2937',
     flex: 1,
   },
   currentBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: '#ECFDF5',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   currentBadgeText: {
-    color: '#34D399',
+    color: '#059669',
     fontSize: 10,
     fontWeight: '700',
   },
   draftDate: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#6B7280',
     marginTop: 2,
   },
   tagsRow: {
@@ -379,11 +402,14 @@ const styles = StyleSheet.create({
   },
   tagText: {
     fontSize: 10.5,
-    color: '#C4B5FD',
+    fontWeight: '600',
+    color: PURPLE,
   },
   deleteBtn: {
     padding: 6,
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    backgroundColor: '#FEF2F2',
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#FECACA',
   },
 });

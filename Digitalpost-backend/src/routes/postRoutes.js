@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const requireAuth = require('../middleware/requireAuth');
+const requireBusiness = require('../middleware/requireBusiness');
 
 const {
   listPosts,
@@ -8,6 +10,8 @@ const {
   updatePost,
   deletePost,
 } = require('../controllers/postController');
+
+router.use(requireAuth);
 
 router.get('/', listPosts);
 router.post('/', createPost);

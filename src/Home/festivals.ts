@@ -46,7 +46,7 @@ const MONTHS_SHORT = [
   'Dec',
 ];
 
-const LOCALIZED_FESTIVAL_NAMES: Record<string, Record<AppLanguage, string>> = {
+const LOCALIZED_FESTIVAL_NAMES: Record<string, Partial<Record<AppLanguage, string>> & { en: string }> = {
   christmas: { en: 'Christmas', hi: 'क्रिसमस', gu: 'નાતાલ' },
   'new-year': { en: 'New Year', hi: 'नववर्ष', gu: 'નવું વર્ષ' },
   'makar-sankranti': {

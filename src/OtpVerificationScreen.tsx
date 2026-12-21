@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   View,
@@ -44,6 +44,21 @@ const OtpVerificationScreen = ({ navigation, route }: Props) => {
   ======================================================= */
 
   const email = route.params.email;
+  const [secondsLeft, setSecondsLeft] = useState(120);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const timer = setInterval(() => {
+      setSecondsLeft(prev => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [secondsLeft]);
+
+  const formatTimer = (secs: number) => {
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  };
 
   /* =======================================================
      OTP CHANGE
@@ -61,6 +76,10 @@ const OtpVerificationScreen = ({ navigation, route }: Props) => {
   ======================================================= */
 
   const handleVerify = async () => {
+    if (secondsLeft <= 0) {
+      setError('OTP has expired. Please resend OTP.');
+      return;
+    }
     if (otp.length !== OTP_LENGTH) {
       setError(`Please enter the complete ${OTP_LENGTH} digit OTP.`);
       return;
@@ -87,6 +106,7 @@ const OtpVerificationScreen = ({ navigation, route }: Props) => {
       await forgotPassword(email);
       setOtp('');
       setError('');
+      setSecondsLeft(120);
       Alert.alert('OTP sent', 'A new OTP has been sent to your email.');
       setTimeout(() => inputRef.current?.focus(), 100);
     } catch (err: any) {
@@ -231,12 +251,18 @@ const OtpVerificationScreen = ({ navigation, route }: Props) => {
               <View style={styles.resendContainer}>
                 <Text style={styles.resendText}>Didn't receive the OTP?</Text>
 
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={handleResendOtp}
-                  disabled={loading}>
-                  <Text style={styles.resendLink}>Resend OTP</Text>
-                </TouchableOpacity>
+                {secondsLeft > 0 ? (
+                  <Text style={styles.resendLink}>
+                    Expires in {formatTimer(secondsLeft)}
+                  </Text>
+                ) : (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={handleResendOtp}
+                    disabled={loading}>
+                    <Text style={styles.resendLink}>Resend OTP</Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
               {/* CHANGE EMAIL */}

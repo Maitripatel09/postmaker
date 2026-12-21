@@ -28,6 +28,7 @@ import { signInWithGoogle, authenticateWithBackend } from './utils/googleAuth';
 
 // Token storage (save token after login)
 import { tokenStorage } from './api/api';
+import { hasSavedAppLanguage } from './Home/templateApi';
 
 
 // ========================================
@@ -102,7 +103,7 @@ const SignInScreen = ({ navigation }: Props) => {
         setTimeout(() => {
           navigation.reset({
             index: 0,
-            routes: [{ name: 'Loading' }],
+            routes: [{ name: 'LanguageSelection' }],
           });
         }, 800);
       }
@@ -141,7 +142,7 @@ const SignInScreen = ({ navigation }: Props) => {
                     setTimeout(() => {
                       navigation.reset({
                         index: 0,
-                        routes: [{ name: 'Loading' }],
+                        routes: [{ name: 'LanguageSelection' }],
                       });
                     }, 800);
                   }
@@ -222,7 +223,7 @@ const SignInScreen = ({ navigation }: Props) => {
         // reset: back button thi login screen pachhi nahi aave
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Loading' }],
+          routes: [{ name: 'LanguageSelection' }],
         });
       }, 1000);
     } catch (err: any) {

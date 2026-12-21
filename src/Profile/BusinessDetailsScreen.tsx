@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,10 +9,15 @@ import {
   ScrollView,
   Alert,
   KeyboardTypeOptions,
+  Modal,
+  PanResponder,
+  ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import Icon from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ImagePicker from 'react-native-image-crop-picker';
+import { launchImageLibrary } from 'react-native-image-picker';
+import ImageEditor from '@react-native-community/image-editor';
 import { requestImageMediaPermission } from '../utils/permissions';
 
 const COLORS = {
@@ -115,6 +120,11 @@ const WATERMARK_SLOTS = [
   { key: 'darkWatermark', label: 'Dark Watermark' },
 ] as const;
 
+const MIN_CROP_SIZE = 0.08;
+
+const clamp = (v: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, v));
+
 export type Business = {
   id: string;
   category: string;
@@ -167,7 +177,7 @@ function InputText({
         multiline={multiline}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
-        placeholder={`Enter ${label}`}
+        placeholder={`Enter ${label} `}
         placeholderTextColor={COLORS.subText}
         accessibilityLabel={label}
       />
@@ -244,11 +254,16 @@ const styles = StyleSheet.create({
   },
   logoText: {
     flex: 1,
+    gap: 4,
   },
   logoTitle: {
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.text,
+  },
+  logoSubTitle: {
+    fontSize: 11,
+    color: COLORS.subText,
   },
   inputGroup: {
     gap: 7,
@@ -474,6 +489,182 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+
+  // Gallery-style Crop Modal Styles
+  cropModalOverlay: {
+    flex: 1,
+    backgroundColor: '#000000',
+    justifyContent: 'space-between',
+  },
+  cropHeader: {
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#111827',
+  },
+  cropHeaderTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  cropContainer: {
+    width: '100%',
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  cropImage: {
+    width: '100%',
+    height: '100%',
+  },
+  cropDimMask: {
+    position: 'absolute',
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    zIndex: 5,
+  },
+  cropOverlay: {
+    position: 'absolute',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    backgroundColor: 'transparent',
+    zIndex: 10,
+  },
+  cropGridH1: {
+    position: 'absolute',
+    top: '33.33%',
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.42)',
+  },
+  cropGridH2: {
+    position: 'absolute',
+    top: '66.66%',
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.42)',
+  },
+  cropGridV1: {
+    position: 'absolute',
+    left: '33.33%',
+    top: 0,
+    bottom: 0,
+    width: 1,
+    backgroundColor: 'rgba(255,255,255,0.42)',
+  },
+  cropGridV2: {
+    position: 'absolute',
+    left: '66.66%',
+    top: 0,
+    bottom: 0,
+    width: 1,
+    backgroundColor: 'rgba(255,255,255,0.42)',
+  },
+  cropCornerTouch: {
+    position: 'absolute',
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 25,
+  },
+  cropEdgeTouch: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  cropEdgePillH: {
+    width: 34,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#FFFFFF',
+  },
+  cropEdgePillV: {
+    width: 4,
+    height: 34,
+    borderRadius: 2,
+    backgroundColor: '#FFFFFF',
+  },
+  cropBracketTL: {
+    width: 20,
+    height: 20,
+    borderTopWidth: 4,
+    borderLeftWidth: 4,
+    borderColor: '#FFFFFF',
+  },
+  cropBracketTR: {
+    width: 20,
+    height: 20,
+    borderTopWidth: 4,
+    borderRightWidth: 4,
+    borderColor: '#FFFFFF',
+  },
+  cropBracketBL: {
+    width: 20,
+    height: 20,
+    borderBottomWidth: 4,
+    borderLeftWidth: 4,
+    borderColor: '#FFFFFF',
+  },
+  cropBracketBR: {
+    width: 20,
+    height: 20,
+    borderBottomWidth: 4,
+    borderRightWidth: 4,
+    borderColor: '#FFFFFF',
+  },
+  cropBottomBar: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    backgroundColor: '#111827',
+    gap: 12,
+  },
+  cropPresetRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  cropPresetChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#1F2937',
+    borderWidth: 1,
+    borderColor: '#374151',
+  },
+  cropPresetText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  cropActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  cropBtn: {
+    flex: 1,
+    paddingVertical: 13,
+    borderRadius: 14,
+    backgroundColor: COLORS.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cropCancelBtn: {
+    backgroundColor: '#374151',
+  },
+  cropBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
 });
 
 type BusinessDetailsScreenProps = {
@@ -492,6 +683,7 @@ export default function BusinessDetailsScreen({
   onFinish,
 }: BusinessDetailsScreenProps) {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const isEditing = !!business;
 
   const [logo, setLogo] = useState<string | null>(business?.logo ?? null);
@@ -521,6 +713,180 @@ export default function BusinessDetailsScreen({
     business?.social ?? {},
   );
 
+  // Gallery-style Cropper States
+  const [showCropModal, setShowCropModal] = useState(false);
+  const [isCropping, setIsCropping] = useState(false);
+  const [cropTargetUri, setCropTargetUri] = useState<string | null>(null);
+  const [cropImageSize, setCropImageSize] = useState<{ w: number; h: number } | null>(
+    null,
+  );
+  const [cropStageSize, setCropStageSize] = useState({
+    w: width,
+    h: height * 0.65,
+  });
+  const [cropRect, setCropRect] = useState({
+    x: 0.08,
+    y: 0.08,
+    width: 0.84,
+    height: 0.84,
+  });
+  const cropCallbackRef = useRef<((uri: string) => void) | null>(null);
+
+  const containRect = useMemo(() => {
+    const stageW = cropStageSize.w;
+    const stageH = cropStageSize.h;
+    if (!cropImageSize || stageW <= 0 || stageH <= 0) {
+      return { left: 0, top: 0, width: stageW, height: stageH };
+    }
+    const scale = Math.min(stageW / cropImageSize.w, stageH / cropImageSize.h);
+    const dispW = cropImageSize.w * scale;
+    const dispH = cropImageSize.h * scale;
+    return {
+      left: (stageW - dispW) / 2,
+      top: (stageH - dispH) / 2,
+      width: dispW,
+      height: dispH,
+    };
+  }, [cropImageSize, cropStageSize]);
+
+  const cropLiveRef = useRef({ cropRect, containRect });
+  cropLiveRef.current = { cropRect, containRect };
+  const cropStartRef = useRef(cropRect);
+
+  const makeCropPan = (
+    onDelta: (
+      dxNorm: number,
+      dyNorm: number,
+      start: { x: number; y: number; width: number; height: number },
+    ) => { x: number; y: number; width: number; height: number },
+  ) =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponderCapture: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponderCapture: () => true,
+      onPanResponderGrant: () => {
+        cropStartRef.current = { ...cropLiveRef.current.cropRect };
+      },
+      onPanResponderMove: (_, gesture) => {
+        const { containRect: cr } = cropLiveRef.current;
+        if (cr.width <= 0 || cr.height <= 0) return;
+        const dxNorm = gesture.dx / cr.width;
+        const dyNorm = gesture.dy / cr.height;
+        setCropRect(onDelta(dxNorm, dyNorm, cropStartRef.current));
+      },
+    });
+
+  const cropMovePan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => ({
+        ...s,
+        x: clamp(s.x + dx, 0, 1 - s.width),
+        y: clamp(s.y + dy, 0, 1 - s.height),
+      })),
+    [],
+  );
+
+  // 4 Edge Handles
+  const cropTopPan = useMemo(
+    () =>
+      makeCropPan((_dx, dy, s) => {
+        const bottomEdge = s.y + s.height;
+        const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
+        return { x: s.x, y: newY, width: s.width, height: bottomEdge - newY };
+      }),
+    [],
+  );
+
+  const cropBottomPan = useMemo(
+    () =>
+      makeCropPan((_dx, dy, s) => ({
+        ...s,
+        height: clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y),
+      })),
+    [],
+  );
+
+  const cropLeftPan = useMemo(
+    () =>
+      makeCropPan((dx, _dy, s) => {
+        const rightEdge = s.x + s.width;
+        const newX = clamp(s.x + dx, 0, rightEdge - MIN_CROP_SIZE);
+        return { x: newX, y: s.y, width: rightEdge - newX, height: s.height };
+      }),
+    [],
+  );
+
+  const cropRightPan = useMemo(
+    () =>
+      makeCropPan((dx, _dy, s) => ({
+        ...s,
+        width: clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x),
+      })),
+    [],
+  );
+
+  // 4 Corner Handles
+  const cropTLPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => {
+        const right = s.x + s.width;
+        const bottomEdge = s.y + s.height;
+        const newX = clamp(s.x + dx, 0, right - MIN_CROP_SIZE);
+        const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
+        return {
+          x: newX,
+          y: newY,
+          width: right - newX,
+          height: bottomEdge - newY,
+        };
+      }),
+    [],
+  );
+
+  const cropTRPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => {
+        const bottomEdge = s.y + s.height;
+        const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
+        const newW = clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x);
+        return {
+          x: s.x,
+          y: newY,
+          width: newW,
+          height: bottomEdge - newY,
+        };
+      }),
+    [],
+  );
+
+  const cropBLPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => {
+        const right = s.x + s.width;
+        const newX = clamp(s.x + dx, 0, right - MIN_CROP_SIZE);
+        const newH = clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y);
+        return {
+          x: newX,
+          y: s.y,
+          width: right - newX,
+          height: newH,
+        };
+      }),
+    [],
+  );
+
+  const cropBRPan = useMemo(
+    () =>
+      makeCropPan((dx, dy, s) => ({
+        x: s.x,
+        y: s.y,
+        width: clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x),
+        height: clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y),
+      })),
+    [],
+  );
+
   const filteredCategories = useMemo(
     () =>
       CATEGORIES.filter(item =>
@@ -542,23 +908,101 @@ export default function BusinessDetailsScreen({
       }));
     };
 
+  const openGalleryCropper = (uri: string, onPicked: (croppedUri: string) => void) => {
+    cropCallbackRef.current = onPicked;
+    setCropTargetUri(uri);
+    setCropImageSize(null);
+    setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 });
+    Image.getSize(
+      uri,
+      (w, h) => setCropImageSize({ w, h }),
+      () => { },
+    );
+    setShowCropModal(true);
+  };
+
   const pickImage = async (onPicked: (uri: string) => void) => {
     const hasPerm = await requestImageMediaPermission();
     if (!hasPerm) return;
 
     try {
-      const image = await ImagePicker.openPicker({
-        width: 512,
-        height: 512,
-        cropping: true,
-        freeStyleCropEnabled: true,
+      const result = await launchImageLibrary({
         mediaType: 'photo',
+        selectionLimit: 1,
       });
-      if (image?.path) {
-        onPicked(image.path);
+
+      if (result.didCancel || result.errorCode) return;
+
+      const uri = result.assets?.[0]?.uri;
+      if (uri) {
+        openGalleryCropper(uri, onPicked);
       }
     } catch {
       Alert.alert('Error', 'Unable to open the photo gallery.');
+    }
+  };
+
+  const applyCropAspectPreset = (ratio: number | null) => {
+    if (!ratio || !cropImageSize) {
+      setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 });
+      return;
+    }
+    const imgAspect = cropImageSize.w / cropImageSize.h;
+    let cw = 0.85;
+    let ch = 0.85;
+    if (imgAspect > ratio) {
+      cw = clamp((ratio / imgAspect) * 0.85, MIN_CROP_SIZE, 1);
+      ch = 0.85;
+    } else {
+      cw = 0.85;
+      ch = clamp((imgAspect / ratio) * 0.85, MIN_CROP_SIZE, 1);
+    }
+    setCropRect({
+      x: (1 - cw) / 2,
+      y: (1 - ch) / 2,
+      width: cw,
+      height: ch,
+    });
+  };
+
+  const applyCrop = async () => {
+    if (!cropTargetUri || !cropImageSize) return;
+    setIsCropping(true);
+
+    try {
+      const offsetX = clamp(
+        Math.round(cropRect.x * cropImageSize.w),
+        0,
+        Math.max(0, cropImageSize.w - 10),
+      );
+      const offsetY = clamp(
+        Math.round(cropRect.y * cropImageSize.h),
+        0,
+        Math.max(0, cropImageSize.h - 10),
+      );
+      const cropW = clamp(
+        Math.round(cropRect.width * cropImageSize.w),
+        10,
+        cropImageSize.w - offsetX,
+      );
+      const cropH = clamp(
+        Math.round(cropRect.height * cropImageSize.h),
+        10,
+        cropImageSize.h - offsetY,
+      );
+
+      const croppedImage = await ImageEditor.cropImage(cropTargetUri, {
+        offset: { x: offsetX, y: offsetY },
+        size: { width: cropW, height: cropH },
+      });
+
+      cropCallbackRef.current?.(croppedImage.uri);
+      setShowCropModal(false);
+    } catch (error: any) {
+      console.warn(error);
+      Alert.alert('Crop failed', 'Image crop nathi thai. Fari try karo.');
+    } finally {
+      setIsCropping(false);
     }
   };
 
@@ -581,7 +1025,6 @@ export default function BusinessDetailsScreen({
       social,
     };
 
-    // Wait for the parent save to finish before opening Frames.
     try {
       await onSave(saved);
       onFinish(saved);
@@ -600,7 +1043,7 @@ export default function BusinessDetailsScreen({
 
     Alert.alert(
       'Delete business',
-      `Delete "${business.businessName}"? This can't be undone.`,
+      `Delete "${business.businessName}" ? This can't be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -614,6 +1057,11 @@ export default function BusinessDetailsScreen({
       ],
     );
   };
+
+  const cropBoxLeft = containRect.left + cropRect.x * containRect.width;
+  const cropBoxTop = containRect.top + cropRect.y * containRect.height;
+  const cropBoxW = cropRect.width * containRect.width;
+  const cropBoxH = cropRect.height * containRect.height;
 
   // ==========================================================
   // FULL-SCREEN CATEGORY SELECTION
@@ -759,6 +1207,9 @@ export default function BusinessDetailsScreen({
 
           <View style={styles.logoText}>
             <Text style={styles.logoTitle}>Upload Your Business Logo</Text>
+            <Text style={styles.logoSubTitle}>
+              Tap to choose & crop with your finger
+            </Text>
           </View>
         </View>
 
@@ -935,6 +1386,304 @@ export default function BusinessDetailsScreen({
           </Text>
         </Pressable>
       </View>
+
+      {/* ================= GALLERY-STYLE FINGER CROP & RESIZE MODAL ================= */}
+      <Modal visible={showCropModal} animationType="slide" transparent={false}>
+        <View style={styles.cropModalOverlay}>
+          <View style={[styles.cropHeader, { paddingTop: insets.top + 10 }]}>
+            <Pressable onPress={() => setShowCropModal(false)} hitSlop={10}>
+              <Icon name="close" size={24} color="#FFFFFF" />
+            </Pressable>
+            <Text style={styles.cropHeaderTitle}>
+              Crop & Resize{' '}
+              {cropImageSize
+                ? `${Math.round(cropRect.width * cropImageSize.w)} × ${Math.round(
+                  cropRect.height * cropImageSize.h,
+                )}`
+                : ''}
+            </Text>
+            <Pressable
+              onPress={() =>
+                setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 })
+              }
+              hitSlop={10}
+            >
+              <Text style={{ color: '#A78BFA', fontWeight: '800', fontSize: 13 }}>
+                Reset
+              </Text>
+            </Pressable>
+          </View>
+
+          <View
+            style={styles.cropContainer}
+            onLayout={e => {
+              const { width: sw, height: sh } = e.nativeEvent.layout;
+              if (sw > 0 && sh > 0) setCropStageSize({ w: sw, h: sh });
+            }}
+          >
+            {cropTargetUri && (
+              <Image
+                source={{ uri: cropTargetUri }}
+                style={styles.cropImage}
+                resizeMode="contain"
+                onLoad={e => {
+                  const src = e.nativeEvent?.source;
+                  if (src?.width && src?.height) {
+                    setCropImageSize({ w: src.width, h: src.height });
+                  }
+                }}
+              />
+            )}
+
+            {cropImageSize && containRect.width > 0 && (
+              <>
+                {/* Dimmed Dark Masks Outside Crop Box */}
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: containRect.left,
+                      top: containRect.top,
+                      width: containRect.width,
+                      height: Math.max(0, cropBoxTop - containRect.top),
+                    },
+                  ]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: containRect.left,
+                      top: cropBoxTop + cropBoxH,
+                      width: containRect.width,
+                      height: Math.max(
+                        0,
+                        containRect.top + containRect.height - (cropBoxTop + cropBoxH),
+                      ),
+                    },
+                  ]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: containRect.left,
+                      top: cropBoxTop,
+                      width: Math.max(0, cropBoxLeft - containRect.left),
+                      height: cropBoxH,
+                    },
+                  ]}
+                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.cropDimMask,
+                    {
+                      left: cropBoxLeft + cropBoxW,
+                      top: cropBoxTop,
+                      width: Math.max(
+                        0,
+                        containRect.left + containRect.width - (cropBoxLeft + cropBoxW),
+                      ),
+                      height: cropBoxH,
+                    },
+                  ]}
+                />
+
+                {/* Center Move Box */}
+                <View
+                  style={[
+                    styles.cropOverlay,
+                    {
+                      left: cropBoxLeft,
+                      top: cropBoxTop,
+                      width: cropBoxW,
+                      height: cropBoxH,
+                    },
+                  ]}
+                  {...cropMovePan.panHandlers}
+                >
+                  <View style={styles.cropGridH1} pointerEvents="none" />
+                  <View style={styles.cropGridH2} pointerEvents="none" />
+                  <View style={styles.cropGridV1} pointerEvents="none" />
+                  <View style={styles.cropGridV2} pointerEvents="none" />
+                </View>
+
+                {/* 4 Edge Side Handles */}
+                <View
+                  {...cropTopPan.panHandlers}
+                  style={[
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft + 22,
+                      top: cropBoxTop - 16,
+                      width: Math.max(24, cropBoxW - 44),
+                      height: 32,
+                    },
+                  ]}
+                >
+                  <View style={styles.cropEdgePillH} />
+                </View>
+
+                <View
+                  {...cropBottomPan.panHandlers}
+                  style={[
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft + 22,
+                      top: cropBoxTop + cropBoxH - 16,
+                      width: Math.max(24, cropBoxW - 44),
+                      height: 32,
+                    },
+                  ]}
+                >
+                  <View style={styles.cropEdgePillH} />
+                </View>
+
+                <View
+                  {...cropLeftPan.panHandlers}
+                  style={[
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft - 16,
+                      top: cropBoxTop + 22,
+                      width: 32,
+                      height: Math.max(24, cropBoxH - 44),
+                    },
+                  ]}
+                >
+                  <View style={styles.cropEdgePillV} />
+                </View>
+
+                <View
+                  {...cropRightPan.panHandlers}
+                  style={[
+                    styles.cropEdgeTouch,
+                    {
+                      left: cropBoxLeft + cropBoxW - 16,
+                      top: cropBoxTop + 22,
+                      width: 32,
+                      height: Math.max(24, cropBoxH - 44),
+                    },
+                  ]}
+                >
+                  <View style={styles.cropEdgePillV} />
+                </View>
+
+                {/* 4 Corner L-Bracket Handles */}
+                <View
+                  {...cropTLPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    { left: cropBoxLeft - 14, top: cropBoxTop - 14 },
+                  ]}
+                >
+                  <View style={styles.cropBracketTL} />
+                </View>
+
+                <View
+                  {...cropTRPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    { left: cropBoxLeft + cropBoxW - 30, top: cropBoxTop - 14 },
+                  ]}
+                >
+                  <View style={styles.cropBracketTR} />
+                </View>
+
+                <View
+                  {...cropBLPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    { left: cropBoxLeft - 14, top: cropBoxTop + cropBoxH - 30 },
+                  ]}
+                >
+                  <View style={styles.cropBracketBL} />
+                </View>
+
+                <View
+                  {...cropBRPan.panHandlers}
+                  style={[
+                    styles.cropCornerTouch,
+                    {
+                      left: cropBoxLeft + cropBoxW - 30,
+                      top: cropBoxTop + cropBoxH - 30,
+                    },
+                  ]}
+                >
+                  <View style={styles.cropBracketBR} />
+                </View>
+              </>
+            )}
+          </View>
+
+          <View
+            style={[
+              styles.cropBottomBar,
+              { paddingBottom: Math.max(insets.bottom + 12, 24) },
+            ]}
+          >
+            <View style={styles.cropPresetRow}>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(null)}
+              >
+                <Text style={styles.cropPresetText}>Free</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(1)}
+              >
+                <Text style={styles.cropPresetText}>1:1</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(0.8)}
+              >
+                <Text style={styles.cropPresetText}>4:5</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() => applyCropAspectPreset(16 / 9)}
+              >
+                <Text style={styles.cropPresetText}>16:9</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropPresetChip}
+                onPress={() =>
+                  setCropRect({ x: 0, y: 0, width: 1, height: 1 })
+                }
+              >
+                <Text style={styles.cropPresetText}>Full</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.cropActions}>
+              <Pressable
+                style={[styles.cropBtn, styles.cropCancelBtn]}
+                onPress={() => setShowCropModal(false)}
+                disabled={isCropping}
+              >
+                <Text style={styles.cropBtnText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={styles.cropBtn}
+                onPress={applyCrop}
+                disabled={isCropping}
+              >
+                {isCropping ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.cropBtnText}>Apply Crop</Text>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

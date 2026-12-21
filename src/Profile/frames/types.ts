@@ -1,3 +1,4 @@
+
 export type FrameCategory =
   | 'business'
   | 'social'
@@ -61,8 +62,6 @@ export type BusinessFrame = {
   artisticLayout?: ArtisticLayout;
   variant?: FrameVariant;
   cornerShape?: FrameCornerShape;
-  borderColor?: string;
-  borderWidth?: number;
 };
 
 export type FrameType = {

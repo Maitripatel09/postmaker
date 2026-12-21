@@ -44,7 +44,7 @@ const forgotPassword = async (req, res) => {
     await PasswordResetOTP.create({
       email: normalizedEmail,
       otpHash,
-      expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+      expiresAt: new Date(Date.now() + 2 * 60 * 1000),
       verified: false,
       attempts: 0,
     });

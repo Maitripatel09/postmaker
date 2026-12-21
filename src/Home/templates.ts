@@ -2,7 +2,19 @@ import type { ImageSourcePropType } from 'react-native';
 import type { BackendTemplate } from '../api/templates';
 import { API_BASE_URL } from '../api/api';
 
-export type AppLanguage = 'en' | 'hi' | 'gu';
+export type AppLanguage =
+  | 'en'
+  | 'gu'
+  | 'hi'
+  | 'mr'
+  | 'te'
+  | 'kn'
+  | 'bn'
+  | 'ta'
+  | 'pa'
+  | 'ml'
+  | 'or'
+  | 'as';
 
 export type Template = {
   id: string;
@@ -29,7 +41,7 @@ type FestivalDefinition = {
   key: string;
   category: string;
   tags: string[];
-  names: Record<AppLanguage, string>;
+  names: Partial<Record<AppLanguage, string>> & { en: string };
   colors: string[];
 };
 
@@ -501,7 +513,7 @@ type TemplateSeed = {
   background?: ImageSourcePropType;
   backgroundUrl?: string;
   mediaType?: 'image' | 'video';
-  translations: Record<AppLanguage, LocalizedCopy>;
+  translations: Partial<Record<AppLanguage, LocalizedCopy>> & { en: LocalizedCopy };
 };
 
 const LOCAL_TEMPLATE_BACKGROUNDS: Record<
@@ -588,17 +600,16 @@ const TEMPLATE_SEEDS: TemplateSeed[] = FESTIVALS.flatMap(
 );
 
 /**
- * Only show seeds that have actual local artwork.
+ * Dummy/hardcoded festival seed templates removed so only genuine
+ * MongoDB/Cloudinary templates are displayed.
  */
-const AVAILABLE_TEMPLATE_SEEDS = TEMPLATE_SEEDS.filter(
-  seed => Boolean(LOCAL_TEMPLATE_BACKGROUNDS[seed.id]),
-);
+const AVAILABLE_TEMPLATE_SEEDS: TemplateSeed[] = [];
 
 function toTemplate(
   seed: TemplateSeed,
   language: AppLanguage,
 ): Template {
-  const localized = seed.translations[language];
+  const localized = seed.translations[language] || seed.translations.en;
 
   return {
     id: seed.id,
@@ -648,7 +659,9 @@ export function backendToTemplate(
       ? safeBt.translations
       : undefined;
 
-  const localized = translations?.[language];
+  const localized = (
+    translations as Partial<Record<AppLanguage, any>> | undefined
+  )?.[language];
 
   const backgroundUrl =
     localized?.backgroundUrl ||
@@ -676,12 +689,18 @@ export function backendToTemplate(
       ? explicitThumbnail || deriveCloudinaryVideoThumbnail(resolvedBackground)
       : explicitThumbnail;
 
+  const rawTitle = (localized?.title || safeBt.title || '').trim();
+  const fallbackLabel =
+    (safeBt.subCategory ? String(safeBt.subCategory).trim() : '') ||
+    (safeBt.category ? String(safeBt.category).trim() : '') ||
+    'Creative';
+  const fallbackTitle = `${fallbackLabel} ${
+    safeBt.mediaType === 'video' ? 'Video' : 'Post'
+  }`;
+
   return {
     id,
-    title:
-      localized?.title ||
-      safeBt.title ||
-      'Untitled Template',
+    title: rawTitle || fallbackTitle,
     category: safeBt.category || 'Festival',
     subCategory: safeBt.subCategory ? String(safeBt.subCategory).trim() : undefined,
     festivalKey: safeBt.festivalKey,

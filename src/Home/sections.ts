@@ -15,7 +15,7 @@ export type InspiringCategoryKey =
 export type InspiringCategoryMeta = {
   key: InspiringCategoryKey;
   emoji: string;
-  labels: Record<AppLanguage, string>;
+  labels: Partial<Record<AppLanguage, string>> & { en: string };
   aliases: string[];
 };
 

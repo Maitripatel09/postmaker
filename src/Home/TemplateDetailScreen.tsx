@@ -771,12 +771,34 @@ const PURPLE = '#7C3AED';
 
 type MediaTab = 'image' | 'video';
 
-const LANGUAGES: AppLanguage[] = ['en', 'hi', 'gu'];
+const LANGUAGES: AppLanguage[] = [
+  'en',
+  'gu',
+  'hi',
+  'mr',
+  'te',
+  'kn',
+  'bn',
+  'ta',
+  'pa',
+  'ml',
+  'or',
+  'as',
+];
 
 const LANGUAGE_LABEL: Record<AppLanguage, string> = {
   en: 'English',
-  hi: 'हिन्दी',
   gu: 'ગુજરાતી',
+  hi: 'हिन्दी',
+  mr: 'मराठी',
+  te: 'తెలుగు',
+  kn: 'ಕನ್ನಡ',
+  bn: 'বাংলা',
+  ta: 'தமிழ்',
+  pa: 'ਪੰਜਾਬੀ',
+  ml: 'മലയാളം',
+  or: 'ଓଡ଼ିଆ',
+  as: 'অসমীয়া',
 };
 
 // Greeting / Wish Card ઓળખવા માટે.
@@ -1209,24 +1231,6 @@ export default function TemplateDetailScreen({
               style={styles.mainImage}
               resizeMode="cover"
             />
-          )}
-
-          {Boolean(
-            displayTemplate.text && displayTemplate.text.trim(),
-          ) && (
-            <View style={styles.mainCopyWrap}>
-              <Text
-                style={[
-                  styles.mainCopy,
-                  {
-                    color: displayTemplate.textColor,
-                    fontSize: Math.min(displayTemplate.fontSize, 34),
-                  },
-                ]}
-              >
-                {displayTemplate.text}
-              </Text>
-            </View>
           )}
         </View>
 

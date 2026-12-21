@@ -142,7 +142,7 @@ export default function AudioPanel({
 
       {/* Info notice about Audio in post */}
       <View style={styles.infoBanner}>
-        <Icon name="information-circle-outline" size={16} color="#A78BFA" />
+        <Icon name="information-circle-outline" size={16} color={PURPLE} />
         <Text style={styles.infoBannerText}>
           Select a background music track for your festive or video post. Audio will loop smoothly.
         </Text>
@@ -188,14 +188,14 @@ export default function AudioPanel({
                 style={styles.stepBtn}
                 onPress={() => handleVolumeChange(-0.1)}
               >
-                <Icon name="remove" size={14} color="#FFFFFF" />
+                <Icon name="remove" size={14} color="#1F2937" />
               </TouchableOpacity>
               <Text style={styles.stepVal}>{Math.round(volumeLevel * 100)}%</Text>
               <TouchableOpacity
                 style={styles.stepBtn}
                 onPress={() => handleVolumeChange(0.1)}
               >
-                <Icon name="add" size={14} color="#FFFFFF" />
+                <Icon name="add" size={14} color="#1F2937" />
               </TouchableOpacity>
             </View>
           </View>
@@ -254,7 +254,7 @@ export default function AudioPanel({
                 <Icon
                   name={isCurrentlyPlaying ? 'pause' : 'play'}
                   size={14}
-                  color={isCurrentlyPlaying ? '#FFFFFF' : '#C4B5FD'}
+                  color={isCurrentlyPlaying ? '#FFFFFF' : PURPLE}
                 />
               </TouchableOpacity>
 
@@ -285,13 +285,13 @@ export default function AudioPanel({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#1E1A33',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 16,
     marginHorizontal: 16,
     marginVertical: 12,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.25)',
+    borderColor: '#E2E8F0',
   },
   headerRow: {
     flexDirection: 'row',
@@ -306,8 +306,8 @@ const styles = StyleSheet.create({
   },
   panelTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: '800',
+    color: '#1F1B2E',
   },
   removeBtn: {
     flexDirection: 'row',
@@ -316,7 +316,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
   },
   removeBtnText: {
     color: '#EF4444',
@@ -327,26 +329,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(124, 58, 237, 0.12)',
+    backgroundColor: '#F5F3FF',
     padding: 10,
     borderRadius: 10,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.25)',
+    borderColor: '#DDD6FE',
   },
   infoBannerText: {
     flex: 1,
     fontSize: 11.5,
-    color: '#C4B5FD',
+    color: '#5B21B6',
     lineHeight: 16,
   },
   activeTrackCard: {
-    backgroundColor: '#272242',
+    backgroundColor: '#F8FAFC',
     borderRadius: 12,
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.4)',
+    borderColor: '#DDD6FE',
   },
   trackTop: {
     flexDirection: 'row',
@@ -367,21 +369,21 @@ const styles = StyleSheet.create({
   trackName: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#1F2937',
   },
   trackSub: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#6B7280',
     marginTop: 2,
   },
   playingBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: '#ECFDF5',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   playingBadgeText: {
-    color: '#34D399',
+    color: '#059669',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -392,18 +394,20 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: '#E2E8F0',
   },
   volumeLabel: {
     fontSize: 12,
-    color: '#C4B5FD',
+    color: '#4B5563',
     fontWeight: '600',
   },
   stepperWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1A33',
+    backgroundColor: '#FFFFFF',
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     paddingHorizontal: 4,
     paddingVertical: 2,
   },
@@ -411,7 +415,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   stepVal: {
-    color: '#FFFFFF',
+    color: '#1F2937',
     fontSize: 12,
     fontWeight: '700',
     minWidth: 40,
@@ -421,13 +425,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     marginBottom: 10,
+    backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(124, 58, 237, 0.3)',
+    borderColor: '#DDD6FE',
     borderRadius: 12,
   },
   noAudioText: {
-    color: '#9CA3AF',
+    color: '#6B7280',
     fontSize: 12,
     marginBottom: 8,
   },
@@ -453,16 +458,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 14,
-    backgroundColor: '#272242',
+    backgroundColor: '#F8FAFC',
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.2)',
+    borderColor: '#E2E8F0',
   },
   catTabActive: {
     backgroundColor: PURPLE,
     borderColor: PURPLE,
   },
   catTabText: {
-    color: '#C4B5FD',
+    color: '#4B5563',
     fontSize: 11.5,
     fontWeight: '600',
   },
@@ -476,38 +481,41 @@ const styles = StyleSheet.create({
   trackRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#272242',
+    backgroundColor: '#F8FAFC',
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.15)',
+    borderColor: '#E2E8F0',
     gap: 10,
   },
   trackRowSelected: {
     borderColor: PURPLE,
-    backgroundColor: 'rgba(124, 58, 237, 0.12)',
+    backgroundColor: '#F5F3FF',
   },
   trackPlayMiniBtn: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(124, 58, 237, 0.25)',
+    backgroundColor: '#F5F3FF',
+    borderWidth: 1,
+    borderColor: '#DDD6FE',
     alignItems: 'center',
     justifyContent: 'center',
   },
   trackPlayMiniBtnActive: {
     backgroundColor: PURPLE,
+    borderColor: PURPLE,
   },
   trackInfoColumn: {
     flex: 1,
   },
   trackItemTitle: {
-    color: '#FFFFFF',
+    color: '#1F2937',
     fontSize: 12.5,
     fontWeight: '600',
   },
   trackItemSub: {
-    color: '#9CA3AF',
+    color: '#6B7280',
     fontSize: 10.5,
     marginTop: 1,
   },
@@ -515,16 +523,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 6,
-    backgroundColor: 'rgba(124, 58, 237, 0.25)',
+    backgroundColor: '#F5F3FF',
     borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.4)',
+    borderColor: '#DDD6FE',
   },
   attachBtnActive: {
     backgroundColor: '#10B981',
     borderColor: '#10B981',
   },
   attachBtnText: {
-    color: '#C4B5FD',
+    color: PURPLE,
     fontSize: 11.5,
     fontWeight: '700',
   },

@@ -1,5 +1,6 @@
 
 import API from './api';
+import type { AppLanguage } from '../Home/templates';
 
 export interface LocalizedTemplate {
   title?: string;
@@ -38,7 +39,7 @@ export interface BackendTemplate {
 export interface FetchTemplatesParams {
   page?: number;
   limit?: number;
-  language?: 'en' | 'hi' | 'gu';
+  language?: AppLanguage;
   category?: string;
   categories?: string;
   exactCategory?: boolean;

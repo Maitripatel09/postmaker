@@ -12,7 +12,7 @@ const DEFAULT_DEV_URL =
   Platform.OS === 'android'
     ? `http://10.0.2.2:${DEFAULT_DEV_PORT}`
     : `http://localhost:${DEFAULT_DEV_PORT}`;
-const DEFAULT_PROD_URL = 'https://api.digitalpost.app';
+const DEFAULT_PROD_URL = 'https://digitalcontent-api.onrender.com';
 
 const BASE_URL_STORAGE_KEY = '@digitalpost_api_base_url';
 
@@ -45,9 +45,9 @@ const DEV_CANDIDATE_URLS: string[] = Array.from(
   new Set(
     [
       METRO_HOST_URL,
-      `http://127.0.0.1:${DEFAULT_DEV_PORT}`,
-      `http://localhost:${DEFAULT_DEV_PORT}`,
       DEFAULT_DEV_URL,
+      `http://127.0.0.1:${DEFAULT_DEV_PORT}`,
+      DEFAULT_PROD_URL,
     ].filter((u): u is string => Boolean(u)),
   ),
 );
@@ -55,11 +55,13 @@ const DEV_CANDIDATE_URLS: string[] = Array.from(
 let resolvedDevUrl: string | null = null;
 let resolvingPromise: Promise<string | null> | null = null;
 
-async function probeUrl(baseUrl: string, timeoutMs = 2500): Promise<boolean> {
+async function probeUrl(baseUrl: string, timeoutMs?: number): Promise<boolean> {
+  const effectiveTimeout =
+    timeoutMs ?? (baseUrl.startsWith('https://') ? 15000 : 2500);
   const controller =
     typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller
-    ? setTimeout(() => controller.abort(), timeoutMs)
+    ? setTimeout(() => controller.abort(), effectiveTimeout)
     : null;
 
   try {
@@ -123,6 +125,9 @@ export const setCustomApiUrl = async (url: string) => {
 };
 
 export const getEffectiveApiUrl = async (): Promise<string> => {
+  if (!__DEV__) {
+    return DEFAULT_PROD_URL;
+  }
   try {
     if (resolvedDevUrl) return resolvedDevUrl;
     const saved = await AsyncStorage.getItem(BASE_URL_STORAGE_KEY);
@@ -156,7 +161,7 @@ export const tokenStorage = {
 // ============================================================
 const API = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -222,7 +227,10 @@ API.interceptors.response.use(
     console.log('[API ERROR] MESSAGE:', error.message);
 
     if (!error.response && error.message === 'Network Error') {
-      error.message = `Cannot reach server at ${config?.baseURL || API_BASE_URL}. Please ensure backend server is running on port ${DEFAULT_DEV_PORT}.`;
+      const targetUrl = config?.baseURL || API_BASE_URL;
+      error.message = __DEV__
+        ? `Cannot reach server at ${targetUrl}. Please ensure backend server is running on port ${DEFAULT_DEV_PORT}.`
+        : `Cannot reach server at ${targetUrl}. Please check your internet connection and try again.`;
     }
 
     if (error.response?.status === 401) {

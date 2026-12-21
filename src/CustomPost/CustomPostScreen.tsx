@@ -1,514 +1,4 @@
-
-// import React, { useEffect, useMemo, useState } from 'react';
-// import {
-//   View,
-//   Text,
-//   TextInput,
-//   Pressable,
-//   StyleSheet,
-//   ScrollView,
-//   Image,
-// } from 'react-native';
-
-// import Icon from '@react-native-vector-icons/ionicons';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-// import { useTheme, type ThemeColors } from '../theme/ThemeContext';
-
-// import CreateScreen, { type ToolType } from '../Home/CreateScreen';
-// import TemplateDetailScreen from '../Home/TemplateDetailScreen';
-// import { type Template } from '../Home/templates';
-// import { fetchAllDynamicTemplates } from '../Home/templateApi';
-// import {
-//   FESTIVAL_CALENDAR,
-//   getFestivalTemplates,
-//   type Festival,
-// } from '../Home/festivals';
-
-// export default function CustomPostScreen() {
-//   const { colors } = useTheme();
-//   const insets = useSafeAreaInsets();
-
-//   const styles = useMemo(
-//     () => createStyles(colors, insets.top),
-//     [colors, insets.top],
-//   );
-
-//   const [query, setQuery] = useState('');
-//   const [selectedFestival, setSelectedFestival] = useState<Festival | null>(null);
-//   const [allTemplates, setAllTemplates] = useState<Template[]>([]);
-//   const [templateLoadError, setTemplateLoadError] = useState('');
-
-//   // Dashboard jevi template selection states
-//   const [createType, setCreateType] = useState<ToolType | null>(null);
-//   const [activeTemplate, setActiveTemplate] = useState<Template | null>(null);
-
-//   // Template detail page states
-//   const [detailList, setDetailList] = useState<Template[]>([]);
-//   const [detailIndex, setDetailIndex] = useState(0);
-
-//   useEffect(() => {
-//     let mounted = true;
-//     fetchAllDynamicTemplates({ language: 'en' })
-//       .then(templates => {
-//         if (mounted) {
-//           setAllTemplates(templates);
-//           setTemplateLoadError(
-//             templates.length === 0
-//               ? 'No templates are available from the backend.'
-//               : '',
-//           );
-//         }
-//       })
-//       .catch(err => {
-//         console.warn('[CustomPostScreen] Failed to fetch templates from backend:', err);
-//         if (mounted) {
-//           setAllTemplates([]);
-//           setTemplateLoadError(
-//             'Unable to load templates from the backend. Check your internet connection and server.',
-//           );
-//         }
-//       });
-
-//     return () => {
-//       mounted = false;
-//     };
-//   }, []);
-
-//   const festivalCards = useMemo(
-//     () =>
-//       FESTIVAL_CALENDAR.map(festival => ({
-//         festival,
-//         templates: getFestivalTemplates(festival, allTemplates),
-//       })),
-//     [allTemplates],
-//   );
-
-//   const filteredFestivals = useMemo(() => {
-//     const term = query.trim().toLowerCase();
-
-//     if (!term) return festivalCards;
-
-//     return festivalCards.filter(({ festival }) =>
-//       [festival.name, festival.key, ...festival.keywords]
-//         .join(' ')
-//         .toLowerCase()
-//         .includes(term),
-//     );
-//   }, [festivalCards, query]);
-
-//   const filteredTemplates = useMemo(() => {
-//     if (!selectedFestival) return [];
-
-//     const term = query.trim().toLowerCase();
-//     return getFestivalTemplates(selectedFestival, allTemplates).filter(template =>
-//       [template.title, template.category, ...template.tags]
-//         .join(' ')
-//         .toLowerCase()
-//         .includes(term),
-//     );
-//   }, [allTemplates, query, selectedFestival]);
-
-//   // Template par click: Dashboard jevi detail screen
-//   const openTemplate = (
-//     template: Template,
-//     list: Template[] = [template],
-//   ) => {
-//     const safeList = list.some(item => item.id === template.id)
-//       ? list
-//       : [template];
-
-//     setDetailList(safeList);
-//     setDetailIndex(
-//       safeList.findIndex(item => item.id === template.id),
-//     );
-//   };
-
-//   // Detail screen close
-//   const closeDetail = () => {
-//     setDetailList([]);
-//     setDetailIndex(0);
-//   };
-
-//   // Use Template: CreateScreen ma selected template mokalvu
-//   const startCreateWithTemplate = (template: Template) => {
-//     closeDetail();
-//     setActiveTemplate(template);
-//     setCreateType('photo');
-//   };
-
-//   // Currently selected detail template
-//   const activeDetail: Template | null =
-//     detailList[detailIndex] ?? null;
-
-//   // CreateScreen mathi back
-//   const handleCreateBack = () => {
-//     setCreateType(null);
-//     setActiveTemplate(null);
-//   };
-
-//   // =====================================
-//   // TEMPLATE DETAIL SCREEN
-//   // =====================================
-
-//   if (activeDetail) {
-//     return (
-//       <TemplateDetailScreen
-//         template={activeDetail}
-//         onBack={closeDetail}
-//         onUse={startCreateWithTemplate}
-//         onOpenTemplate={openTemplate}
-//       />
-//     );
-//   }
-
-//   // =====================================
-//   // CREATE SCREEN
-//   // =====================================
-
-//   if (createType !== null) {
-//     return (
-//       <CreateScreen
-//         type={createType}
-//         template={activeTemplate ?? undefined}
-//         onBack={handleCreateBack}
-//       />
-//     );
-//   }
-
-//   // =====================================
-//   // CUSTOM POST TEMPLATE LIST
-//   // =====================================
-
-//   const showFestivalTemplates = selectedFestival !== null;
-
-//   return (
-//     <View style={styles.screen}>
-//       {showFestivalTemplates && (
-//         <View style={styles.categoryHeader}>
-//           <Pressable
-//             style={styles.backButton}
-//             onPress={() => {
-//               setSelectedFestival(null);
-//               setQuery('');
-//             }}
-//             accessibilityRole="button"
-//             accessibilityLabel="Back to festival categories"
-//           >
-//             <Icon name="arrow-back" size={20} color={colors.text} />
-//           </Pressable>
-//           <View style={styles.categoryTitleBox}>
-//             <Text style={styles.categoryTitle}>
-//               {selectedFestival.name}
-//             </Text>
-//             <Text style={styles.categoryCount}>
-//               {filteredTemplates.length} templates
-//             </Text>
-//           </View>
-//         </View>
-//       )}
-
-//       {/* Search */}
-//       <View style={styles.searchWrap}>
-//         <View style={styles.search}>
-//           <Icon
-//             name="search-outline"
-//             size={20}
-//             color={colors.subText}
-//           />
-
-//           <TextInput
-//             style={styles.searchInput}
-//             placeholder={
-//               showFestivalTemplates
-//                 ? `Search ${selectedFestival.name} templates...`
-//                 : 'Search festivals...'
-//             }
-//             placeholderTextColor={colors.subText}
-//             value={query}
-//             onChangeText={setQuery}
-//             returnKeyType="search"
-//             clearButtonMode="while-editing"
-//             autoCorrect={false}
-//           />
-
-//           {query.length > 0 && (
-//             <Pressable onPress={() => setQuery('')}>
-//               <Icon
-//                 name="close-circle"
-//                 size={19}
-//                 color={colors.subText}
-//               />
-//             </Pressable>
-//           )}
-//         </View>
-//       </View>
-
-//       {/* One card per festival; selecting it opens its designs. */}
-//       <ScrollView
-//         contentContainerStyle={styles.content}
-//         showsVerticalScrollIndicator={false}
-//         keyboardShouldPersistTaps="handled"
-//       >
-//         {templateLoadError ? (
-//           <Text style={styles.centerText}>{templateLoadError}</Text>
-//         ) : null}
-
-//         {showFestivalTemplates ? (
-//           filteredTemplates.length === 0 ? (
-//             <View style={styles.centerBox}>
-//               <Icon
-//                 name="images-outline"
-//                 size={48}
-//                 color={colors.subText}
-//               />
-//               <Text style={styles.centerText}>
-//                 {query ? 'No templates found' : 'No templates yet'}
-//               </Text>
-//             </View>
-//           ) : (
-//             <View style={styles.grid}>
-//               {filteredTemplates.map(item => (
-//                 <Pressable
-//                   key={item.id}
-//                   style={({ pressed }) => [
-//                     styles.card,
-//                     pressed && { opacity: 0.75 },
-//                   ]}
-//                   onPress={() => openTemplate(item, filteredTemplates)}
-//                   accessibilityRole="button"
-//                   accessibilityLabel={`View template ${item.title}`}
-//                 >
-//                   <View style={styles.imageBox}>
-//                     <Image
-//                       source={item.background}
-//                       style={styles.image}
-//                       resizeMode="cover"
-//                     />
-//                     {!item.id.startsWith('auto_') && Boolean(item.text) && (
-//                       <View style={styles.posterCopyWrap}>
-//                         <Text
-//                           style={[
-//                             styles.posterCopy,
-//                             { color: item.textColor },
-//                           ]}
-//                           numberOfLines={2}
-//                         >
-//                           {item.text}
-//                         </Text>
-//                       </View>
-//                     )}
-//                   </View>
-//                   <Text style={styles.cardTitle} numberOfLines={1}>
-//                     {item.title}
-//                   </Text>
-//                 </Pressable>
-//               ))}
-//             </View>
-//           )
-//         ) : filteredFestivals.length === 0 ? (
-//           <View style={styles.centerBox}>
-//             <Icon
-//               name="calendar-outline"
-//               size={48}
-//               color={colors.subText}
-//             />
-
-//             <Text style={styles.centerText}>
-//               {query ? 'No festivals found' : 'No festivals available'}
-//             </Text>
-//           </View>
-//         ) : (
-//           <View style={styles.grid}>
-//             {filteredFestivals.map(({ festival, templates }) => (
-//               <Pressable
-//                 key={festival.key}
-//                 style={({ pressed }) => [
-//                   styles.card,
-//                   pressed && { opacity: 0.75 },
-//                 ]}
-//                 onPress={() => {
-//                   setSelectedFestival(festival);
-//                   setQuery('');
-//                 }}
-//                 accessibilityRole="button"
-//                 accessibilityLabel={`View ${festival.name} templates`}
-//               >
-//                 <View style={styles.imageBox}>
-//                   {templates[0]?.background ? (
-//                     <Image
-//                       source={templates[0].background}
-//                       style={styles.image}
-//                       resizeMode="cover"
-//                     />
-//                   ) : null}
-//                   {templates[0] && !templates[0].id.startsWith('auto_') && Boolean(templates[0].text) && (
-//                     <View style={styles.posterCopyWrap}>
-//                       <Text
-//                         style={[
-//                           styles.posterCopy,
-//                           { color: templates[0].textColor },
-//                         ]}
-//                         numberOfLines={2}
-//                       >
-//                         {templates[0].text}
-//                       </Text>
-//                     </View>
-//                   )}
-//                 </View>
-
-//                 <Text style={styles.cardTitle} numberOfLines={1}>
-//                   {festival.name}
-//                 </Text>
-//               </Pressable>
-//             ))}
-//           </View>
-//         )}
-//       </ScrollView>
-//     </View>
-//   );
-// }
-
-// function createStyles(c: ThemeColors, topInset: number) {
-//   return StyleSheet.create({
-//     screen: {
-//       flex: 1,
-//       backgroundColor: c.screen,
-//       paddingTop: topInset + 6,
-//     },
-
-//     searchWrap: {
-//       paddingHorizontal: 20,
-//     },
-
-//     categoryHeader: {
-//       flexDirection: 'row',
-//       alignItems: 'center',
-//       gap: 12,
-//       paddingHorizontal: 20,
-//       paddingBottom: 12,
-//     },
-
-//     backButton: {
-//       width: 40,
-//       height: 40,
-//       alignItems: 'center',
-//       justifyContent: 'center',
-//       borderRadius: 13,
-//       backgroundColor: c.iconBg,
-//     },
-
-//     categoryTitleBox: {
-//       flex: 1,
-//     },
-
-//     categoryTitle: {
-//       color: c.text,
-//       fontSize: 17,
-//       fontWeight: '800',
-//     },
-
-//     categoryCount: {
-//       color: c.subText,
-//       fontSize: 12,
-//       marginTop: 2,
-//     },
-
-//     search: {
-//       height: 47,
-//       borderRadius: 15,
-//       backgroundColor: c.iconBg,
-//       flexDirection: 'row',
-//       alignItems: 'center',
-//       paddingHorizontal: 14,
-//       gap: 9,
-//       marginBottom: 16,
-//     },
-
-//     searchInput: {
-//       flex: 1,
-//       fontSize: 14,
-//       color: c.text,
-//       paddingVertical: 0,
-//     },
-
-//     content: {
-//       paddingHorizontal: 20,
-//       paddingBottom: 30,
-//       flexGrow: 1,
-//     },
-
-//     grid: {
-//       flexDirection: 'row',
-//       flexWrap: 'wrap',
-//       justifyContent: 'space-between',
-//       rowGap: 14,
-//     },
-
-//     card: {
-//       width: '31.5%',
-//     },
-
-//     imageBox: {
-//       width: '100%',
-//       aspectRatio: 1,
-//       borderRadius: 10,
-//       overflow: 'hidden',
-//       backgroundColor: c.iconBg,
-//     },
-
-//     image: {
-//       width: '100%',
-//       height: '100%',
-//     },
-
-//     posterCopyWrap: {
-//       position: 'absolute',
-//       top: 0,
-//       right: 0,
-//       bottom: 0,
-//       left: 0,
-//       alignItems: 'center',
-//       justifyContent: 'center',
-//       paddingHorizontal: 10,
-//       backgroundColor: 'rgba(0,0,0,0.12)',
-//     },
-
-//     posterCopy: {
-//       fontSize: 13,
-//       fontWeight: '900',
-//       textAlign: 'center',
-//       textShadowColor: 'rgba(0,0,0,0.75)',
-//       textShadowOffset: { width: 0, height: 1 },
-//       textShadowRadius: 4,
-//     },
-
-//     cardTitle: {
-//       marginTop: 6,
-//       fontSize: 11,
-//       fontWeight: '700',
-//       color: c.text,
-//     },
-
-//     centerBox: {
-//       flex: 1,
-//       alignItems: 'center',
-//       justifyContent: 'center',
-//       paddingVertical: 60,
-//       gap: 10,
-//     },
-
-//     centerText: {
-//       fontSize: 13,
-//       color: c.subText,
-//       textAlign: 'center',
-//     },
-//   });
-// }
-
-
-
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -517,12 +7,17 @@ import {
   StyleSheet,
   ScrollView,
   Image,
+  FlatList,
+  ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 
 import Icon from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useNavigation } from '@react-navigation/native';
 import { useTheme, type ThemeColors } from '../theme/ThemeContext';
+import { verifyBusinessAccount } from '../utils/businessGate';
 
 import CreateScreen, { type ToolType } from '../Home/CreateScreen';
 import TemplateDetailScreen from '../Home/TemplateDetailScreen';
@@ -534,13 +29,544 @@ import {
   type Festival,
 } from '../Home/festivals';
 
-// Greeting / Wish Card ઓળખવા માટે.
-// Sale, Offer, Discount અને Business Promotion templates રાખવામાં આવશે.
-function isGreetingCard(template: Template): boolean {
-  const searchText = [
+const PURPLE = '#7C3AED';
+const VIDEO_EXTENSION_REGEX = /\.(mp4|mov|m4v|webm)(\?|#|$)/i;
+
+type SegmentKey = 'business' | 'personalize';
+
+type CategoryDef = {
+  key: string;
+  title: string;
+  icon: string;
+  tint: string;
+  iconColor: string;
+  toolType: ToolType;
+  keywords: string[];
+};
+
+const BUSINESS_CATEGORIES: CategoryDef[] = [
+  {
+    key: 'winter_sale',
+    title: 'Winter Sale',
+    icon: 'snow-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0284C7',
+    toolType: 'photo',
+    keywords: ['winter sale', 'winter', 'sweater', 'jacket', 'cold'],
+  },
+  {
+    key: 'weekend_offers',
+    title: 'Week End Offers',
+    icon: 'sparkles-outline',
+    tint: '#DBEAFE',
+    iconColor: '#2563EB',
+    toolType: 'photo',
+    keywords: ['weekend', 'week end', 'saturday', 'sunday'],
+  },
+  {
+    key: 'product_offers',
+    title: 'Product Offers Poster',
+    icon: 'pricetag-outline',
+    tint: '#F1F5F9',
+    iconColor: '#334155',
+    toolType: 'photo',
+    keywords: ['product offer', 'watch', 'collection', 'gadget'],
+  },
+  {
+    key: 'offers',
+    title: 'Offers',
+    icon: 'gift-outline',
+    tint: '#FEF3C7',
+    iconColor: '#D97706',
+    toolType: 'photo',
+    keywords: ['offer', 'sale', 'discount', 'deal', 'flat', 'off'],
+  },
+  {
+    key: 'payment_thanks',
+    title: 'Payment Thanks',
+    icon: 'checkmark-circle-outline',
+    tint: '#DCFCE7',
+    iconColor: '#16A34A',
+    toolType: 'photo',
+    keywords: ['payment thanks', 'thanks for payment', 'paid', 'received'],
+  },
+  {
+    key: 'payment_due',
+    title: 'Payment Due',
+    icon: 'receipt-outline',
+    tint: '#FEE2E2',
+    iconColor: '#DC2626',
+    toolType: 'photo',
+    keywords: ['payment due', 'reminder', 'settlement', 'pending'],
+  },
+  {
+    key: 'collage_maker',
+    title: 'Collage Maker',
+    icon: 'grid-outline',
+    tint: '#FCE7F3',
+    iconColor: '#DB2777',
+    toolType: 'photo',
+    keywords: ['collage', 'menu', 'multi', 'combo'],
+  },
+  {
+    key: 'opening_soon',
+    title: 'Opening Soon',
+    icon: 'storefront-outline',
+    tint: '#FEF9C3',
+    iconColor: '#CA8A04',
+    toolType: 'photo',
+    keywords: ['opening soon', 'opening shortly', 'new store'],
+  },
+  {
+    key: 'shop_announcement',
+    title: 'Shop Announcement',
+    icon: 'megaphone-outline',
+    tint: '#E0E7FF',
+    iconColor: '#4338CA',
+    toolType: 'photo',
+    keywords: ['shop announcement', 'announcement', 'notice'],
+  },
+  {
+    key: 'grand_opening',
+    title: 'Grand Opening (Invitation Card)',
+    icon: 'ribbon-outline',
+    tint: '#FFE4E6',
+    iconColor: '#BE123C',
+    toolType: 'photo',
+    keywords: ['grand opening', 'inauguration', 'invitation card', 'now open'],
+  },
+  {
+    key: 'opening_hours',
+    title: 'Opening Hours',
+    icon: 'time-outline',
+    tint: '#FFEDD5',
+    iconColor: '#EA580C',
+    toolType: 'photo',
+    keywords: ['opening hours', 'recess', 'timing', 'open close'],
+  },
+  {
+    key: 'products',
+    title: 'Products',
+    icon: 'cube-outline',
+    tint: '#FEF3C7',
+    iconColor: '#B45309',
+    toolType: 'photo',
+    keywords: ['product', 'catalog', 'shop now', 'mega'],
+  },
+  {
+    key: 'product_launching',
+    title: 'Product Launching',
+    icon: 'rocket-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0369A1',
+    toolType: 'photo',
+    keywords: ['launch', 'launching', 'lunching', 'new release'],
+  },
+  {
+    key: 'out_of_stock',
+    title: 'Out Of Stock',
+    icon: 'alert-circle-outline',
+    tint: '#FEE2E2',
+    iconColor: '#B91C1C',
+    toolType: 'photo',
+    keywords: ['out of stock', 'sold out', 'stock'],
+  },
+  {
+    key: 'new_arrival',
+    title: 'New Arrival',
+    icon: 'sparkles',
+    tint: '#FEF9C3',
+    iconColor: '#A16207',
+    toolType: 'photo',
+    keywords: ['new arrival', 'fresh', 'latest', 'collection'],
+  },
+  {
+    key: 'offer_story',
+    title: 'Offer Template - Story Size',
+    icon: 'phone-portrait-outline',
+    tint: '#D1FAE5',
+    iconColor: '#047857',
+    toolType: 'photo',
+    keywords: ['story', 'special offer', '25% off', 'status'],
+  },
+  {
+    key: 'coming_soon',
+    title: 'Coming Soon',
+    icon: 'hourglass-outline',
+    tint: '#EDE9FE',
+    iconColor: '#6D28D9',
+    toolType: 'photo',
+    keywords: ['coming soon', 'stay tuned', 'teaser'],
+  },
+  {
+    key: 'old_new_product',
+    title: 'Old & New Product',
+    icon: 'swap-horizontal-outline',
+    tint: '#CCFBF1',
+    iconColor: '#0F766E',
+    toolType: 'photo',
+    keywords: ['old', 'new product', 'exchange', 'upgrade'],
+  },
+  {
+    key: 'todays_rate',
+    title: "Today's Rate",
+    icon: 'trending-up-outline',
+    tint: '#FEF3C7',
+    iconColor: '#B45309',
+    toolType: 'photo',
+    keywords: ['today rate', 'gold rate', 'price list', 'rate'],
+  },
+  {
+    key: 'coupon_code',
+    title: 'Coupon Code',
+    icon: 'ticket-outline',
+    tint: '#E0E7FF',
+    iconColor: '#4F46E5',
+    toolType: 'photo',
+    keywords: ['coupon', 'promo code', 'voucher'],
+  },
+  {
+    key: 'price_hike',
+    title: 'Price Hike',
+    icon: 'stats-chart-outline',
+    tint: '#FEE2E2',
+    iconColor: '#DC2626',
+    toolType: 'photo',
+    keywords: ['price hike', 'price increase', 'rate update'],
+  },
+  {
+    key: 'invoice',
+    title: 'Invoice',
+    icon: 'document-text-outline',
+    tint: '#F3F4F6',
+    iconColor: '#1F2937',
+    toolType: 'photo',
+    keywords: ['invoice', 'bill', 'quotation', 'estimate'],
+  },
+  {
+    key: 'happy_customer',
+    title: 'Happy Customer',
+    icon: 'happy-outline',
+    tint: '#FEF9C3',
+    iconColor: '#CA8A04',
+    toolType: 'photo',
+    keywords: ['happy customer', 'client', 'satisfaction'],
+  },
+  {
+    key: 'client_review',
+    title: "Client's Review",
+    icon: 'star-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0284C7',
+    toolType: 'photo',
+    keywords: ['review', 'feedback', 'testimonial', 'rating'],
+  },
+  {
+    key: 'welcome_employee',
+    title: 'Welcome Employee',
+    icon: 'person-add-outline',
+    tint: '#DCFCE7',
+    iconColor: '#15803D',
+    toolType: 'photo',
+    keywords: ['welcome', 'welcome to team', 'new joiner', 'onboarding'],
+  },
+  {
+    key: 'employee_month',
+    title: 'Employee Of The Month',
+    icon: 'trophy-outline',
+    tint: '#DBEAFE',
+    iconColor: '#1D4ED8',
+    toolType: 'photo',
+    keywords: ['employee of the month', 'star performer', 'best employee'],
+  },
+  {
+    key: 'happy_farewell',
+    title: 'Happy Farewell',
+    icon: 'hand-left-outline',
+    tint: '#ECFCCB',
+    iconColor: '#4D7C0F',
+    toolType: 'photo',
+    keywords: ['farewell', 'goodbye'],
+  },
+  {
+    key: 'happy_retirement',
+    title: 'Happy Retirement',
+    icon: 'medal-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0369A1',
+    toolType: 'photo',
+    keywords: ['retirement', 'retire'],
+  },
+  {
+    key: 'we_are_hiring',
+    title: 'We Are Hiring',
+    icon: 'briefcase-outline',
+    tint: '#FFEDD5',
+    iconColor: '#C2410C',
+    toolType: 'photo',
+    keywords: ['hiring', 'vacancy', 'job', 'recruit', 'career'],
+  },
+  {
+    key: 'corporate_meeting',
+    title: 'Corporate Meeting',
+    icon: 'people-outline',
+    tint: '#DBEAFE',
+    iconColor: '#1E40AF',
+    toolType: 'photo',
+    keywords: ['corporate', 'meeting', 'conference', 'seminar'],
+  },
+  {
+    key: 'webinar',
+    title: 'Webinar',
+    icon: 'laptop-outline',
+    tint: '#E0E7FF',
+    iconColor: '#4338CA',
+    toolType: 'photo',
+    keywords: ['webinar', 'online session', 'workshop', 'live'],
+  },
+  {
+    key: 'exhibition',
+    title: 'Exhibition',
+    icon: 'business-outline',
+    tint: '#FCE7F3',
+    iconColor: '#9D174D',
+    toolType: 'photo',
+    keywords: ['exhibition', 'expo', 'stall', 'trade fair'],
+  },
+  {
+    key: 'blood_donation',
+    title: 'Blood Donation',
+    icon: 'water-outline',
+    tint: '#FEE2E2',
+    iconColor: '#B91C1C',
+    toolType: 'photo',
+    keywords: ['blood', 'donation', 'camp'],
+  },
+  {
+    key: 'we_have_moved',
+    title: 'We Have Moved',
+    icon: 'location-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0284C7',
+    toolType: 'photo',
+    keywords: ['moved', 'new location', 'new address', 'relocated'],
+  },
+  {
+    key: 'before_after',
+    title: 'Before After',
+    icon: 'contrast-outline',
+    tint: '#FFEDD5',
+    iconColor: '#EA580C',
+    toolType: 'photo',
+    keywords: ['before after', 'transformation', 'result'],
+  },
+  {
+    key: 'best_of_luck',
+    title: 'Best Of Luck',
+    icon: 'thumbs-up-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0369A1',
+    toolType: 'photo',
+    keywords: ['best of luck', 'good luck', 'all the best', 'exam'],
+  },
+  {
+    key: 'election_winner',
+    title: 'Election Winner Wishes',
+    icon: 'flag-outline',
+    tint: '#FEF3C7',
+    iconColor: '#B45309',
+    toolType: 'photo',
+    keywords: ['election', 'winner', 'political', 'congratulations'],
+  },
+];
+
+const VIDEO_CATEGORIES: CategoryDef[] = [
+  {
+    key: 'video_christmas_offer',
+    title: 'Festive Big Sale',
+    icon: 'videocam-outline',
+    tint: '#DCFCE7',
+    iconColor: '#15803D',
+    toolType: 'video',
+    keywords: ['christmas', 'festive', 'big sale', 'offer', 'video'],
+  },
+  {
+    key: 'video_offers',
+    title: 'Offers Videos',
+    icon: 'pricetags-outline',
+    tint: '#FCE7F3',
+    iconColor: '#BE185D',
+    toolType: 'video',
+    keywords: ['hot sale', 'offer', 'discount', 'sale', 'promo'],
+  },
+  {
+    key: 'video_grand_opening',
+    title: 'Grand Opening',
+    icon: 'sparkles-outline',
+    tint: '#FEE2E2',
+    iconColor: '#B91C1C',
+    toolType: 'video',
+    keywords: ['grand opening', 'opening', 'showroom', 'inauguration'],
+  },
+];
+
+const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
+  {
+    key: 'p_congrats',
+    title: 'Congratulations',
+    icon: 'ribbon-outline',
+    tint: '#DBEAFE',
+    iconColor: '#1D4ED8',
+    toolType: 'photo',
+    keywords: ['congratulations', 'congrats', 'success'],
+  },
+  {
+    key: 'p_thank_you',
+    title: 'Thank you',
+    icon: 'heart-outline',
+    tint: '#E0F2FE',
+    iconColor: '#0284C7',
+    toolType: 'photo',
+    keywords: ['thank you', 'thanks', 'gratitude'],
+  },
+  {
+    key: 'p_achievement',
+    title: 'Achievement',
+    icon: 'trophy-outline',
+    tint: '#EDE9FE',
+    iconColor: '#6D28D9',
+    toolType: 'photo',
+    keywords: ['achievement', 'award', 'milestone'],
+  },
+  {
+    key: 'p_anniversary',
+    title: 'Business Anniversary',
+    icon: 'calendar-outline',
+    tint: '#FEF3C7',
+    iconColor: '#B45309',
+    toolType: 'photo',
+    keywords: ['anniversary', 'business anniversary', 'celebration'],
+  },
+  {
+    key: 'p_birthday',
+    title: 'Birthday Wishes',
+    icon: 'balloon-outline',
+    tint: '#FCE7F3',
+    iconColor: '#DB2777',
+    toolType: 'photo',
+    keywords: ['birthday', 'happy birthday', 'bday'],
+  },
+  {
+    key: 'p_invitation',
+    title: 'Invitation Card',
+    icon: 'mail-open-outline',
+    tint: '#FFEDD5',
+    iconColor: '#C2410C',
+    toolType: 'photo',
+    keywords: ['invitation', 'invite', 'event', 'wedding'],
+  },
+  {
+    key: 'p_good_morning',
+    title: 'Good Morning',
+    icon: 'sunny-outline',
+    tint: '#FEF9C3',
+    iconColor: '#CA8A04',
+    toolType: 'photo',
+    keywords: ['good morning', 'morning', 'suvichar', 'quote'],
+  },
+  {
+    key: 'p_devotional',
+    title: 'Devotional',
+    icon: 'flower-outline',
+    tint: '#FFE4E6',
+    iconColor: '#BE123C',
+    toolType: 'photo',
+    keywords: ['devotional', 'bhakti', 'god', 'temple', 'blessing'],
+  },
+];
+
+const PERSONALIZE_SHELF_SECTIONS: (CategoryDef & {
+  cardShape: 'wide' | 'portrait' | 'square';
+})[] = [
+    {
+      key: 'icard',
+      title: 'iCard',
+      icon: 'id-card-outline',
+      tint: '#DBEAFE',
+      iconColor: '#1D4ED8',
+      toolType: 'card',
+      cardShape: 'wide',
+      keywords: [
+        'icard',
+        'i card',
+        'i-card',
+        'id card',
+        'identity card',
+        'membership',
+        'employee card',
+        'student card',
+      ],
+    },
+    {
+      key: 'business_card',
+      title: 'Business Card',
+      icon: 'card-outline',
+      tint: '#FCE7F3',
+      iconColor: '#DB2777',
+      toolType: 'card',
+      cardShape: 'wide',
+      keywords: [
+        'business card',
+        'visiting card',
+        'digital card',
+        'vcard',
+        'contact card',
+      ],
+    },
+    {
+      key: 'letterhead',
+      title: 'Letterhead',
+      icon: 'document-outline',
+      tint: '#E0F2FE',
+      iconColor: '#0369A1',
+      toolType: 'photo',
+      cardShape: 'portrait',
+      keywords: ['letterhead', 'letter head', 'company pad', 'stationery'],
+    },
+    {
+      key: 'certificate',
+      title: 'Certificate',
+      icon: 'ribbon-outline',
+      tint: '#FEF3C7',
+      iconColor: '#B45309',
+      toolType: 'photo',
+      cardShape: 'wide',
+      keywords: [
+        'certificate',
+        'certification',
+        'diploma',
+        'best award',
+        'award',
+      ],
+    },
+    {
+      key: 'logo',
+      title: 'Logo',
+      icon: 'shapes-outline',
+      tint: '#EDE9FE',
+      iconColor: '#6D28D9',
+      toolType: 'logo',
+      cardShape: 'square',
+      keywords: ['logo', 'brand mark', 'monogram', 'emblem'],
+    },
+  ];
+
+function getSearchableText(template: Template): string {
+  return [
     template.id,
     template.title,
     template.category,
+    template.subCategory,
     template.text,
     ...(template.tags ?? []),
   ]
@@ -550,61 +576,103 @@ function isGreetingCard(template: Template): boolean {
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
 
+function getRemoteImageUri(
+  background: Template['background'] | null | undefined,
+): string | null {
+  if (
+    background &&
+    typeof background === 'object' &&
+    'uri' in background &&
+    typeof (background as { uri?: unknown }).uri === 'string'
+  ) {
+    const uri = (background as { uri: string }).uri.trim();
+    return uri.length > 0 ? uri : null;
+  }
+  return null;
+}
+
+function isVideoTemplate(template: Template): boolean {
+  const raw = template as unknown as { mediaType?: unknown; type?: unknown };
+  if (raw.mediaType === 'video' || raw.type === 'video') {
+    return true;
+  }
+  const uri = getRemoteImageUri(template.background);
+  return uri !== null && VIDEO_EXTENSION_REGEX.test(uri);
+}
+
+function hasRenderableMedia(template: Template): boolean {
+  const bg = template?.background;
   return (
-    /\bgreetings?\b/.test(searchText) ||
-    /\bgreeting cards?\b/.test(searchText) ||
-    /\bwish cards?\b/.test(searchText) ||
-    /\bfestival wishes\b/.test(searchText) ||
-    /\bwishes template\b/.test(searchText)
+    typeof bg === 'number' ||
+    getRemoteImageUri(bg) !== null ||
+    isVideoTemplate(template)
   );
 }
 
-// Festival ના સંબંધિત templates માંથી greeting cards દૂર કરે છે.
-function getVisibleFestivalTemplates(
-  festival: Festival,
+function matchTemplatesForCategory(
+  def: CategoryDef,
   templates: Template[],
 ): Template[] {
-  return getFestivalTemplates(festival, templates).filter(
-    template => !isGreetingCard(template),
-  );
+  return templates.filter(t => {
+    const text = getSearchableText(t);
+    return def.keywords.some(kw => text.includes(kw));
+  });
 }
 
 export default function CustomPostScreen() {
+  const navigation = useNavigation<any>();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
+
+  const catGap = 10;
+  const sidePad = 16;
+  const catCardWidth = Math.floor((screenWidth - sidePad * 2 - catGap * 3) / 4);
+  const threeColWidth = Math.floor((screenWidth - sidePad * 2 - catGap * 2) / 3);
 
   const styles = useMemo(
-    () => createStyles(colors, insets.top),
-    [colors, insets.top],
+    () => createStyles(colors, insets.top, catCardWidth, threeColWidth),
+    [colors, insets.top, catCardWidth, threeColWidth],
   );
 
+  const [segment, setSegment] = useState<SegmentKey>('business');
   const [query, setQuery] = useState('');
-  const [selectedFestival, setSelectedFestival] =
-    useState<Festival | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<CategoryDef | null>(
+    null,
+  );
+  const [selectedFestival, setSelectedFestival] = useState<Festival | null>(
+    null,
+  );
+  const [showAllFestivals, setShowAllFestivals] = useState(false);
 
   const [allTemplates, setAllTemplates] = useState<Template[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failedTemplateIds, setFailedTemplateIds] = useState<
+    Record<string, boolean>
+  >({});
   const [templateLoadError, setTemplateLoadError] = useState('');
 
   const [createType, setCreateType] = useState<ToolType | null>(null);
-  const [activeTemplate, setActiveTemplate] =
-    useState<Template | null>(null);
+  const [activeTemplate, setActiveTemplate] = useState<Template | null>(null);
 
   const [detailList, setDetailList] = useState<Template[]>([]);
   const [detailIndex, setDetailIndex] = useState(0);
+  const [detailToolType, setDetailToolType] = useState<ToolType>('photo');
 
-  // Fetch templates from backend.
+  const markTemplateFailed = useCallback((id: string) => {
+    setFailedTemplateIds(prev => (prev[id] ? prev : { ...prev, [id]: true }));
+  }, []);
+
   useEffect(() => {
     let mounted = true;
+    setLoading(true);
 
     fetchAllDynamicTemplates({ language: 'en' })
       .then(templates => {
-        if (!mounted) {
-          return;
-        }
-
-        setAllTemplates(templates);
-
+        if (!mounted) return;
+        setAllTemplates(Array.isArray(templates) ? templates : []);
         setTemplateLoadError(
           templates.length === 0
             ? 'No templates are available from the backend.'
@@ -616,14 +684,15 @@ export default function CustomPostScreen() {
           '[CustomPostScreen] Failed to fetch templates from backend:',
           err,
         );
-
         if (mounted) {
           setAllTemplates([]);
-
           setTemplateLoadError(
             'Unable to load templates from the backend. Check your internet connection and server.',
           );
         }
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
       });
 
     return () => {
@@ -631,326 +700,722 @@ export default function CustomPostScreen() {
     };
   }, []);
 
-  // Festival cards: greeting cards remove કર્યા પછી જ બતાવો.
-  // કોઈ festival માં visible template ના હોય તો તેની empty card પણ નહીં દેખાય.
+  const searchTerm = query.trim().toLowerCase();
+
+  const validTemplates = useMemo(
+    () =>
+      allTemplates.filter(
+        t => !failedTemplateIds[t.id] && hasRenderableMedia(t),
+      ),
+    [allTemplates, failedTemplateIds],
+  );
+
+  const videoTemplates = useMemo(
+    () => validTemplates.filter(t => isVideoTemplate(t)),
+    [validTemplates],
+  );
+
   const festivalCards = useMemo(
     () =>
       FESTIVAL_CALENDAR.map(festival => ({
         festival,
-        templates: getVisibleFestivalTemplates(festival, allTemplates),
+        templates: getFestivalTemplates(festival, validTemplates),
       })).filter(({ templates }) => templates.length > 0),
-    [allTemplates],
+    [validTemplates],
   );
 
-  // Search festivals.
-  const filteredFestivals = useMemo(() => {
-    const term = query.trim().toLowerCase();
-
-    if (!term) {
-      return festivalCards;
-    }
-
-    return festivalCards.filter(({ festival }) =>
-      [festival.name, festival.key, ...festival.keywords]
-        .join(' ')
-        .toLowerCase()
-        .includes(term),
+  const selectedFestivalTemplates = useMemo(() => {
+    if (!selectedFestival) return [];
+    return getFestivalTemplates(selectedFestival, validTemplates).filter(
+      t => !searchTerm || getSearchableText(t).includes(searchTerm),
     );
-  }, [festivalCards, query]);
+  }, [selectedFestival, validTemplates, searchTerm]);
 
-  // Selected festival ના સંબંધિત templates જ બતાવો.
-  // Greeting cards અહીં પણ remove થાય છે.
-  const filteredTemplates = useMemo(() => {
-    if (!selectedFestival) {
-      return [];
-    }
+  const selectedCategoryTemplates = useMemo(() => {
+    if (!selectedCategory) return [];
+    const pool =
+      selectedCategory.toolType === 'video' && videoTemplates.length > 0
+        ? videoTemplates
+        : validTemplates;
+    const matched = matchTemplatesForCategory(selectedCategory, pool);
+    if (!searchTerm) return matched;
+    return matched.filter(t => getSearchableText(t).includes(searchTerm));
+  }, [selectedCategory, validTemplates, videoTemplates, searchTerm]);
 
-    const term = query.trim().toLowerCase();
-
-    return getVisibleFestivalTemplates(
-      selectedFestival,
-      allTemplates,
-    ).filter(template => {
-      const searchableText = [
-        template.title,
-        template.category,
-        template.text,
-        ...(template.tags ?? []),
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-
-      return searchableText.includes(term);
+  const searchMatchingTemplates = useMemo(() => {
+    if (!searchTerm) return [];
+    const tokens = searchTerm.split(/\s+/).filter(Boolean);
+    return validTemplates.filter(t => {
+      const searchable = getSearchableText(t);
+      return tokens.every(tok => searchable.includes(tok));
     });
-  }, [allTemplates, query, selectedFestival]);
+  }, [validTemplates, searchTerm]);
 
-  // Template open.
-  const openTemplate = (
-    template: Template,
-    list: Template[] = [template],
-  ) => {
-    const visibleList = list.filter(item => !isGreetingCard(item));
-
-    const safeList = visibleList.some(
-      item => item.id === template.id,
-    )
-      ? visibleList
-      : [template];
-
-    setDetailList(safeList);
-
-    setDetailIndex(
-      safeList.findIndex(item => item.id === template.id),
+  const searchMatchingCategories = useMemo(() => {
+    if (!searchTerm) return [];
+    const allCats = [
+      ...BUSINESS_CATEGORIES,
+      ...VIDEO_CATEGORIES,
+      ...PERSONALIZE_CUSTOM_DESIGNS,
+      ...PERSONALIZE_SHELF_SECTIONS,
+    ];
+    return allCats.filter(c =>
+      [c.title, ...c.keywords].join(' ').toLowerCase().includes(searchTerm),
     );
+  }, [searchTerm]);
+
+  const openBlankCreate = async (tool: ToolType = 'photo') => {
+    const allowed = await verifyBusinessAccount(navigation);
+    if (!allowed) return;
+    setActiveTemplate(null);
+    setCreateType(tool);
   };
 
-  // Detail screen close.
+  const openTemplate = async (
+    template: Template,
+    list: Template[] = [template],
+    preferredTool: ToolType = 'photo',
+  ) => {
+    const allowed = await verifyBusinessAccount(navigation);
+    if (!allowed) return;
+
+    const safeList = list.some(item => item.id === template.id)
+      ? list
+      : [template];
+
+    setDetailToolType(preferredTool);
+    setDetailList(safeList);
+    setDetailIndex(safeList.findIndex(item => item.id === template.id));
+  };
+
   const closeDetail = () => {
     setDetailList([]);
     setDetailIndex(0);
   };
 
-  // Use template in CreateScreen.
   const startCreateWithTemplate = (template: Template) => {
     closeDetail();
     setActiveTemplate(template);
-    setCreateType('photo');
+    setCreateType(
+      template.mediaType === 'video' ? 'video' : detailToolType || 'photo',
+    );
   };
 
-  const activeDetail: Template | null =
-    detailList[detailIndex] ?? null;
+  const activeDetail: Template | null = detailList[detailIndex] ?? null;
 
-  // CreateScreen back.
-  const handleCreateBack = () => {
-    setCreateType(null);
-    setActiveTemplate(null);
-  };
-
-  // TEMPLATE DETAIL SCREEN
   if (activeDetail) {
     return (
       <TemplateDetailScreen
         template={activeDetail}
+        allTemplates={allTemplates}
         onBack={closeDetail}
         onUse={startCreateWithTemplate}
-        onOpenTemplate={openTemplate}
+        onOpenTemplate={(item, list) =>
+          openTemplate(item, list, detailToolType)
+        }
       />
     );
   }
 
-  // CREATE SCREEN
   if (createType !== null) {
     return (
       <CreateScreen
         type={createType}
         template={activeTemplate ?? undefined}
-        onBack={handleCreateBack}
+        onBack={() => {
+          setCreateType(null);
+          setActiveTemplate(null);
+        }}
       />
     );
   }
 
-  // CUSTOM POST TEMPLATE LIST
-  const showFestivalTemplates = selectedFestival !== null;
+  const renderThumbnailMedia = (
+    template: Template | undefined,
+    fallbackIcon: string,
+    tint: string,
+    iconColor: string,
+    isVideo = false,
+  ) => {
+    const remoteUri = template ? getRemoteImageUri(template.background) : null;
+    const hasLocalImage =
+      template && typeof template.background === 'number';
+    const isVideoFile =
+      remoteUri !== null && VIDEO_EXTENSION_REGEX.test(remoteUri);
+    const posterUri = remoteUri && !isVideoFile ? remoteUri : null;
+
+    if (posterUri) {
+      return (
+        <>
+          <Image
+            source={{ uri: posterUri }}
+            style={styles.fillImage}
+            resizeMode="cover"
+            onError={() => template && markTemplateFailed(template.id)}
+          />
+          {isVideo && (
+            <View style={styles.videoCenterPlay}>
+              <Icon name="play-circle" size={32} color="#FFFFFF" />
+            </View>
+          )}
+        </>
+      );
+    }
+
+    if (hasLocalImage && template) {
+      return (
+        <>
+          <Image
+            source={template.background}
+            style={styles.fillImage}
+            resizeMode="cover"
+          />
+          {isVideo && (
+            <View style={styles.videoCenterPlay}>
+              <Icon name="play-circle" size={32} color="#FFFFFF" />
+            </View>
+          )}
+        </>
+      );
+    }
+
+    return (
+      <View style={[styles.catFallbackBox, { backgroundColor: tint }]}>
+        <Icon name={fallbackIcon as any} size={28} color={iconColor} />
+        {isVideo && (
+          <View style={styles.videoCenterPlay}>
+            <Icon name="play-circle" size={28} color={iconColor} />
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  const renderTemplateGridCard = (
+    item: Template,
+    list: Template[],
+    tool: ToolType = 'photo',
+  ) => {
+    const remoteUri = getRemoteImageUri(item.background);
+    const hasLocalImage = typeof item.background === 'number';
+    const isVideoFile =
+      remoteUri !== null && VIDEO_EXTENSION_REGEX.test(remoteUri);
+    const posterUri = remoteUri && !isVideoFile ? remoteUri : null;
+    const videoItem = isVideoTemplate(item);
+
+    return (
+      <Pressable
+        key={item.id}
+        style={({ pressed }) => [
+          styles.threeColCard,
+          pressed && { opacity: 0.78 },
+        ]}
+        onPress={() => openTemplate(item, list, tool)}
+        accessibilityRole="button"
+      >
+        <View style={styles.threeColImageBox}>
+          {posterUri ? (
+            <Image
+              source={{ uri: posterUri }}
+              style={styles.fillImage}
+              resizeMode="cover"
+              onError={() => markTemplateFailed(item.id)}
+            />
+          ) : hasLocalImage ? (
+            <Image
+              source={item.background}
+              style={styles.fillImage}
+              resizeMode="cover"
+            />
+          ) : videoItem ? (
+            <View style={styles.videoPlaceholder}>
+              <Icon name="play" size={26} color="#FFFFFF" />
+            </View>
+          ) : null}
+
+          {videoItem && posterUri && (
+            <View style={styles.videoCornerBadge}>
+              <Icon name="play" size={12} color="#FFFFFF" />
+            </View>
+          )}
+        </View>
+      </Pressable>
+    );
+  };
+
+  const renderCategoryTile = (cat: CategoryDef) => {
+    const matched = matchTemplatesForCategory(cat, validTemplates);
+    const preview = matched[0];
+    return (
+      <Pressable
+        key={cat.key}
+        style={({ pressed }) => [
+          styles.catCard,
+          pressed && { opacity: 0.78 },
+        ]}
+        onPress={() => {
+          setSelectedCategory(cat);
+          setQuery('');
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={cat.title}
+      >
+        <View style={styles.catImageBox}>
+          {renderThumbnailMedia(preview, cat.icon, cat.tint, cat.iconColor)}
+        </View>
+        <Text style={styles.catLabel} numberOfLines={2}>
+          {cat.title}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  const isSubView =
+    selectedCategory !== null ||
+    selectedFestival !== null ||
+    showAllFestivals;
 
   return (
     <View style={styles.screen}>
-      {showFestivalTemplates && (
-        <View style={styles.categoryHeader}>
-          <Pressable
-            style={styles.backButton}
-            onPress={() => {
-              setSelectedFestival(null);
-              setQuery('');
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Back to festival categories"
-          >
-            <Icon name="arrow-back" size={20} color={colors.text} />
-          </Pressable>
-
-          <View style={styles.categoryTitleBox}>
-            <Text style={styles.categoryTitle}>
-              {selectedFestival.name}
+      {/* FIXED HEADER & SEARCH */}
+      <View style={styles.fixedTop}>
+        {isSubView ? (
+          <View style={styles.subHeader}>
+            <Pressable
+              style={styles.backBtn}
+              onPress={() => {
+                if (selectedFestival) {
+                  setSelectedFestival(null);
+                } else {
+                  setSelectedCategory(null);
+                  setShowAllFestivals(false);
+                }
+                setQuery('');
+              }}
+              accessibilityRole="button"
+            >
+              <Icon name="arrow-back" size={20} color={colors.text} />
+            </Pressable>
+            <Text style={styles.subHeaderTitle} numberOfLines={1}>
+              {selectedFestival
+                ? `${selectedFestival.emoji} ${selectedFestival.name}`
+                : selectedCategory
+                  ? selectedCategory.title
+                  : 'Festivals'}
             </Text>
-
-            <Text style={styles.categoryCount}>
-              {filteredTemplates.length} templates
-            </Text>
+            {selectedCategory && (
+              <Pressable
+                style={styles.subCreateBtn}
+                onPress={() => openBlankCreate(selectedCategory.toolType)}
+              >
+                <Icon name="add" size={16} color="#FFFFFF" />
+                <Text style={styles.subCreateBtnText}>Create</Text>
+              </Pressable>
+            )}
           </View>
-        </View>
-      )}
+        ) : (
+          <>
+            <Text style={styles.headerTitle}>Custom Post</Text>
 
-      {/* SEARCH */}
-      <View style={styles.searchWrap}>
-        <View style={styles.search}>
-          <Icon
-            name="search-outline"
-            size={20}
-            color={colors.subText}
-          />
+            {/* Business | Personalize Segmented Pill */}
+            <View style={styles.segmentWrap}>
+              <Pressable
+                style={[
+                  styles.segmentBtn,
+                  segment === 'business' && styles.segmentBtnActive,
+                ]}
+                onPress={() => setSegment('business')}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    segment === 'business' && styles.segmentTextActive,
+                  ]}
+                >
+                  Business
+                </Text>
+              </Pressable>
 
+              <Pressable
+                style={[
+                  styles.segmentBtn,
+                  segment === 'personalize' && styles.segmentBtnActive,
+                ]}
+                onPress={() => setSegment('personalize')}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    segment === 'personalize' && styles.segmentTextActive,
+                  ]}
+                >
+                  Personalize
+                </Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+
+        {/* Search Your Content Here... */}
+        <View style={styles.searchBar}>
           <TextInput
             style={styles.searchInput}
-            placeholder={
-              showFestivalTemplates
-                ? `Search ${selectedFestival.name} templates...`
-                : 'Search festivals...'
-            }
+            placeholder="Search Your Content Here..."
             placeholderTextColor={colors.subText}
             value={query}
             onChangeText={setQuery}
             returnKeyType="search"
-            clearButtonMode="while-editing"
             autoCorrect={false}
           />
-
-          {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')}>
-              <Icon
-                name="close-circle"
-                size={19}
-                color={colors.subText}
-              />
+          {query.length > 0 ? (
+            <Pressable onPress={() => setQuery('')} hitSlop={8}>
+              <Icon name="close-circle" size={20} color={colors.subText} />
             </Pressable>
+          ) : (
+            <Icon name="search-outline" size={20} color={colors.subText} />
           )}
         </View>
       </View>
 
+      {/* SCROLLABLE BODY */}
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {templateLoadError ? (
-          <Text style={styles.centerText}>
-            {templateLoadError}
-          </Text>
-        ) : null}
-
-        {/* SELECTED FESTIVAL TEMPLATES */}
-        {showFestivalTemplates ? (
-          filteredTemplates.length === 0 ? (
+        {loading ? (
+          <View style={styles.centerBox}>
+            <ActivityIndicator size="large" color={PURPLE} />
+            <Text style={styles.centerText}>Loading templates...</Text>
+          </View>
+        ) : templateLoadError && allTemplates.length === 0 ? (
+          <View style={styles.centerBox}>
+            <Icon name="cloud-offline-outline" size={44} color={colors.subText} />
+            <Text style={styles.centerText}>{templateLoadError}</Text>
+          </View>
+        ) : selectedFestival !== null ? (
+          /* FESTIVAL TEMPLATES GRID */
+          selectedFestivalTemplates.length === 0 ? (
             <View style={styles.centerBox}>
-              <Icon
-                name="images-outline"
-                size={48}
-                color={colors.subText}
-              />
-
-              <Text style={styles.centerText}>
-                {query
-                  ? 'No templates found'
-                  : 'No templates yet'}
-              </Text>
+              <Icon name="images-outline" size={48} color={colors.subText} />
+              <Text style={styles.centerText}>No templates found</Text>
             </View>
           ) : (
-            <View style={styles.grid}>
-              {filteredTemplates.map(item => (
+            <View style={styles.threeColGrid}>
+              {selectedFestivalTemplates.map(t =>
+                renderTemplateGridCard(t, selectedFestivalTemplates, 'photo'),
+              )}
+            </View>
+          )
+        ) : showAllFestivals ? (
+          /* ALL FESTIVALS GRID */
+          <View style={styles.threeColGrid}>
+            {festivalCards
+              .filter(
+                ({ festival }) =>
+                  !searchTerm ||
+                  festival.name.toLowerCase().includes(searchTerm),
+              )
+              .map(({ festival, templates }) => (
                 <Pressable
-                  key={item.id}
-                  style={({ pressed }) => [
-                    styles.card,
-                    pressed && { opacity: 0.75 },
-                  ]}
-                  onPress={() =>
-                    openTemplate(item, filteredTemplates)
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel={`View template ${item.title}`}
+                  key={festival.key}
+                  style={styles.threeColCard}
+                  onPress={() => {
+                    setSelectedFestival(festival);
+                    setQuery('');
+                  }}
                 >
-                  <View style={styles.imageBox}>
-                    <Image
-                      source={item.background}
-                      style={styles.image}
-                      resizeMode="cover"
-                    />
-
-                    {!item.id.startsWith('auto_') &&
-                      Boolean(item.text) && (
-                        <View style={styles.posterCopyWrap}>
-                          <Text
-                            style={[
-                              styles.posterCopy,
-                              { color: item.textColor },
-                            ]}
-                            numberOfLines={2}
-                          >
-                            {item.text}
-                          </Text>
-                        </View>
-                      )}
+                  <View style={styles.threeColImageBox}>
+                    {renderThumbnailMedia(
+                      templates[0],
+                      'calendar-outline',
+                      '#EDE9FE',
+                      PURPLE,
+                    )}
                   </View>
-
-                  <Text style={styles.cardTitle} numberOfLines={1}>
-                    {item.title}
+                  <Text style={styles.catLabel} numberOfLines={1}>
+                    {festival.emoji} {festival.name}
                   </Text>
                 </Pressable>
               ))}
-            </View>
-          )
-        ) : filteredFestivals.length === 0 ? (
-          <View style={styles.centerBox}>
-            <Icon
-              name="calendar-outline"
-              size={48}
-              color={colors.subText}
-            />
-
-            <Text style={styles.centerText}>
-              {query
-                ? 'No festivals found'
-                : 'No festivals available'}
-            </Text>
           </View>
-        ) : (
-          // FESTIVAL CATEGORY CARDS
-          <View style={styles.grid}>
-            {filteredFestivals.map(({ festival, templates }) => (
+        ) : selectedCategory !== null ? (
+          /* SELECTED CATEGORY TEMPLATES GRID */
+          selectedCategoryTemplates.length === 0 ? (
+            <View style={styles.centerBox}>
+              <Icon
+                name={selectedCategory.icon as any}
+                size={48}
+                color={PURPLE}
+              />
+              <Text style={styles.centerText}>
+                No {selectedCategory.title.toLowerCase()} templates uploaded yet.
+              </Text>
               <Pressable
-                key={festival.key}
-                style={({ pressed }) => [
-                  styles.card,
-                  pressed && { opacity: 0.75 },
-                ]}
-                onPress={() => {
-                  setSelectedFestival(festival);
-                  setQuery('');
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`View ${festival.name} templates`}
+                style={styles.createBtnLarge}
+                onPress={() => openBlankCreate(selectedCategory.toolType)}
               >
-                <View style={styles.imageBox}>
-                  {templates[0]?.background ? (
-                    <Image
-                      source={templates[0].background}
-                      style={styles.image}
-                      resizeMode="cover"
-                    />
-                  ) : null}
-
-                  {templates[0] &&
-                    !templates[0].id.startsWith('auto_') &&
-                    Boolean(templates[0].text) && (
-                      <View style={styles.posterCopyWrap}>
-                        <Text
-                          style={[
-                            styles.posterCopy,
-                            { color: templates[0].textColor },
-                          ]}
-                          numberOfLines={2}
-                        >
-                          {templates[0].text}
-                        </Text>
-                      </View>
-                    )}
-                </View>
-
-                <Text style={styles.cardTitle} numberOfLines={1}>
-                  {festival.name}
+                <Icon name="add" size={18} color="#FFFFFF" />
+                <Text style={styles.createBtnLargeText}>
+                  Create {selectedCategory.title}
                 </Text>
               </Pressable>
-            ))}
+            </View>
+          ) : (
+            <View style={styles.threeColGrid}>
+              {selectedCategoryTemplates.map(t =>
+                renderTemplateGridCard(
+                  t,
+                  selectedCategoryTemplates,
+                  selectedCategory.toolType,
+                ),
+              )}
+            </View>
+          )
+        ) : searchTerm.length > 0 ? (
+          /* SEARCH RESULTS: MATCHING CATEGORIES + TEMPLATES */
+          searchMatchingCategories.length === 0 &&
+            searchMatchingTemplates.length === 0 ? (
+            <View style={styles.centerBox}>
+              <Icon name="search-outline" size={48} color={colors.subText} />
+              <Text style={styles.centerText}>
+                No results found for "{query.trim()}"
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.sectionGap}>
+              {searchMatchingCategories.length > 0 && (
+                <View style={styles.block}>
+                  <Text style={styles.sectionHeading}>Categories</Text>
+                  <View style={styles.catGrid}>
+                    {searchMatchingCategories.map(renderCategoryTile)}
+                  </View>
+                </View>
+              )}
+
+              {searchMatchingTemplates.length > 0 && (
+                <View style={styles.block}>
+                  <Text style={styles.sectionHeading}>
+                    Templates ({searchMatchingTemplates.length})
+                  </Text>
+                  <View style={styles.threeColGrid}>
+                    {searchMatchingTemplates.map(t =>
+                      renderTemplateGridCard(t, searchMatchingTemplates),
+                    )}
+                  </View>
+                </View>
+              )}
+            </View>
+          )
+        ) : segment === 'business' ? (
+          /* ================= BUSINESS SEGMENT ================= */
+          <View style={styles.sectionGap}>
+            {/* 1. Categories (4-Column Grid) */}
+            <View style={styles.block}>
+              <Text style={styles.sectionHeading}>Categories</Text>
+              <View style={styles.catGrid}>
+                {BUSINESS_CATEGORIES.map(renderCategoryTile)}
+              </View>
+            </View>
+
+            {/* 2. Video Categories */}
+            <View style={styles.block}>
+              <Text style={styles.sectionHeading}>Video Categories</Text>
+              <View style={styles.threeColGrid}>
+                {VIDEO_CATEGORIES.map((vCat, idx) => {
+                  const matched = matchTemplatesForCategory(
+                    vCat,
+                    videoTemplates.length > 0 ? videoTemplates : validTemplates,
+                  );
+                  const preview = matched[0] ?? videoTemplates[idx];
+                  return (
+                    <Pressable
+                      key={vCat.key}
+                      style={({ pressed }) => [
+                        styles.videoCatCard,
+                        pressed && { opacity: 0.78 },
+                      ]}
+                      onPress={() => {
+                        setSelectedCategory(vCat);
+                        setQuery('');
+                      }}
+                    >
+                      <View style={styles.videoCatBox}>
+                        {renderThumbnailMedia(
+                          preview,
+                          vCat.icon,
+                          vCat.tint,
+                          vCat.iconColor,
+                          true,
+                        )}
+                      </View>
+                      <Text style={styles.catLabel} numberOfLines={2}>
+                        {vCat.title}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* 3. Direct Business Templates Grid */}
+            {validTemplates.length > 0 && (
+              <View style={styles.block}>
+                <Text style={styles.sectionHeading}>Templates</Text>
+                <View style={styles.threeColGrid}>
+                  {validTemplates
+                    .slice(0, 15)
+                    .map(t => renderTemplateGridCard(t, validTemplates))}
+                </View>
+              </View>
+            )}
+          </View>
+        ) : (
+          /* ================= PERSONALIZE SEGMENT ================= */
+          <View style={styles.sectionGap}>
+            {/* 1. Custom Designs (4-Column Grid) */}
+            <View style={styles.block}>
+              <Text style={styles.sectionHeading}>Custom Designs</Text>
+              <View style={styles.catGrid}>
+                {PERSONALIZE_CUSTOM_DESIGNS.map(renderCategoryTile)}
+              </View>
+            </View>
+
+            {/* 2. iCard, Business Card, Letterhead, Certificate, Logo */}
+            {PERSONALIZE_SHELF_SECTIONS.map(sec => {
+              const matched = matchTemplatesForCategory(sec, validTemplates);
+              const cardStyle =
+                sec.cardShape === 'portrait'
+                  ? styles.shelfPortraitCard
+                  : sec.cardShape === 'square'
+                    ? styles.shelfSquareCard
+                    : styles.shelfWideCard;
+
+              return (
+                <View key={sec.key} style={styles.block}>
+                  <View style={styles.shelfHeader}>
+                    <View style={styles.shelfTitleRow}>
+                      <Text style={styles.sectionHeadingNoMargin}>
+                        {sec.title}
+                      </Text>
+                      <View style={styles.newBadge}>
+                        <Text style={styles.newBadgeText}>New</Text>
+                      </View>
+                    </View>
+                    <Pressable
+                      onPress={() => {
+                        setSelectedCategory(sec);
+                        setQuery('');
+                      }}
+                    >
+                      <Text style={styles.viewAllText}>View All</Text>
+                    </Pressable>
+                  </View>
+
+                  {matched.length > 0 ? (
+                    <FlatList
+                      horizontal
+                      data={matched.slice(0, 10)}
+                      keyExtractor={item => `${sec.key}-${item.id}`}
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.shelfListContent}
+                      renderItem={({ item }) => (
+                        <Pressable
+                          style={[cardStyle, styles.shelfCardFrame]}
+                          onPress={() =>
+                            openTemplate(item, matched, sec.toolType)
+                          }
+                        >
+                          {renderThumbnailMedia(
+                            item,
+                            sec.icon,
+                            sec.tint,
+                            sec.iconColor,
+                          )}
+                        </Pressable>
+                      )}
+                    />
+                  ) : (
+                    <FlatList
+                      horizontal
+                      data={[1, 2, 3]}
+                      keyExtractor={n => `${sec.key}-starter-${n}`}
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.shelfListContent}
+                      renderItem={() => (
+                        <Pressable
+                          style={[
+                            cardStyle,
+                            styles.shelfCardFrame,
+                            { backgroundColor: sec.tint },
+                          ]}
+                          onPress={() => openBlankCreate(sec.toolType)}
+                        >
+                          <Icon
+                            name={sec.icon as any}
+                            size={28}
+                            color={sec.iconColor}
+                          />
+                          <Text
+                            style={[
+                              styles.starterShelfLabel,
+                              { color: sec.iconColor },
+                            ]}
+                          >
+                            Create {sec.title}
+                          </Text>
+                        </Pressable>
+                      )}
+                    />
+                  )}
+                </View>
+              );
+            })}
+
+            {/* 3. Festival Templates */}
+            {festivalCards.length > 0 && (
+              <View style={styles.block}>
+                <View style={styles.shelfHeader}>
+                  <Text style={styles.sectionHeadingNoMargin}>Festivals</Text>
+                  <Pressable onPress={() => setShowAllFestivals(true)}>
+                    <Text style={styles.viewAllText}>View All</Text>
+                  </Pressable>
+                </View>
+                <FlatList
+                  horizontal
+                  data={festivalCards.slice(0, 10)}
+                  keyExtractor={({ festival }) => `pers-fest-${festival.key}`}
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.shelfListContent}
+                  renderItem={({ item: { festival, templates } }) => (
+                    <Pressable
+                      style={styles.shelfSquareWrap}
+                      onPress={() => {
+                        setSelectedFestival(festival);
+                        setQuery('');
+                      }}
+                    >
+                      <View
+                        style={[
+                          styles.shelfSquareCard,
+                          styles.shelfCardFrame,
+                        ]}
+                      >
+                        {renderThumbnailMedia(
+                          templates[0],
+                          'calendar-outline',
+                          '#EDE9FE',
+                          PURPLE,
+                        )}
+                      </View>
+                      <Text style={styles.catLabel} numberOfLines={1}>
+                        {festival.emoji} {festival.name}
+                      </Text>
+                    </Pressable>
+                  )}
+                />
+              </View>
+            )}
           </View>
         )}
       </ScrollView>
@@ -958,60 +1423,74 @@ export default function CustomPostScreen() {
   );
 }
 
-function createStyles(c: ThemeColors, topInset: number) {
+function createStyles(
+  c: ThemeColors,
+  topInset: number,
+  catCardWidth: number,
+  threeColWidth: number,
+) {
   return StyleSheet.create({
     screen: {
       flex: 1,
       backgroundColor: c.screen,
-      paddingTop: topInset + 6,
+      paddingTop: topInset + 8,
     },
 
-    searchWrap: {
-      paddingHorizontal: 20,
-    },
-
-    categoryHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingHorizontal: 20,
+    fixedTop: {
+      backgroundColor: c.screen,
+      paddingHorizontal: 16,
       paddingBottom: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: c.border,
+      gap: 12,
     },
 
-    backButton: {
-      width: 40,
-      height: 40,
+    headerTitle: {
+      textAlign: 'center',
+      fontSize: 19,
+      fontWeight: '800',
+      color: c.text,
+    },
+
+    segmentWrap: {
+      flexDirection: 'row',
+      backgroundColor: c.card,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: c.border,
+      padding: 3,
+    },
+
+    segmentBtn: {
+      flex: 1,
+      paddingVertical: 9,
+      borderRadius: 21,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 13,
-      backgroundColor: c.iconBg,
     },
 
-    categoryTitleBox: {
-      flex: 1,
+    segmentBtnActive: {
+      backgroundColor: PURPLE,
     },
 
-    categoryTitle: {
+    segmentText: {
+      fontSize: 14,
+      fontWeight: '700',
       color: c.text,
-      fontSize: 17,
-      fontWeight: '800',
     },
 
-    categoryCount: {
-      color: c.subText,
-      fontSize: 12,
-      marginTop: 2,
+    segmentTextActive: {
+      color: '#FFFFFF',
     },
 
-    search: {
-      height: 47,
-      borderRadius: 15,
+    searchBar: {
+      height: 45,
+      borderRadius: 12,
       backgroundColor: c.iconBg,
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: 14,
-      gap: 9,
-      marginBottom: 16,
+      gap: 8,
     },
 
     searchInput: {
@@ -1021,62 +1500,246 @@ function createStyles(c: ThemeColors, topInset: number) {
       paddingVertical: 0,
     },
 
-    content: {
-      paddingHorizontal: 20,
-      paddingBottom: 30,
+    subHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+
+    backBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      backgroundColor: c.iconBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    subHeaderTitle: {
+      flex: 1,
+      fontSize: 17,
+      fontWeight: '800',
+      color: c.text,
+    },
+
+    subCreateBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: PURPLE,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 18,
+    },
+
+    subCreateBtnText: {
+      color: '#FFFFFF',
+      fontSize: 12,
+      fontWeight: '700',
+    },
+
+    scrollContent: {
+      paddingTop: 14,
+      paddingBottom: 100,
       flexGrow: 1,
     },
 
-    grid: {
+    sectionGap: {
+      gap: 22,
+    },
+
+    block: {
+      gap: 10,
+    },
+
+    sectionHeading: {
+      paddingHorizontal: 16,
+      fontSize: 17,
+      fontWeight: '800',
+      color: c.text,
+    },
+
+    sectionHeadingNoMargin: {
+      fontSize: 17,
+      fontWeight: '800',
+      color: c.text,
+    },
+
+    catGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      rowGap: 14,
+      paddingHorizontal: 16,
+      gap: 10,
     },
 
-    card: {
-      width: '31.5%',
+    catCard: {
+      width: catCardWidth,
+      alignItems: 'center',
     },
 
-    imageBox: {
-      width: '100%',
-      aspectRatio: 1,
+    catImageBox: {
+      width: catCardWidth,
+      height: catCardWidth,
       borderRadius: 10,
       overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: c.border,
       backgroundColor: c.iconBg,
     },
 
-    image: {
+    catFallbackBox: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    catLabel: {
+      marginTop: 5,
+      fontSize: 11,
+      fontWeight: '600',
+      color: c.text,
+      textAlign: 'center',
+      lineHeight: 14,
+    },
+
+    threeColGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      paddingHorizontal: 16,
+      gap: 10,
+    },
+
+    threeColCard: {
+      width: threeColWidth,
+    },
+
+    threeColImageBox: {
+      width: threeColWidth,
+      height: threeColWidth,
+      borderRadius: 10,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.iconBg,
+    },
+
+    videoCatCard: {
+      width: threeColWidth,
+      alignItems: 'center',
+    },
+
+    videoCatBox: {
+      width: threeColWidth,
+      height: Math.round(threeColWidth * 1.48),
+      borderRadius: 10,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.iconBg,
+    },
+
+    videoCenterPlay: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: 'rgba(0,0,0,0.22)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    videoPlaceholder: {
+      flex: 1,
+      backgroundColor: '#1F1A2E',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    videoCornerBadge: {
+      position: 'absolute',
+      right: 6,
+      bottom: 6,
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      backgroundColor: 'rgba(17,24,39,0.75)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    fillImage: {
       width: '100%',
       height: '100%',
     },
 
-    posterCopyWrap: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
+    shelfHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+    },
+
+    shelfTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+
+    newBadge: {
+      backgroundColor: '#EF4444',
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: 4,
+    },
+
+    newBadgeText: {
+      color: '#FFFFFF',
+      fontSize: 9,
+      fontWeight: '800',
+    },
+
+    viewAllText: {
+      color: PURPLE,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+
+    shelfListContent: {
+      paddingHorizontal: 16,
+      gap: 10,
+    },
+
+    shelfCardFrame: {
+      borderRadius: 10,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.card,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 10,
-      backgroundColor: 'rgba(0,0,0,0.12)',
     },
 
-    posterCopy: {
-      fontSize: 13,
-      fontWeight: '900',
-      textAlign: 'center',
-      textShadowColor: 'rgba(0,0,0,0.75)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 4,
+    shelfWideCard: {
+      width: 175,
+      height: 106,
     },
 
-    cardTitle: {
-      marginTop: 6,
+    shelfPortraitCard: {
+      width: 108,
+      height: 148,
+    },
+
+    shelfSquareWrap: {
+      width: 110,
+      alignItems: 'center',
+    },
+
+    shelfSquareCard: {
+      width: 110,
+      height: 110,
+    },
+
+    starterShelfLabel: {
       fontSize: 11,
       fontWeight: '700',
-      color: c.text,
+      marginTop: 6,
     },
 
     centerBox: {
@@ -1084,13 +1747,30 @@ function createStyles(c: ThemeColors, topInset: number) {
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: 60,
-      gap: 10,
+      paddingHorizontal: 24,
+      gap: 12,
     },
 
     centerText: {
       fontSize: 13,
       color: c.subText,
       textAlign: 'center',
+    },
+
+    createBtnLarge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: PURPLE,
+      paddingHorizontal: 18,
+      paddingVertical: 11,
+      borderRadius: 22,
+    },
+
+    createBtnLargeText: {
+      color: '#FFFFFF',
+      fontSize: 13,
+      fontWeight: '800',
     },
   });
 }

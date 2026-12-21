@@ -1,0 +1,98 @@
+[
+  {
+    "id": "bg_1",
+    "category": "business_growth",
+    "title": "Grow Your Business!",
+    "message": "Create attractive business posts, share them on social media and reach more customers."
+  },
+  {
+    "id": "mk_1",
+    "category": "marketing",
+    "title": "Don't Underestimate the Power of Marketing!",
+    "message": "Marketing is the first step towards building a successful business. Start promoting your brand today!"
+  },
+  {
+    "id": "ca_1",
+    "category": "customer_attraction",
+    "title": "It's Time to Get More Customers!",
+    "message": "Create professional promotional posts and let more people discover your business."
+  },
+  {
+    "id": "fp_1",
+    "category": "festival_promotion",
+    "title": "Festival Season Is Here!",
+    "message": "Celebrate every festival with beautiful creative posts. Promote your business and connect with customers."
+  },
+  {
+    "id": "ps_1",
+    "category": "premium_subscription",
+    "title": "Unlock Your Creativity!",
+    "message": "Get premium access to exclusive templates and create professional posts without watermarks."
+  },
+  {
+    "id": "dr_1",
+    "category": "daily_reminder",
+    "title": "Have You Promoted Your Business Today?",
+    "message": "Create and share a beautiful post today. Consistent promotion helps your brand stay visible!"
+  },
+  {
+    "id": "bg_2",
+    "category": "business_growth",
+    "title": "Take Your Brand to the Next Level!",
+    "message": "Stand out from the crowd with eye-catching posts designed to help your business grow every day."
+  },
+  {
+    "id": "bg_3",
+    "category": "business_growth",
+    "title": "Build a Stronger Brand Presence!",
+    "message": "Share fresh, professional creatives with your audience and turn everyday views into loyal customers."
+  },
+  {
+    "id": "mk_2",
+    "category": "marketing",
+    "title": "Great Marketing Starts With One Post!",
+    "message": "Pick a template, customize it in seconds, and share your brand story across WhatsApp and social media."
+  },
+  {
+    "id": "mk_3",
+    "category": "marketing",
+    "title": "Keep Your Brand Top of Mind!",
+    "message": "Regular social media posts remind customers why they love your business. Create today's post now!"
+  },
+  {
+    "id": "ca_2",
+    "category": "customer_attraction",
+    "title": "Attract New Customers Effortlessly!",
+    "message": "A well-designed post speaks louder than words. Customize a template and invite new customers today."
+  },
+  {
+    "id": "ca_3",
+    "category": "customer_attraction",
+    "title": "Make Your Offers Impossible to Miss!",
+    "message": "Highlight your products and special deals with vibrant templates that bring more customers to your door."
+  },
+  {
+    "id": "ps_2",
+    "category": "premium_subscription",
+    "title": "Go Pro With Watermark-Free Designs!",
+    "message": "Upgrade to Premium for exclusive templates, clean exports without watermarks, and faster brand growth."
+  },
+  {
+    "id": "ps_3",
+    "category": "premium_subscription",
+    "title": "Exclusive Templates Waiting for You!",
+    "message": "Unlock our full library of premium designs and give every post a polished, studio-quality finish."
+  },
+  {
+    "id": "dr_2",
+    "category": "daily_reminder",
+    "title": "Your Daily Post Takes Just a Minute!",
+    "message": "Stay ahead of the competition—choose a ready-made template, add your logo, and share it today."
+  },
+  {
+    "id": "dr_3",
+    "category": "daily_reminder",
+    "title": "Consistency Builds Customer Trust!",
+    "message": "One great post a day keeps your business visible and memorable. Ready to create today's design?"
+  }
+]
