@@ -25,7 +25,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ViewShot from 'react-native-view-shot';
+import ViewShot, { captureRef } from 'react-native-view-shot';
 import Video from 'react-native-video';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import Share from 'react-native-share';
@@ -53,11 +53,13 @@ import FramesScreen, {
   BUSINESS_FRAMES,
   FrameThumbnail,
   resolveSavedFrames,
+  SAVED_FOOTER_META_KEY,
   type BusinessFrame,
+  type EditableFrameField,
+  type FooterMeta,
 } from '../Profile/FramesScreen';
 import { exportEditedVideo } from '../api/templates';
 import { downloadRemoteMediaToCache } from '../utils/remoteMedia';
-import { convertFrameToEditableElements } from './FrameTemplateElements';
 import type { Business } from '../Profile/BusinessDetailsScreen';
 import type { Template } from './templates';
 
@@ -65,6 +67,17 @@ import BackgroundScreen from './BackgroundScreen';
 import StickerScreen from './StickerScreen';
 import type { Sticker } from './Sticker';
 import { getBackgroundById } from './backgrounds';
+import {
+  SVG_ACCENT_PRESETS,
+  SVG_COLOR_PRESETS,
+  SVG_TEMPLATES,
+  SvgTemplateArtwork,
+  SvgTemplatePreview,
+  buildEditableTextsForSvgTemplate,
+  getSvgTemplateById,
+  type SvgCategoryKey,
+  type SvgTemplateDef,
+} from './svgTemplateList';
 
 import { type CanvasLayer } from './components/LayerManagerModal';
 import {
@@ -174,6 +187,7 @@ export type PostFrameInstance = {
   frameId: string | null;
   stickers: CanvasSticker[];
   logoConfig?: CanvasLogoConfig;
+  watermarkConfig?: WatermarkConfig;
 };
 
 export type PhotoFilterId =
@@ -192,6 +206,9 @@ export type DraftState = {
   backgroundId?: string | null;
   frameId: string | null;
   template: Record<string, any> | null;
+  svgTemplateId?: string | null;
+  svgPrimaryColor?: string | null;
+  svgAccentColor?: string | null;
   watermarkOn?: boolean;
   watermarkUri?: string | null;
   watermarkConfig?: WatermarkConfig;
@@ -284,6 +301,7 @@ export async function deleteDownload(id: string) {
 export type ToolType = 'photo' | 'video' | 'logo' | 'i2v' | 'card';
 
 type ToolKey =
+  | 'Templates'
   | 'Frame'
   | 'Text'
   | 'Image'
@@ -301,6 +319,7 @@ type Props = {
 };
 
 const TOOLS: { key: ToolKey; icon: string; label?: string }[] = [
+  { key: 'Templates', icon: 'albums-outline' },
   { key: 'Frame', icon: 'scan-outline' },
   { key: 'Text', icon: 'text-outline' },
   { key: 'Image', icon: 'image-outline' },
@@ -466,6 +485,33 @@ const PURPLE_COLOR = '#7C3AED';
 const DELETE_COLOR = '#DC2626';
 const DEFAULT_CANVAS_ASPECT = 0.8;
 const MIN_CROP_SIZE = 0.08;
+const FRAME_FOOTER_HEIGHT_RATIO = 0.13;
+const FRAME_FIELD_LABELS: Record<EditableFrameField, string> = {
+  brandTitle: 'Business Title',
+  phone: 'Phone Number',
+  email: 'Email',
+  address: 'Address',
+};
+
+const getBusinessAddressText = (business?: Business | null): string => {
+  const raw: any = business ?? {};
+  const value =
+    raw.address ?? raw.businessAddress ?? raw.location ?? raw.officeAddress;
+  if (!value) return '';
+  if (typeof value === 'string') return value.trim();
+  return [
+    value.line1,
+    value.street,
+    value.area,
+    value.city,
+    value.state,
+    value.pincode ?? value.zip ?? value.postalCode,
+    value.country,
+  ]
+    .filter(part => part !== undefined && part !== null && String(part).trim())
+    .map(part => String(part).trim())
+    .join(', ');
+};
 
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
@@ -544,6 +590,12 @@ const canvasStyles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   cropCancelBtn: { backgroundColor: '#374151' },
+  hiddenAudioPlayer: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    opacity: 0,
+  },
 });
 
 type DraggableTextProps = {
@@ -1182,6 +1234,26 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
     chipText: { color: c.text, fontSize: 11, fontWeight: '700' },
     chipTextActive: { color: '#FFFFFF' },
 
+    frameInlineEditor: {
+      backgroundColor: c.screen,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      borderColor: PURPLE_COLOR,
+      padding: 12,
+      gap: 8,
+    },
+    frameInlineInput: {
+      backgroundColor: c.iconBg,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: c.border,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      fontSize: 14,
+      fontWeight: '600',
+      color: c.text,
+    },
+
     formatRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1384,7 +1456,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
     },
     frameThumbItem: {
       width: 68,
-      height: 86,
+      height: 68,
       borderRadius: 10,
       overflow: 'hidden',
       borderWidth: 1,
@@ -1802,6 +1874,7 @@ export default function CreateScreen({
   const { width, height } = useWindowDimensions();
 
   const [userId, setUserId] = useState('');
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
 
   const [showFrames, setShowFrames] = useState(false);
   const [showBackgroundScreen, setShowBackgroundScreen] = useState(false);
@@ -1838,13 +1911,48 @@ export default function CreateScreen({
         : template,
   );
 
+  // SVG Template State
+  const initialSvgId =
+    restored?.svgTemplateId ?? (template as any)?.svgTemplateId ?? null;
+  const initialSvgDef = getSvgTemplateById(initialSvgId);
+
+  const [svgTemplateId, setSvgTemplateId] = useState<string | null>(initialSvgId);
+  const [svgPrimaryColor, setSvgPrimaryColor] = useState<string | null>(
+    restored?.svgPrimaryColor ?? initialSvgDef?.primaryColor ?? null,
+  );
+  const [svgAccentColor, setSvgAccentColor] = useState<string | null>(
+    restored?.svgAccentColor ?? initialSvgDef?.accentColor ?? null,
+  );
+  const [templateFilterCat, setTemplateFilterCat] = useState<
+    'all' | SvgCategoryKey
+  >(() => {
+    if (type === 'logo') return 'logo';
+    if (type === 'card') return 'business_card';
+    return 'all';
+  });
+
+  const activeSvgTemplate = useMemo(
+    () => getSvgTemplateById(svgTemplateId),
+    [svgTemplateId],
+  );
+
+  // Frame & Footer Meta State (synced with FramesScreen.tsx)
   const [frame, setFrame] = useState<BusinessFrame | null>(
     () => BUSINESS_FRAMES.find(f => f.id === restored?.frameId) ?? null,
   );
-
   const [savedFrames, setSavedFrames] = useState<BusinessFrame[]>([]);
   const [business, setBusiness] = useState<Business | null>(null);
   const [frameRefreshKey, setFrameRefreshKey] = useState(0);
+
+  const [frameFooterMeta, setFrameFooterMeta] = useState<FooterMeta>({
+    phone: '',
+    email: '',
+    address: '',
+    brandTitle: '',
+  });
+  const [hasCustomFooterMeta, setHasCustomFooterMeta] = useState(false);
+  const [editingFrameField, setEditingFrameField] =
+    useState<EditableFrameField | null>(null);
 
   const [watermarkOn] = useState<boolean>(restored?.watermarkOn ?? false);
   const [customLogoUri, setCustomLogoUri] = useState<string | null>(
@@ -1900,7 +2008,9 @@ export default function CreateScreen({
 
   const manualAspectRef = useRef<boolean>(Boolean(restored?.canvasAspect));
   const [canvasAspect, setCanvasAspect] = useState<number>(
-    restored?.canvasAspect ?? DEFAULT_CANVAS_ASPECT,
+    restored?.canvasAspect ??
+    initialSvgDef?.aspectRatio ??
+    DEFAULT_CANVAS_ASPECT,
   );
   const [photoFilter, setPhotoFilter] = useState<PhotoFilterId>(
     restored?.photoFilter ?? 'none',
@@ -1909,6 +2019,7 @@ export default function CreateScreen({
     restored?.photoOpacity ?? 1,
   );
   const [photoFit, setPhotoFit] = useState<'cover' | 'contain'>('cover');
+  const [templateScale, setTemplateScale] = useState<number>(1);
 
   const [framesList, setFramesList] = useState<PostFrameInstance[]>([
     {
@@ -1930,7 +2041,13 @@ export default function CreateScreen({
   const [allDrafts, setAllDrafts] = useState<Draft[]>([]);
 
   const initialTool: ToolKey =
-    type === 'video' ? 'Audio' : type === 'i2v' ? 'Image' : 'Frame';
+    type === 'video'
+      ? 'Audio'
+      : type === 'i2v'
+        ? 'Image'
+        : type === 'logo' || type === 'card'
+          ? 'Templates'
+          : 'Frame';
 
   const [activeTool, setActiveTool] = useState<ToolKey>(initialTool);
 
@@ -1949,7 +2066,7 @@ export default function CreateScreen({
   );
 
   const [background, setBackground] = useState(
-    restored?.background ?? DEFAULT_BACKGROUND,
+    restored?.background ?? initialSvgDef?.canvasBg ?? DEFAULT_BACKGROUND,
   );
 
   const [backgroundId, setBackgroundId] = useState<string | null>(
@@ -1975,6 +2092,9 @@ export default function CreateScreen({
     posterImage: string | null;
     photoFilter: PhotoFilterId;
     logoConfig: CanvasLogoConfig;
+    svgTemplateId: string | null;
+    svgPrimaryColor: string | null;
+    svgAccentColor: string | null;
   };
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
@@ -1992,6 +2112,9 @@ export default function CreateScreen({
     posterImage,
     photoFilter,
     logoConfig,
+    svgTemplateId,
+    svgPrimaryColor,
+    svgAccentColor,
   });
 
   liveSnapshotRef.current = {
@@ -2003,6 +2126,9 @@ export default function CreateScreen({
     posterImage,
     photoFilter,
     logoConfig,
+    svgTemplateId,
+    svgPrimaryColor,
+    svgAccentColor,
   };
 
   const cloneSnapshot = (snap: HistorySnapshot): HistorySnapshot => ({
@@ -2014,6 +2140,9 @@ export default function CreateScreen({
     posterImage: snap.posterImage,
     photoFilter: snap.photoFilter,
     logoConfig: JSON.parse(JSON.stringify(snap.logoConfig)),
+    svgTemplateId: snap.svgTemplateId,
+    svgPrimaryColor: snap.svgPrimaryColor,
+    svgAccentColor: snap.svgAccentColor,
   });
 
   const pushHistory = useCallback((mergeKey?: string) => {
@@ -2041,6 +2170,9 @@ export default function CreateScreen({
     setPosterImage(snap.posterImage);
     setPhotoFilter(snap.photoFilter);
     setLogoConfig(snap.logoConfig);
+    setSvgTemplateId(snap.svgTemplateId);
+    setSvgPrimaryColor(snap.svgPrimaryColor);
+    setSvgAccentColor(snap.svgAccentColor);
   };
 
   const handleUndo = () => {
@@ -2082,6 +2214,66 @@ export default function CreateScreen({
   const businessLogo = business?.logo ? toImageSource(business.logo) : null;
   const logoUri = customLogoUri ? toImageSource(customLogoUri) : businessLogo;
 
+  // Resolved Frame Meta (matching FramesScreen.tsx & ArtisticFrameCanvas.tsx)
+  const resolvedFrameTitle =
+    (hasCustomFooterMeta && frameFooterMeta.brandTitle.trim()) ||
+    business?.businessName?.trim() ||
+    'Digital Content';
+  const resolvedFramePhone =
+    (hasCustomFooterMeta && frameFooterMeta.phone.trim()) ||
+    business?.mobile?.trim() ||
+    '+123456789';
+  const resolvedFrameEmail =
+    (hasCustomFooterMeta && frameFooterMeta.email.trim()) ||
+    business?.email?.trim() ||
+    'info@innovateiqtechno.com';
+  const resolvedFrameAddress =
+    (hasCustomFooterMeta && frameFooterMeta.address.trim()) ||
+    getBusinessAddressText(business) ||
+    'KBC Valsad';
+
+  const loadFrameFooterMeta = useCallback(async () => {
+    try {
+      const storedMeta = await AsyncStorage.getItem(
+        `${SAVED_FOOTER_META_KEY}_${currentUserId || 'guest'}`,
+      );
+      if (storedMeta) {
+        const parsed = JSON.parse(storedMeta) as Partial<FooterMeta>;
+        setFrameFooterMeta({
+          phone: typeof parsed.phone === 'string' ? parsed.phone : '',
+          email: typeof parsed.email === 'string' ? parsed.email : '',
+          address: typeof parsed.address === 'string' ? parsed.address : '',
+          brandTitle:
+            typeof parsed.brandTitle === 'string' ? parsed.brandTitle : '',
+        });
+        setHasCustomFooterMeta(true);
+      }
+    } catch {
+      // Fallback to business defaults
+    }
+  }, []);
+
+  const updateFrameFieldValue = (
+    field: EditableFrameField,
+    nextVal: string,
+  ) => {
+    const nextMeta: FooterMeta = {
+      brandTitle:
+        field === 'brandTitle' ? nextVal : resolvedFrameTitle,
+      phone: field === 'phone' ? nextVal : resolvedFramePhone,
+      email: field === 'email' ? nextVal : resolvedFrameEmail,
+      address: field === 'address' ? nextVal : resolvedFrameAddress,
+    };
+    setHasCustomFooterMeta(true);
+    setFrameFooterMeta(nextMeta);
+    AsyncStorage.setItem(
+      `${SAVED_FOOTER_META_KEY}_${currentUserId || 'guest'}`,
+      JSON.stringify(nextMeta),
+    ).catch(
+      () => { },
+    );
+  };
+
   useEffect(() => {
     if (businessLogo && !logoConfig.uri) {
       setLogoConfig(prev => ({
@@ -2119,7 +2311,6 @@ export default function CreateScreen({
   const templateUri = getTemplateUri();
   const cropTargetImage = posterImage || templateUri;
 
-  // Auto-fit canvas aspect ratio to template so frames wrap around the full template cleanly
   useEffect(() => {
     if (!cropTargetImage || typeof cropTargetImage !== 'string') {
       setImageSize(null);
@@ -2247,13 +2438,40 @@ export default function CreateScreen({
 
   useFocusEffect(
     useCallback(() => {
+      setIsScreenFocused(true);
       loadSavedFrames();
+      loadFrameFooterMeta();
       loadBusiness();
       getSubscriptionStatus()
         .then(status => setIsSubscribedUser(Boolean(status?.isSubscribed)))
         .catch(() => { });
-    }, [loadSavedFrames, loadBusiness]),
+      return () => {
+        setIsScreenFocused(false);
+      };
+    }, [loadSavedFrames, loadFrameFooterMeta, loadBusiness]),
   );
+
+  // Initialize SVG template texts/aspect when opened from MyPostScreen / CustomPostScreen
+  const svgInitAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!restored && initialSvgDef && !svgInitAppliedRef.current) {
+      svgInitAppliedRef.current = true;
+      setCanvasAspect(initialSvgDef.aspectRatio);
+      manualAspectRef.current = true;
+      setBackground(initialSvgDef.canvasBg);
+      setTexts(buildEditableTextsForSvgTemplate(initialSvgDef, business));
+      if (initialSvgDef.hasLogoSlot && initialSvgDef.logoSlot && businessLogo) {
+        setLogoConfig(prev => ({
+          ...prev,
+          enabled: true,
+          uri: businessLogo,
+          x: initialSvgDef.logoSlot!.x,
+          y: initialSvgDef.logoSlot!.y,
+          size: initialSvgDef.logoSlot!.size,
+        }));
+      }
+    }
+  }, [restored, initialSvgDef, business, businessLogo]);
 
   const templateKey = template
     ? String((template as any).id ?? JSON.stringify(template))
@@ -2265,13 +2483,28 @@ export default function CreateScreen({
       return;
     }
 
-    manualAspectRef.current = false;
+    const nextSvgId = (template as any)?.svgTemplateId ?? null;
+    const nextSvg = getSvgTemplateById(nextSvgId);
+
     setCurrentTemplate(template);
-    setTexts(templateTexts());
+    setSvgTemplateId(nextSvgId);
+    setSvgPrimaryColor(nextSvg?.primaryColor ?? null);
+    setSvgAccentColor(nextSvg?.accentColor ?? null);
+
+    if (nextSvg) {
+      manualAspectRef.current = true;
+      setCanvasAspect(nextSvg.aspectRatio);
+      setBackground(nextSvg.canvasBg);
+      setTexts(buildEditableTextsForSvgTemplate(nextSvg, business));
+    } else {
+      manualAspectRef.current = false;
+      setTexts(templateTexts());
+      setBackground(DEFAULT_BACKGROUND);
+    }
+
     setActiveTextId(null);
     setFocusTextId(null);
     setPosterImage(null);
-    setBackground(DEFAULT_BACKGROUND);
     setBackgroundId(null);
     setFrame(null);
     setDraftSaved(false);
@@ -2288,10 +2521,14 @@ export default function CreateScreen({
     backgroundId,
     frame,
     currentTemplate,
+    svgTemplateId,
+    svgPrimaryColor,
+    svgAccentColor,
     watermarkOn,
     watermarkConfig,
     customLogoUri,
     stickers,
+    audioTrack,
     canvasAspect,
     photoFilter,
   ]);
@@ -2312,19 +2549,44 @@ export default function CreateScreen({
     else if (navigation.canGoBack()) navigation.goBack();
   };
 
-  // Frame sets cleanly on template WITHOUT adding dummy labels to canvas
+  // Applies FramesScreen ArtisticFrameCanvas cleanly without duplicate logos or dummy texts
   const selectFrame = (item: BusinessFrame | null) => {
     pushHistory();
     setFrame(item);
+    setEditingFrameField(null);
     setTexts(prev => prev.filter(t => !t.id.startsWith('frame-')));
-
-    if (item) {
-      const converted = convertFrameToEditableElements(item, business);
-      if (converted.logoConfig?.uri) {
-        setLogoConfig(converted.logoConfig);
-      }
-    }
   };
+
+  const applySvgTemplate = useCallback(
+    (def: SvgTemplateDef) => {
+      pushHistory();
+      setSvgTemplateId(def.id);
+      setSvgPrimaryColor(def.primaryColor);
+      setSvgAccentColor(def.accentColor);
+      setCurrentTemplate(undefined);
+      setPosterImage(null); // 👈 આ add કરો જેથી SVG template ઢંકાઈ ના જાય
+      setBackgroundId(null);
+      setBackgroundCustomSource(null);
+      setBackground(def.canvasBg);
+      manualAspectRef.current = true;
+      setCanvasAspect(def.aspectRatio);
+      setTexts(buildEditableTextsForSvgTemplate(def, business));
+      if (def.hasLogoSlot && def.logoSlot && businessLogo) {
+        setLogoConfig(prev => ({
+          ...prev,
+          enabled: true,
+          uri: businessLogo,
+          x: def.logoSlot!.x,
+          y: def.logoSlot!.y,
+          size: def.logoSlot!.size,
+        }));
+      } else {
+        // 👈 Certificate / Round Logo જેવા template માં જૂનો logo બંધ કરો
+        setLogoConfig(prev => ({ ...prev, enabled: false }));
+      }
+    },
+    [business, businessLogo, pushHistory],
+  );
 
   const addText = (initialValue = '', extraStyle?: Partial<CanvasText>) => {
     pushHistory();
@@ -2555,12 +2817,35 @@ export default function CreateScreen({
       setActiveTextId(null);
       setActiveStickerId(null);
       setIsLogoSelected(false);
+      setEditingFrameField(null);
       setFocusTextId(null);
       await new Promise<void>(resolve => setTimeout(resolve, 220));
       const uri = await shot.current?.capture?.();
       return uri ? toFileUri(uri) : null;
     } catch (error) {
       console.warn('capture failed', error);
+      return null;
+    }
+  };
+
+  const capturePosterBase64 = async (): Promise<string | null> => {
+    try {
+      Keyboard.dismiss();
+      setActiveTextId(null);
+      setActiveStickerId(null);
+      setIsLogoSelected(false);
+      setEditingFrameField(null);
+      setFocusTextId(null);
+      await new Promise<void>(resolve => setTimeout(resolve, 220));
+      if (!shot.current) return null;
+      const base64 = await captureRef(shot.current, {
+        format: 'png',
+        quality: 1,
+        result: 'base64',
+      });
+      return typeof base64 === 'string' && base64.length > 0 ? base64 : null;
+    } catch (error) {
+      console.warn('base64 capture failed', error);
       return null;
     }
   };
@@ -2572,12 +2857,15 @@ export default function CreateScreen({
     backgroundId,
     frameId: frame?.id ?? null,
     template: (currentTemplate as Record<string, any>) ?? null,
+    svgTemplateId,
+    svgPrimaryColor,
+    svgAccentColor,
     watermarkOn: watermarkConfig.enabled,
     watermarkUri: watermarkConfig.imageUri ?? customLogoUri,
-    watermarkConfig,
+    watermarkConfig: { ...watermarkConfig },
     audioTrack,
     stickers,
-    logoConfig,
+    logoConfig: { ...logoConfig },
     framesList,
     currentFrameIndex: activeFrameIndex,
     canvasAspect,
@@ -2619,12 +2907,13 @@ export default function CreateScreen({
 
       const payload = {
         title: title || 'Untitled post',
-        type: 'photo',
+        type: state.audioTrack?.uri ? 'video' : 'photo',
         imageUrl: state.posterImage || tplUri || '',
         texts: state.texts || [],
         background: state.background || '#FFFFFF',
         watermark: state.watermarkConfig || null,
         stickers: state.stickers || [],
+        audioTrack: state.audioTrack || null,
         images: state.posterImage ? [{ uri: state.posterImage }] : [],
         layers: [state],
         status: 'draft',
@@ -2635,7 +2924,7 @@ export default function CreateScreen({
           await API.put(`/posts/${id}`, payload);
           return id;
         } catch {
-          // Fallback to POST if PUT is not supported
+          // Fallback to POST
         }
       }
 
@@ -2726,6 +3015,9 @@ export default function CreateScreen({
       setBackground(s.background ?? DEFAULT_BACKGROUND);
       setBackgroundId(s.backgroundId ?? null);
       setCurrentTemplate(s.template as any);
+      setSvgTemplateId(s.svgTemplateId ?? null);
+      setSvgPrimaryColor(s.svgPrimaryColor ?? null);
+      setSvgAccentColor(s.svgAccentColor ?? null);
       setFrame(BUSINESS_FRAMES.find(f => f.id === s.frameId) ?? null);
       if (s.canvasAspect) {
         manualAspectRef.current = true;
@@ -2784,10 +3076,14 @@ export default function CreateScreen({
       zIndex: 0,
     });
 
-    if (posterImage || templateImage) {
+    if (posterImage || templateImage || activeSvgTemplate) {
       layers.push({
         id: 'layer-image',
-        title: posterImage ? 'User Image' : 'Template Image',
+        title: activeSvgTemplate
+          ? activeSvgTemplate.title
+          : posterImage
+            ? 'User Image'
+            : 'Template Image',
         type: 'image',
         icon: 'image',
         isHidden: false,
@@ -2865,6 +3161,7 @@ export default function CreateScreen({
     backgroundId,
     posterImage,
     templateImage,
+    activeSvgTemplate,
     frame,
     userTexts,
     stickers,
@@ -2949,6 +3246,7 @@ export default function CreateScreen({
     pushHistory();
     if (layerId === 'layer-image') {
       setPosterImage(null);
+      setSvgTemplateId(null);
       return;
     }
     if (layerId === 'layer-frame') {
@@ -3013,13 +3311,13 @@ export default function CreateScreen({
             backgroundId,
             frameId: frame?.id ?? null,
             stickers,
-            logoConfig,
+            logoConfig: { ...logoConfig },
+            watermarkConfig: { ...watermarkConfig },
           }
           : inst,
       ),
     );
   };
-
   const switchFrame = (targetIdx: number) => {
     if (
       targetIdx === activeFrameIndex ||
@@ -3099,37 +3397,137 @@ export default function CreateScreen({
     setStickers(target.stickers ?? []);
   };
 
+  const hasAudioTrack = Boolean(audioTrack?.uri);
+
   const isVideoCanvas = Boolean(
     currentTemplate?.mediaType === 'video' &&
     currentTemplate?.mediaUrl &&
     !posterImage,
   );
 
-  const exportCompositedVideoToCache = async (): Promise<string | null> => {
-    if (!currentTemplate?.mediaUrl) return null;
-    Keyboard.dismiss();
-    setActiveTextId(null);
-    setActiveStickerId(null);
-    await new Promise<void>(resolve => setTimeout(resolve, 180));
+  const isVideoOutput = isVideoCanvas || hasAudioTrack;
 
-    let overlayBase64: string | null = null;
-    try {
-      const captured = await overlayShot.current?.capture?.();
-      if (typeof captured === 'string' && captured.length > 0) {
-        overlayBase64 = captured;
+  const exportCompositedVideoToCache = async (): Promise<string | null> => {
+    if (isVideoCanvas && currentTemplate?.mediaUrl) {
+      Keyboard.dismiss();
+      setActiveTextId(null);
+      setActiveStickerId(null);
+      setEditingFrameField(null);
+      await new Promise<void>(resolve => setTimeout(resolve, 180));
+
+      let overlayBase64: string | null = null;
+      try {
+        const captured = await overlayShot.current?.capture?.();
+        if (typeof captured === 'string' && captured.length > 0) {
+          overlayBase64 = captured;
+        }
+      } catch (err) {
+        console.warn('overlay capture skipped:', err);
       }
-    } catch (err) {
-      console.warn('overlay capture skipped:', err);
+
+      const remoteMp4Url = await (exportEditedVideo as any)(
+        currentTemplate.mediaUrl,
+        overlayBase64,
+        audioTrack?.uri ?? null,
+      );
+      return downloadRemoteMediaToCache(
+        remoteMp4Url,
+        `digitalpost-video-${Date.now()}.mp4`,
+      );
     }
 
-    const remoteMp4Url = await exportEditedVideo(
-      currentTemplate.mediaUrl,
-      overlayBase64,
-    );
-    return downloadRemoteMediaToCache(
-      remoteMp4Url,
-      `digitalpost-video-${Date.now()}.mp4`,
-    );
+    if (hasAudioTrack && audioTrack?.uri) {
+      const imageBase64 = await capturePosterBase64();
+      if (!imageBase64) return null;
+
+      const res = await API.post('/templates/export-image-video', {
+        imageBase64,
+        audioUrl: audioTrack.uri,
+        volume: audioTrack.volume ?? 1,
+        duration: 15,
+      });
+
+      const remoteMp4Url =
+        res.data?.videoUrl ||
+        res.data?.url ||
+        res.data?.data?.videoUrl ||
+        res.data?.data?.url;
+
+      if (!remoteMp4Url || typeof remoteMp4Url !== 'string') {
+        throw new Error('Video URL not returned by server');
+      }
+
+      return downloadRemoteMediaToCache(
+        remoteMp4Url,
+        `digitalpost-audio-video-${Date.now()}.mp4`,
+      );
+    }
+
+    return null;
+  };
+
+  const saveStaticPhotoPost = async () => {
+    const uri = await capturePoster();
+    if (!uri) {
+      Alert.alert('Download failed', 'Post could not be captured.');
+      return;
+    }
+
+    const saved: any = await CameraRoll.saveAsset(uri, {
+      type: 'photo',
+      album: 'DigitalPost',
+    });
+
+    const savedUri: string = saved?.node?.image?.uri ?? uri;
+
+    const downloadId = makeId();
+    await addDownload({
+      id: downloadId,
+      title: titleFromTexts(texts),
+      createdAt: Date.now(),
+      uri: savedUri,
+    });
+
+    const token =
+      (await tokenStorage.get()) ||
+      (await AsyncStorage.getItem('auth_token'));
+    if (token) {
+      const state = buildState() as any;
+      try {
+        const res = await API.post('/posts', {
+          title: titleFromTexts(texts) || 'Untitled post',
+          type: 'photo',
+          imageUrl: savedUri,
+          texts: state.texts || [],
+          background: state.bgColor || state.background || '#FFFFFF',
+          watermark: state.watermarkConfig || null,
+          stickers: state.stickers || [],
+          images: state.posterImage ? [{ uri: state.posterImage }] : [],
+          layers: [state],
+          status: 'published',
+        });
+        const created = res.data?.post ?? res.data?.data ?? res.data;
+        const remoteId = created?._id || created?.id;
+        if (remoteId && remoteId !== downloadId) {
+          await deleteDownload(downloadId);
+          await addDownload({
+            id: String(remoteId),
+            title: titleFromTexts(texts),
+            createdAt: Date.now(),
+            uri: savedUri,
+          });
+        }
+      } catch (err) {
+        console.warn('Cloud save failed:', err);
+      }
+    }
+
+    await recordImageDownload();
+
+    Alert.alert('Success!', 'Post saved to gallery successfully.', [
+      { text: 'OK' },
+      { text: 'Share Now', onPress: () => sharePost() },
+    ]);
   };
 
   const savePost = async () => {
@@ -3156,8 +3554,30 @@ export default function CreateScreen({
 
     setIsExportingMedia(true);
     try {
-      if (isVideoCanvas && currentTemplate?.mediaUrl) {
-        const localVideoUri = await exportCompositedVideoToCache();
+      if (isVideoOutput) {
+        let localVideoUri: string | null = null;
+        try {
+          localVideoUri = await exportCompositedVideoToCache();
+        } catch (exportErr: any) {
+          if (!isVideoCanvas && hasAudioTrack) {
+            Alert.alert(
+              'Audio Video Export',
+              'Server video export endpoint (/templates/export-image-video) is not ready yet. Do you want to save this as a Photo instead?',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Save Photo',
+                  onPress: () => {
+                    saveStaticPhotoPost().catch(() => { });
+                  },
+                },
+              ],
+            );
+            return;
+          }
+          throw exportErr;
+        }
+
         if (!localVideoUri) {
           Alert.alert(
             'Video export failed',
@@ -3165,6 +3585,7 @@ export default function CreateScreen({
           );
           return;
         }
+
         const savedVideo: any = await CameraRoll.saveAsset(localVideoUri, {
           type: 'video',
           album: 'DigitalPost',
@@ -3172,84 +3593,63 @@ export default function CreateScreen({
         const savedVideoUri: string =
           savedVideo?.node?.image?.uri ?? localVideoUri;
 
+        const downloadId = makeId();
+        const postTitle =
+          titleFromTexts(texts) || currentTemplate?.title || 'Video Post';
+
         await addDownload({
-          id: makeId(),
-          title:
-            titleFromTexts(texts) || currentTemplate.title || 'Video Post',
+          id: downloadId,
+          title: postTitle,
           createdAt: Date.now(),
           uri: savedVideoUri,
         });
+
+        const token =
+          (await tokenStorage.get()) ||
+          (await AsyncStorage.getItem('auth_token'));
+        if (token) {
+          const state = buildState() as any;
+          try {
+            const res = await API.post('/posts', {
+              title: postTitle,
+              type: 'video',
+              imageUrl: savedVideoUri,
+              texts: state.texts || [],
+              background: state.bgColor || state.background || '#FFFFFF',
+              watermark: state.watermarkConfig || null,
+              stickers: state.stickers || [],
+              audioTrack: state.audioTrack || null,
+              images: state.posterImage ? [{ uri: state.posterImage }] : [],
+              layers: [state],
+              status: 'published',
+            });
+            const created = res.data?.post ?? res.data?.data ?? res.data;
+            const remoteId = created?._id || created?.id;
+            if (remoteId && remoteId !== downloadId) {
+              await deleteDownload(downloadId);
+              await addDownload({
+                id: String(remoteId),
+                title: postTitle,
+                createdAt: Date.now(),
+                uri: savedVideoUri,
+              });
+            }
+          } catch (err) {
+            console.warn('Cloud video save failed:', err);
+          }
+        }
+
         await recordImageDownload();
 
         Alert.alert(
           'Video Saved!',
-          'Edited video saved to gallery successfully.',
+          'Video saved to gallery successfully.',
           [{ text: 'OK' }, { text: 'Share Now', onPress: () => sharePost() }],
         );
         return;
       }
 
-      const uri = await capturePoster();
-      if (!uri) {
-        Alert.alert('Download failed', 'Post could not be captured.');
-        return;
-      }
-
-      const saved: any = await CameraRoll.saveAsset(uri, {
-        type: 'photo',
-        album: 'DigitalPost',
-      });
-
-      const savedUri: string = saved?.node?.image?.uri ?? uri;
-
-      const downloadId = makeId();
-      await addDownload({
-        id: downloadId,
-        title: titleFromTexts(texts),
-        createdAt: Date.now(),
-        uri: savedUri,
-      });
-
-      const token =
-        (await tokenStorage.get()) ||
-        (await AsyncStorage.getItem('auth_token'));
-      if (token) {
-        const state = buildState() as any;
-        try {
-          const res = await API.post('/posts', {
-            title: titleFromTexts(texts) || 'Untitled post',
-            type: 'photo',
-            imageUrl: savedUri,
-            texts: state.texts || [],
-            background: state.bgColor || state.background || '#FFFFFF',
-            watermark: state.watermarkConfig || null,
-            stickers: state.stickers || [],
-            images: state.posterImage ? [{ uri: state.posterImage }] : [],
-            layers: [state],
-            status: 'published',
-          });
-          const created = res.data?.post ?? res.data?.data ?? res.data;
-          const remoteId = created?._id || created?.id;
-          if (remoteId && remoteId !== downloadId) {
-            await deleteDownload(downloadId);
-            await addDownload({
-              id: String(remoteId),
-              title: titleFromTexts(texts),
-              createdAt: Date.now(),
-              uri: savedUri,
-            });
-          }
-        } catch (err) {
-          console.warn('Cloud save failed:', err);
-        }
-      }
-
-      await recordImageDownload();
-
-      Alert.alert('Success!', 'Post saved to gallery successfully.', [
-        { text: 'OK' },
-        { text: 'Share Now', onPress: () => sharePost() },
-      ]);
+      await saveStaticPhotoPost();
     } catch (error) {
       console.warn('save failed', error);
       Alert.alert('Download failed', 'Failed to save to gallery.');
@@ -3262,7 +3662,7 @@ export default function CreateScreen({
     if (isSharing) return;
     setIsSharing(true);
     try {
-      if (isVideoCanvas && currentTemplate?.mediaUrl) {
+      if (isVideoOutput) {
         const localVideoUri = await exportCompositedVideoToCache();
         if (!localVideoUri) {
           Alert.alert('Share failed', 'Video could not be prepared.');
@@ -3307,9 +3707,15 @@ export default function CreateScreen({
       setFocusTextId(null);
     }
 
+    if (key === 'Templates') {
+      setActiveTool('Templates');
+      return;
+    }
+
     if (key === 'Frame') {
       setActiveTool('Frame');
       loadSavedFrames();
+      loadFrameFooterMeta();
       return;
     }
 
@@ -3372,13 +3778,14 @@ export default function CreateScreen({
   };
 
   const handleRefreshFrame = async () => {
-    await Promise.all([loadSavedFrames(), loadBusiness()]);
+    await Promise.all([loadSavedFrames(), loadFrameFooterMeta(), loadBusiness()]);
     setFrameRefreshKey(k => k + 1);
   };
 
   const handleDoneEditing = () => {
     Keyboard.dismiss();
     setFocusTextId(null);
+    setEditingFrameField(null);
     setTexts(items => items.filter(item => item.value.trim() !== ''));
   };
 
@@ -3386,6 +3793,7 @@ export default function CreateScreen({
     setActiveTextId(id);
     setActiveStickerId(null);
     setIsLogoSelected(false);
+    setEditingFrameField(null);
     if (!id.startsWith('frame-')) {
       setActiveTool('Text');
     }
@@ -3540,6 +3948,7 @@ export default function CreateScreen({
         onBack={() => {
           setShowFrames(false);
           loadSavedFrames();
+          loadFrameFooterMeta();
         }}
         onSelectFrames={newlySelected => {
           if (newlySelected.length > 0) {
@@ -3611,8 +4020,36 @@ export default function CreateScreen({
   ).toUpperCase();
   const wmLogoSize = Math.max(26, (watermarkConfig.fontSize ?? 18) * 2.1);
 
+  const editingFrameValue =
+    editingFrameField === 'brandTitle'
+      ? resolvedFrameTitle
+      : editingFrameField === 'phone'
+        ? resolvedFramePhone
+        : editingFrameField === 'email'
+          ? resolvedFrameEmail
+          : editingFrameField === 'address'
+            ? resolvedFrameAddress
+            : '';
+
   return (
     <View style={styles.root}>
+      {/* Invisible background audio player (plays attached audio across all tools, never visible on template/poster) */}
+      {audioTrack?.uri &&
+        isScreenFocused &&
+        activeTool !== 'Audio' &&
+        !isExportingMedia &&
+        !isSharing && (
+          <Video
+            source={{ uri: audioTrack.uri }}
+            paused={false}
+            volume={audioTrack.volume ?? 1.0}
+            repeat
+            playInBackground={false}
+            style={canvasStyles.hiddenAudioPlayer}
+            onError={err => console.warn('Audio playback error:', err)}
+          />
+        )}
+
       {/* Top Bar */}
       <View style={styles.topbar}>
         <View style={styles.topActions}>
@@ -3673,7 +4110,7 @@ export default function CreateScreen({
             <Text style={styles.topButtonText}>
               {isExportingMedia
                 ? 'Saving...'
-                : isVideoCanvas
+                : isVideoOutput
                   ? 'Export'
                   : 'Save'}
             </Text>
@@ -3765,17 +4202,46 @@ export default function CreateScreen({
             </>
           )}
 
+          {activeSvgTemplate != null && (
+            <View style={canvasStyles.fill} pointerEvents="none">
+              <SvgTemplateArtwork
+                template={activeSvgTemplate}
+                primaryColor={svgPrimaryColor ?? undefined}
+                accentColor={svgAccentColor ?? undefined}
+              />
+            </View>
+          )}
+
           {posterImage && (
-            <View style={canvasStyles.fill}>
+            <View style={[canvasStyles.fill, { overflow: 'hidden' }]}>
               <Image
                 source={{ uri: posterImage }}
-                style={[canvasStyles.fillImage, { opacity: photoOpacity }]}
+                style={[
+                  frame
+                    ? {
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                    }
+                    : canvasStyles.fillImage,
+                  { opacity: photoOpacity },
+                ]}
                 resizeMode={photoFit}
               />
               {activeFilterOverlay !== 'transparent' && (
                 <View
                   style={[
-                    canvasStyles.fill,
+                    frame
+                      ? {
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                      }
+                      : canvasStyles.fill,
                     { backgroundColor: activeFilterOverlay },
                   ]}
                   pointerEvents="none"
@@ -3785,7 +4251,7 @@ export default function CreateScreen({
           )}
 
           {templateImage != null && (
-            <View style={canvasStyles.fill} pointerEvents="none">
+            <View style={[canvasStyles.fill, { overflow: 'hidden' }]} pointerEvents="none">
               <Image
                 source={
                   typeof templateImage === 'string'
@@ -3793,17 +4259,36 @@ export default function CreateScreen({
                     : templateImage
                 }
                 style={[
-                  canvasStyles.fillImage,
+                  frame
+                    ? {
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                    }
+                    : canvasStyles.fillImage,
                   glassOn && canvasStyles.templateImageGlassOn,
+                  templateScale !== 1 && { transform: [{ scale: templateScale }] },
                 ]}
                 blurRadius={GLASS_BLUR}
-                resizeMode="cover"
+                resizeMode={photoFit}
               />
 
               {isVideoCanvas && currentTemplate?.mediaUrl && (
                 <Video
                   source={{ uri: currentTemplate.mediaUrl }}
-                  style={canvasStyles.fillImage}
+                  style={
+                    frame
+                      ? {
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                      }
+                      : canvasStyles.fillImage
+                  }
                   resizeMode="cover"
                   repeat
                   muted={Boolean(audioTrack)}
@@ -3813,6 +4298,15 @@ export default function CreateScreen({
               {glassOn && (
                 <View
                   style={[
+                    frame
+                      ? {
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                      }
+                      : canvasStyles.fill,
                     canvasStyles.fill,
                     { backgroundColor: GLASS_TINT },
                   ]}
@@ -3826,19 +4320,30 @@ export default function CreateScreen({
             options={{ format: 'png', quality: 1, result: 'base64' }}
             style={canvasStyles.fill}
           >
-            {/* Frame Layer directly fitted over template */}
+            {/* Exact FramesScreen ArtisticFrameCanvas with saved footer meta & direct tap-to-edit */}
             {frame && (
               <View
                 style={[canvasStyles.fill, { zIndex: 1 }]}
-                pointerEvents="none"
+                pointerEvents="box-none"
               >
                 {frame.artisticLayout ? (
                   <ArtisticFrameCanvas
                     frame={frame}
                     posterUri={posterImage || templateUri}
+                    phone={resolvedFramePhone}
+                    email={resolvedFrameEmail}
+                    address={resolvedFrameAddress}
+                    brandTitle={resolvedFrameTitle}
+                    logoUri={business?.logo || undefined}
+                    onSelectField={field => {
+                      setEditingFrameField(field);
+                      setActiveTextId(null);
+                      setActiveStickerId(null);
+                      setIsLogoSelected(false);
+                    }}
                   />
                 ) : (
-                  <View style={canvasStyles.fill}>
+                  <View style={canvasStyles.fill} pointerEvents="none">
                     <View
                       style={[
                         StyleSheet.absoluteFill,
@@ -3874,7 +4379,6 @@ export default function CreateScreen({
               </View>
             )}
 
-            {/* Diagonal / Positioned Watermark */}
             {watermarkConfig.enabled && (
               <View
                 collapsable={false}
@@ -4014,6 +4518,7 @@ export default function CreateScreen({
                   setIsLogoSelected(true);
                   setActiveTextId(null);
                   setActiveStickerId(null);
+                  setEditingFrameField(null);
                 }}
                 onDragStart={() => pushHistory()}
                 onMove={(x, y) => setLogoConfig(prev => ({ ...prev, x, y }))}
@@ -4035,6 +4540,7 @@ export default function CreateScreen({
                   setActiveStickerId(st.id);
                   setActiveTextId(null);
                   setIsLogoSelected(false);
+                  setEditingFrameField(null);
                   setActiveTool('Stickers');
                 }}
                 onDragStart={() => pushHistory()}
@@ -4085,6 +4591,57 @@ export default function CreateScreen({
           keyboardDismissMode="none"
           showsVerticalScrollIndicator={false}
         >
+          {/* Inline Editor when tapping a field directly on the Frame SVG */}
+          {frame && editingFrameField && (
+            <View style={styles.frameInlineEditor}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text style={styles.sectionLabel}>
+                  Edit Frame {FRAME_FIELD_LABELS[editingFrameField]}
+                </Text>
+                <Pressable
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setEditingFrameField(null);
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: PURPLE_COLOR,
+                      fontSize: 12,
+                      fontWeight: '800',
+                    }}
+                  >
+                    Done
+                  </Text>
+                </Pressable>
+              </View>
+              <TextInput
+                value={editingFrameValue}
+                onChangeText={val =>
+                  updateFrameFieldValue(editingFrameField, val)
+                }
+                autoFocus
+                placeholder={`Enter ${FRAME_FIELD_LABELS[editingFrameField]}`}
+                placeholderTextColor={colors.subText}
+                keyboardType={
+                  editingFrameField === 'phone'
+                    ? 'phone-pad'
+                    : editingFrameField === 'email'
+                      ? 'email-address'
+                      : 'default'
+                }
+                autoCapitalize={editingFrameField === 'email' ? 'none' : 'sentences'}
+                style={styles.frameInlineInput}
+              />
+            </View>
+          )}
+
           {/* Multi-Page Switcher Bar */}
           <View
             style={{
@@ -4191,6 +4748,195 @@ export default function CreateScreen({
               </TouchableOpacity>
             </ScrollView>
           </View>
+
+          {/* ================= TEMPLATES PANEL (Matches CreateScreen type + SVG Colors) ================= */}
+          {activeTool === 'Templates' && (
+            <View style={styles.controlPanel}>
+              <View style={styles.controlHeader}>
+                <Icon name="albums-outline" size={18} color={PURPLE_COLOR} />
+                <Text style={styles.panelTitle}>
+                  {type === 'logo'
+                    ? 'Logo Templates'
+                    : type === 'card'
+                      ? 'Card Templates'
+                      : 'Templates'}
+                </Text>
+                {activeSvgTemplate && (
+                  <Pressable
+                    onPress={() => {
+                      pushHistory();
+                      setSvgTemplateId(null);
+                    }}
+                    style={[
+                      styles.chip,
+                      { minHeight: 28, borderColor: DELETE_COLOR },
+                    ]}
+                  >
+                    <Text style={[styles.chipText, { color: DELETE_COLOR }]}>
+                      Clear
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 6 }}
+              >
+                {(type === 'logo'
+                  ? ([{ key: 'logo', label: 'Logo' }] as const)
+                  : type === 'card'
+                    ? ([
+                      { key: 'business_card', label: 'Business Card' },
+                      { key: 'icard', label: 'iCard' },
+                    ] as const)
+                    : ([
+                      { key: 'all', label: 'All' },
+                      { key: 'business_card', label: 'Business Card' },
+                      { key: 'certificate', label: 'Certificate' },
+                      { key: 'letterhead', label: 'Letterhead' },
+                      { key: 'icard', label: 'iCard' },
+                      { key: 'logo', label: 'Logo' },
+                    ] as const)
+                ).map(tab => {
+                  const active = templateFilterCat === tab.key;
+                  return (
+                    <Pressable
+                      key={tab.key}
+                      onPress={() => setTemplateFilterCat(tab.key as any)}
+                      style={[
+                        styles.chip,
+                        active && styles.chipActive,
+                        { minHeight: 30 },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {tab.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+              >
+                {SVG_TEMPLATES.filter((t: { category: string; }) => {
+                  if (type === 'logo') return t.category === 'logo';
+                  if (type === 'card') {
+                    return templateFilterCat === 'icard'
+                      ? t.category === 'icard'
+                      : templateFilterCat === 'business_card'
+                        ? t.category === 'business_card'
+                        : t.category === 'business_card' ||
+                        t.category === 'icard';
+                  }
+                  if (templateFilterCat === 'all') return true;
+                  return t.category === templateFilterCat;
+                }).map((tpl: SvgTemplateDef) => {
+                  const w = tpl.aspectRatio < 1 ? 82 : 124;
+                  const h = Math.round(w / tpl.aspectRatio);
+                  const selected = svgTemplateId === tpl.id;
+                  return (
+                    <Pressable
+                      key={tpl.id}
+                      onPress={() => applySvgTemplate(tpl)}
+                      style={{
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        borderWidth: selected ? 2.5 : 1,
+                        borderColor: selected ? PURPLE_COLOR : colors.border,
+                      }}
+                    >
+                      <SvgTemplatePreview
+                        template={tpl}
+                        width={w}
+                        height={Math.min(h, 115)}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              {activeSvgTemplate && (
+                <>
+                  <Text style={styles.sectionLabel}>Change Primary Color</Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {SVG_COLOR_PRESETS.map((c: string) => {
+                      const isSel =
+                        (svgPrimaryColor ?? '').toUpperCase() ===
+                        c.toUpperCase();
+                      return (
+                        <Pressable
+                          key={`prim-${c}`}
+                          onPress={() => {
+                            pushHistory();
+                            setSvgPrimaryColor(c);
+                          }}
+                          style={[
+                            styles.colorSwatch,
+                            { backgroundColor: c },
+                            isSel && styles.colorSwatchSelected,
+                          ]}
+                        >
+                          {isSel && (
+                            <Icon name="checkmark" size={14} color="#FFFFFF" />
+                          )}
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <Text style={styles.sectionLabel}>Change Accent Color</Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {SVG_ACCENT_PRESETS.map((c: string) => {
+                      const isSel =
+                        (svgAccentColor ?? '').toUpperCase() ===
+                        c.toUpperCase();
+                      return (
+                        <Pressable
+                          key={`acc-${c}`}
+                          onPress={() => {
+                            pushHistory();
+                            setSvgAccentColor(c);
+                          }}
+                          style={[
+                            styles.colorSwatch,
+                            { backgroundColor: c },
+                            isSel && styles.colorSwatchSelected,
+                          ]}
+                        >
+                          {isSel && (
+                            <Icon
+                              name="checkmark"
+                              size={14}
+                              color={c === '#F8FAFC' ? '#111827' : '#FFFFFF'}
+                            />
+                          )}
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </>
+              )}
+            </View>
+          )}
 
           {/* ================= TEXT STUDIO PANEL ================= */}
           {activeTool === 'Text' && (
@@ -5060,7 +5806,7 @@ export default function CreateScreen({
             </View>
           )}
 
-          {/* ================= FRAME TOOLBAR (Clean: No colors or dummy label chips) ================= */}
+          {/* ================= FRAME TOOLBAR (Exact FramesScreen thumbnails & controls) ================= */}
           {activeTool === 'Frame' && (
             <View style={styles.frameToolbarContainer}>
               <View style={styles.frameToolbarRow}>
@@ -5197,9 +5943,15 @@ export default function CreateScreen({
                         <FrameThumbnail
                           frame={item}
                           business={business}
-                          height={86}
+                          height={68}
+                          aspectRatio={1}
                           transparent
+                          isThumbnail
                           posterUri={posterImage || templateUri}
+                          customPhone={resolvedFramePhone}
+                          customEmail={resolvedFrameEmail}
+                          customAddress={resolvedFrameAddress}
+                          customTitle={resolvedFrameTitle}
                         />
                       </View>
                       <Text numberOfLines={1} style={styles.frameThumbName}>
@@ -5338,6 +6090,7 @@ export default function CreateScreen({
             <View>
               <AudioPanel
                 currentAudio={audioTrack}
+                isExporting={isExportingMedia || isSharing || !isScreenFocused}
                 onSelectAudio={track => setAudioTrack(track)}
               />
             </View>

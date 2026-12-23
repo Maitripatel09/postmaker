@@ -213,6 +213,12 @@ async function startServer() {
     await mongoose.connect(process.env.MONGO_URI);
     console.log("MongoDB Connected Successfully");
 
+    // Start the server first, so the app can connect while syncing runs.
+    // 0.0.0.0 = accept connections from outside the server
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server Running On Port ${PORT}`);
+    });
+
     const seededCount = await seedStarterTemplates(Template);
     if (seededCount > 0) {
       console.log(`Added ${seededCount} starter templates`);
@@ -274,11 +280,6 @@ async function startServer() {
 
     startCalendarCron();
     console.log("DigitalPost Calendar Cron Started");
-
-    // 0.0.0.0 = accept connections from outside the server
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Server Running On Port ${PORT}`);
-    });
   } catch (error) {
     console.error("Server startup error:", error.message);
     process.exit(1);

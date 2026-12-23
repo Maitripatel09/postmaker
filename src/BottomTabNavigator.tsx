@@ -182,8 +182,12 @@ export default function BottomTabNavigator() {
           paddingBottom: insets.bottom,
           backgroundColor: '#FFFFFF',
           borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
-          elevation: 8,
+          borderTopColor: '#EDE9FE',
+          shadowColor: '#7C3AED',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.1,
+          shadowRadius: 12,
+          elevation: 12,
         },
 
         tabBarItemStyle: {

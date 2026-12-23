@@ -159,10 +159,10 @@ export default function BackgroundScreen({
           source={
             isUri
               ? {
-                  uri: (item.source as { uri: string }).uri,
-                  priority: 'normal',
-                  cache: 'immutable',
-                }
+                uri: (item.source as { uri: string }).uri,
+                priority: 'normal',
+                cache: 'immutable',
+              }
               : (item.source as any)
           }
           style={styles.image}

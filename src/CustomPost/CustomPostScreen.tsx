@@ -52,7 +52,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0284C7',
     toolType: 'photo',
-    keywords: ['winter sale', 'winter', 'sweater', 'jacket', 'cold'],
+    keywords: ['winter sale', 'winter offer', 'winter collection'],
   },
   {
     key: 'weekend_offers',
@@ -61,7 +61,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#DBEAFE',
     iconColor: '#2563EB',
     toolType: 'photo',
-    keywords: ['weekend', 'week end', 'saturday', 'sunday'],
+    keywords: ['weekend offer', 'weekend offers', 'week end offer', 'weekend sale'],
   },
   {
     key: 'product_offers',
@@ -70,7 +70,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#F1F5F9',
     iconColor: '#334155',
     toolType: 'photo',
-    keywords: ['product offer', 'watch', 'collection', 'gadget'],
+    keywords: ['product offer', 'product offers', 'product sale'],
   },
   {
     key: 'offers',
@@ -79,7 +79,19 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF3C7',
     iconColor: '#D97706',
     toolType: 'photo',
-    keywords: ['offer', 'sale', 'discount', 'deal', 'flat', 'off'],
+    keywords: [
+      'special offer',
+      'mega offer',
+      'big offer',
+      'discount offer',
+      'offers',
+      'offer',
+      'mega sale',
+      'flash sale',
+      'clearance sale',
+      'discount',
+      'cashback',
+    ],
   },
   {
     key: 'payment_thanks',
@@ -88,7 +100,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#DCFCE7',
     iconColor: '#16A34A',
     toolType: 'photo',
-    keywords: ['payment thanks', 'thanks for payment', 'paid', 'received'],
+    keywords: ['payment thanks', 'thanks for payment', 'payment received'],
   },
   {
     key: 'payment_due',
@@ -97,7 +109,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEE2E2',
     iconColor: '#DC2626',
     toolType: 'photo',
-    keywords: ['payment due', 'reminder', 'settlement', 'pending'],
+    keywords: ['payment due', 'payment reminder', 'timely settlement'],
   },
   {
     key: 'collage_maker',
@@ -106,7 +118,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FCE7F3',
     iconColor: '#DB2777',
     toolType: 'photo',
-    keywords: ['collage', 'menu', 'multi', 'combo'],
+    keywords: ['collage maker', 'photo collage', 'collage'],
   },
   {
     key: 'opening_soon',
@@ -115,7 +127,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF9C3',
     iconColor: '#CA8A04',
     toolType: 'photo',
-    keywords: ['opening soon', 'opening shortly', 'new store'],
+    keywords: ['opening soon', 'opening shortly', 'reopening soon'],
   },
   {
     key: 'shop_announcement',
@@ -124,7 +136,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0E7FF',
     iconColor: '#4338CA',
     toolType: 'photo',
-    keywords: ['shop announcement', 'announcement', 'notice'],
+    keywords: ['shop announcement', 'store announcement', 'important announcement'],
   },
   {
     key: 'grand_opening',
@@ -133,7 +145,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FFE4E6',
     iconColor: '#BE123C',
     toolType: 'photo',
-    keywords: ['grand opening', 'inauguration', 'invitation card', 'now open'],
+    keywords: ['grand opening', 'inauguration', 'now open', 'opening ceremony'],
   },
   {
     key: 'opening_hours',
@@ -142,7 +154,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FFEDD5',
     iconColor: '#EA580C',
     toolType: 'photo',
-    keywords: ['opening hours', 'recess', 'timing', 'open close'],
+    keywords: ['opening hours', 'business hours', 'recess time', 'shop timing'],
   },
   {
     key: 'products',
@@ -151,7 +163,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF3C7',
     iconColor: '#B45309',
     toolType: 'photo',
-    keywords: ['product', 'catalog', 'shop now', 'mega'],
+    keywords: ['our products', 'new products', 'product catalog', 'products'],
   },
   {
     key: 'product_launching',
@@ -160,7 +172,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0369A1',
     toolType: 'photo',
-    keywords: ['launch', 'launching', 'lunching', 'new release'],
+    keywords: ['product launching', 'product launch', 'launching soon', 'new launch'],
   },
   {
     key: 'out_of_stock',
@@ -169,7 +181,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEE2E2',
     iconColor: '#B91C1C',
     toolType: 'photo',
-    keywords: ['out of stock', 'sold out', 'stock'],
+    keywords: ['out of stock', 'sold out'],
   },
   {
     key: 'new_arrival',
@@ -178,7 +190,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF9C3',
     iconColor: '#A16207',
     toolType: 'photo',
-    keywords: ['new arrival', 'fresh', 'latest', 'collection'],
+    keywords: ['new arrival', 'new arrivals', 'fresh arrival', 'just arrived'],
   },
   {
     key: 'offer_story',
@@ -187,7 +199,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#D1FAE5',
     iconColor: '#047857',
     toolType: 'photo',
-    keywords: ['story', 'special offer', '25% off', 'status'],
+    keywords: ['offer story', 'story size offer', 'offer status'],
   },
   {
     key: 'coming_soon',
@@ -196,7 +208,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#EDE9FE',
     iconColor: '#6D28D9',
     toolType: 'photo',
-    keywords: ['coming soon', 'stay tuned', 'teaser'],
+    keywords: ['coming soon', 'comming soon', 'stay tuned'],
   },
   {
     key: 'old_new_product',
@@ -205,7 +217,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#CCFBF1',
     iconColor: '#0F766E',
     toolType: 'photo',
-    keywords: ['old', 'new product', 'exchange', 'upgrade'],
+    keywords: ['old and new', 'old & new', 'exchange offer'],
   },
   {
     key: 'todays_rate',
@@ -214,7 +226,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF3C7',
     iconColor: '#B45309',
     toolType: 'photo',
-    keywords: ['today rate', 'gold rate', 'price list', 'rate'],
+    keywords: ['today rate', 'todays rate', 'daily rate', 'gold rate', 'rate card'],
   },
   {
     key: 'coupon_code',
@@ -223,7 +235,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0E7FF',
     iconColor: '#4F46E5',
     toolType: 'photo',
-    keywords: ['coupon', 'promo code', 'voucher'],
+    keywords: ['coupon code', 'promo code', 'discount coupon', 'voucher code'],
   },
   {
     key: 'price_hike',
@@ -232,7 +244,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEE2E2',
     iconColor: '#DC2626',
     toolType: 'photo',
-    keywords: ['price hike', 'price increase', 'rate update'],
+    keywords: ['price hike', 'price increase', 'rate hike'],
   },
   {
     key: 'invoice',
@@ -241,7 +253,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#F3F4F6',
     iconColor: '#1F2937',
     toolType: 'photo',
-    keywords: ['invoice', 'bill', 'quotation', 'estimate'],
+    keywords: ['invoice template', 'tax invoice', 'invoice'],
   },
   {
     key: 'happy_customer',
@@ -250,7 +262,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF9C3',
     iconColor: '#CA8A04',
     toolType: 'photo',
-    keywords: ['happy customer', 'client', 'satisfaction'],
+    keywords: ['happy customer', 'satisfied customer'],
   },
   {
     key: 'client_review',
@@ -259,7 +271,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0284C7',
     toolType: 'photo',
-    keywords: ['review', 'feedback', 'testimonial', 'rating'],
+    keywords: ['client review', 'customer review', 'client feedback', 'testimonial'],
   },
   {
     key: 'welcome_employee',
@@ -268,7 +280,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#DCFCE7',
     iconColor: '#15803D',
     toolType: 'photo',
-    keywords: ['welcome', 'welcome to team', 'new joiner', 'onboarding'],
+    keywords: ['welcome employee', 'welcome to the team', 'new joiner'],
   },
   {
     key: 'employee_month',
@@ -277,7 +289,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#DBEAFE',
     iconColor: '#1D4ED8',
     toolType: 'photo',
-    keywords: ['employee of the month', 'star performer', 'best employee'],
+    keywords: ['employee of the month', 'star performer'],
   },
   {
     key: 'happy_farewell',
@@ -286,7 +298,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#ECFCCB',
     iconColor: '#4D7C0F',
     toolType: 'photo',
-    keywords: ['farewell', 'goodbye'],
+    keywords: ['happy farewell', 'farewell'],
   },
   {
     key: 'happy_retirement',
@@ -295,7 +307,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0369A1',
     toolType: 'photo',
-    keywords: ['retirement', 'retire'],
+    keywords: ['happy retirement', 'retirement'],
   },
   {
     key: 'we_are_hiring',
@@ -304,7 +316,15 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FFEDD5',
     iconColor: '#C2410C',
     toolType: 'photo',
-    keywords: ['hiring', 'vacancy', 'job', 'recruit', 'career'],
+    keywords: [
+      'we are hiring',
+      'hiring',
+      'job vacancy',
+      'vacancy',
+      'recruitment',
+      'jobs poster',
+      'join our team',
+    ],
   },
   {
     key: 'corporate_meeting',
@@ -313,7 +333,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#DBEAFE',
     iconColor: '#1E40AF',
     toolType: 'photo',
-    keywords: ['corporate', 'meeting', 'conference', 'seminar'],
+    keywords: ['corporate meeting', 'business meeting', 'board meeting'],
   },
   {
     key: 'webinar',
@@ -322,7 +342,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0E7FF',
     iconColor: '#4338CA',
     toolType: 'photo',
-    keywords: ['webinar', 'online session', 'workshop', 'live'],
+    keywords: ['webinar', 'online workshop', 'live session'],
   },
   {
     key: 'exhibition',
@@ -331,7 +351,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FCE7F3',
     iconColor: '#9D174D',
     toolType: 'photo',
-    keywords: ['exhibition', 'expo', 'stall', 'trade fair'],
+    keywords: ['exhibition', 'trade fair', 'expo'],
   },
   {
     key: 'blood_donation',
@@ -340,7 +360,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEE2E2',
     iconColor: '#B91C1C',
     toolType: 'photo',
-    keywords: ['blood', 'donation', 'camp'],
+    keywords: ['blood donation', 'blood camp', 'donate blood'],
   },
   {
     key: 'we_have_moved',
@@ -349,7 +369,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0284C7',
     toolType: 'photo',
-    keywords: ['moved', 'new location', 'new address', 'relocated'],
+    keywords: ['we have moved', 'new location', 'relocated'],
   },
   {
     key: 'before_after',
@@ -358,7 +378,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FFEDD5',
     iconColor: '#EA580C',
     toolType: 'photo',
-    keywords: ['before after', 'transformation', 'result'],
+    keywords: ['before after', 'before and after'],
   },
   {
     key: 'best_of_luck',
@@ -367,7 +387,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0369A1',
     toolType: 'photo',
-    keywords: ['best of luck', 'good luck', 'all the best', 'exam'],
+    keywords: ['best of luck', 'good luck', 'all the best'],
   },
   {
     key: 'election_winner',
@@ -376,7 +396,7 @@ const BUSINESS_CATEGORIES: CategoryDef[] = [
     tint: '#FEF3C7',
     iconColor: '#B45309',
     toolType: 'photo',
-    keywords: ['election', 'winner', 'political', 'congratulations'],
+    keywords: ['election winner', 'election', 'winner wishes'],
   },
 ];
 
@@ -388,7 +408,7 @@ const VIDEO_CATEGORIES: CategoryDef[] = [
     tint: '#DCFCE7',
     iconColor: '#15803D',
     toolType: 'video',
-    keywords: ['christmas', 'festive', 'big sale', 'offer', 'video'],
+    keywords: ['christmas offer', 'festive sale', 'big sale'],
   },
   {
     key: 'video_offers',
@@ -397,7 +417,7 @@ const VIDEO_CATEGORIES: CategoryDef[] = [
     tint: '#FCE7F3',
     iconColor: '#BE185D',
     toolType: 'video',
-    keywords: ['hot sale', 'offer', 'discount', 'sale', 'promo'],
+    keywords: ['hot sale', 'offer video', 'offers video', 'discount video'],
   },
   {
     key: 'video_grand_opening',
@@ -406,7 +426,7 @@ const VIDEO_CATEGORIES: CategoryDef[] = [
     tint: '#FEE2E2',
     iconColor: '#B91C1C',
     toolType: 'video',
-    keywords: ['grand opening', 'opening', 'showroom', 'inauguration'],
+    keywords: ['grand opening', 'inauguration'],
   },
 ];
 
@@ -418,7 +438,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#DBEAFE',
     iconColor: '#1D4ED8',
     toolType: 'photo',
-    keywords: ['congratulations', 'congrats', 'success'],
+    keywords: ['congratulations', 'congrats'],
   },
   {
     key: 'p_thank_you',
@@ -427,7 +447,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#E0F2FE',
     iconColor: '#0284C7',
     toolType: 'photo',
-    keywords: ['thank you', 'thanks', 'gratitude'],
+    keywords: ['thank you', 'thanks'],
   },
   {
     key: 'p_achievement',
@@ -436,7 +456,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#EDE9FE',
     iconColor: '#6D28D9',
     toolType: 'photo',
-    keywords: ['achievement', 'award', 'milestone'],
+    keywords: ['achievement', 'best award', 'milestone'],
   },
   {
     key: 'p_anniversary',
@@ -445,7 +465,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#FEF3C7',
     iconColor: '#B45309',
     toolType: 'photo',
-    keywords: ['anniversary', 'business anniversary', 'celebration'],
+    keywords: ['business anniversary', 'work anniversary', 'anniversary'],
   },
   {
     key: 'p_birthday',
@@ -454,7 +474,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#FCE7F3',
     iconColor: '#DB2777',
     toolType: 'photo',
-    keywords: ['birthday', 'happy birthday', 'bday'],
+    keywords: ['happy birthday', 'birthday wishes', 'birthday'],
   },
   {
     key: 'p_invitation',
@@ -463,7 +483,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#FFEDD5',
     iconColor: '#C2410C',
     toolType: 'photo',
-    keywords: ['invitation', 'invite', 'event', 'wedding'],
+    keywords: ['invitation card', 'invitation', 'invite'],
   },
   {
     key: 'p_good_morning',
@@ -472,7 +492,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#FEF9C3',
     iconColor: '#CA8A04',
     toolType: 'photo',
-    keywords: ['good morning', 'morning', 'suvichar', 'quote'],
+    keywords: ['good morning', 'suprabhat'],
   },
   {
     key: 'p_devotional',
@@ -481,7 +501,7 @@ const PERSONALIZE_CUSTOM_DESIGNS: CategoryDef[] = [
     tint: '#FFE4E6',
     iconColor: '#BE123C',
     toolType: 'photo',
-    keywords: ['devotional', 'bhakti', 'god', 'temple', 'blessing'],
+    keywords: ['devotional', 'bhakti', 'spiritual', 'temple'],
   },
 ];
 
@@ -499,10 +519,9 @@ const PERSONALIZE_SHELF_SECTIONS: (CategoryDef & {
       keywords: [
         'icard',
         'i card',
-        'i-card',
         'id card',
         'identity card',
-        'membership',
+        'membership card',
         'employee card',
         'student card',
       ],
@@ -531,7 +550,7 @@ const PERSONALIZE_SHELF_SECTIONS: (CategoryDef & {
       iconColor: '#0369A1',
       toolType: 'photo',
       cardShape: 'portrait',
-      keywords: ['letterhead', 'letter head', 'company pad', 'stationery'],
+      keywords: ['letterhead', 'letter head', 'company pad'],
     },
     {
       key: 'certificate',
@@ -541,13 +560,7 @@ const PERSONALIZE_SHELF_SECTIONS: (CategoryDef & {
       iconColor: '#B45309',
       toolType: 'photo',
       cardShape: 'wide',
-      keywords: [
-        'certificate',
-        'certification',
-        'diploma',
-        'best award',
-        'award',
-      ],
+      keywords: ['certificate', 'certification', 'diploma', 'award certificate'],
     },
     {
       key: 'logo',
@@ -557,26 +570,49 @@ const PERSONALIZE_SHELF_SECTIONS: (CategoryDef & {
       iconColor: '#6D28D9',
       toolType: 'logo',
       cardShape: 'square',
-      keywords: ['logo', 'brand mark', 'monogram', 'emblem'],
+      keywords: ['logo template', 'business logo', 'brand logo', 'logo'],
     },
   ];
 
-function getSearchableText(template: Template): string {
-  return [
-    template.id,
-    template.title,
-    template.category,
-    template.subCategory,
-    template.text,
-    ...(template.tags ?? []),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const EXCLUDE_FROM_BUSINESS_KEYWORDS = [
+  'festival',
+  'festivals',
+  'diwali',
+  'deepavali',
+  'holi',
+  'navratri',
+  'dussehra',
+  'ganesh',
+  'janmashtami',
+  'eid',
+  'ramadan',
+  'christmas',
+  'rakhi',
+  'raksha bandhan',
+  'uttarayan',
+  'sankranti',
+  'shivratri',
+  'hanuman',
+  'ram navami',
+  'jayanti',
+  'punyatithi',
+  'devotional',
+  'bhakti',
+  'good morning',
+  'good night',
+  'suvichar',
+  'independence day',
+  'republic day',
+  'valentine',
+  'new year',
+  'dhanteras',
+  'bhai dooj',
+  'chhath',
+  'pongal',
+  'onam',
+  'lohri',
+  'baisakhi',
+];
 
 function getRemoteImageUri(
   background: Template['background'] | null | undefined,
@@ -591,6 +627,36 @@ function getRemoteImageUri(
     return uri.length > 0 ? uri : null;
   }
   return null;
+}
+
+function getSearchableText(template: Template): string {
+  const uri = getRemoteImageUri(template.background) ?? '';
+  const filename = uri
+    ? decodeURIComponent(uri.split('/').pop()?.split('?')[0] ?? '').replace(
+      /\.[a-z0-9]+$/i,
+      '',
+    )
+    : '';
+  return [
+    template.title,
+    template.category,
+    template.subCategory,
+    ...(template.tags ?? []),
+    filename,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function hasWordPhrase(text: string, phrase: string): boolean {
+  const clean = phrase.trim().toLowerCase();
+  if (!clean) return false;
+  const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
 }
 
 function isVideoTemplate(template: Template): boolean {
@@ -611,13 +677,39 @@ function hasRenderableMedia(template: Template): boolean {
   );
 }
 
+function isFestivalOrDevotionalTemplate(template: Template): boolean {
+  const cat = String(template.category ?? '').trim().toLowerCase();
+  if (
+    cat === 'festival' ||
+    cat === 'festivals' ||
+    cat === 'devotional' ||
+    cat === 'greeting' ||
+    cat === 'greetings' ||
+    cat === 'quotes'
+  ) {
+    return true;
+  }
+  const text = getSearchableText(template);
+  if (EXCLUDE_FROM_BUSINESS_KEYWORDS.some(kw => hasWordPhrase(text, kw))) {
+    return true;
+  }
+  return FESTIVAL_CALENDAR.some(f =>
+    hasWordPhrase(text, f.name) ||
+    (f.keywords ?? []).some(kw => kw.length > 3 && hasWordPhrase(text, kw)),
+  );
+}
+
 function matchTemplatesForCategory(
   def: CategoryDef,
   templates: Template[],
+  excludeFestivals = true,
 ): Template[] {
   return templates.filter(t => {
+    if (excludeFestivals && isFestivalOrDevotionalTemplate(t)) {
+      return false;
+    }
     const text = getSearchableText(t);
-    return def.keywords.some(kw => text.includes(kw));
+    return def.keywords.some(kw => hasWordPhrase(text, kw));
   });
 }
 
@@ -715,6 +807,19 @@ export default function CustomPostScreen() {
     [validTemplates],
   );
 
+  // Strictly matched business templates only (no festival/devotional/random templates)
+  const strictBusinessTemplates = useMemo(() => {
+    const byId = new Map<string, Template>();
+    BUSINESS_CATEGORIES.forEach(cat => {
+      matchTemplatesForCategory(cat, validTemplates, true).forEach(t => {
+        if (!byId.has(t.id)) {
+          byId.set(t.id, t);
+        }
+      });
+    });
+    return Array.from(byId.values());
+  }, [validTemplates]);
+
   const festivalCards = useMemo(
     () =>
       FESTIVAL_CALENDAR.map(festival => ({
@@ -733,11 +838,14 @@ export default function CustomPostScreen() {
 
   const selectedCategoryTemplates = useMemo(() => {
     if (!selectedCategory) return [];
-    const pool =
-      selectedCategory.toolType === 'video' && videoTemplates.length > 0
-        ? videoTemplates
-        : validTemplates;
-    const matched = matchTemplatesForCategory(selectedCategory, pool);
+    const isVideoCat = selectedCategory.toolType === 'video';
+    const isPersonalDesign = selectedCategory.key.startsWith('p_');
+    const pool = isVideoCat ? videoTemplates : validTemplates;
+    const matched = matchTemplatesForCategory(
+      selectedCategory,
+      pool,
+      !isPersonalDesign && !isVideoCat,
+    );
     if (!searchTerm) return matched;
     return matched.filter(t => getSearchableText(t).includes(searchTerm));
   }, [selectedCategory, validTemplates, videoTemplates, searchTerm]);
@@ -944,7 +1052,12 @@ export default function CustomPostScreen() {
   };
 
   const renderCategoryTile = (cat: CategoryDef) => {
-    const matched = matchTemplatesForCategory(cat, validTemplates);
+    const isPersonalDesign = cat.key.startsWith('p_');
+    const matched = matchTemplatesForCategory(
+      cat,
+      validTemplates,
+      !isPersonalDesign,
+    );
     const preview = matched[0];
     return (
       <Pressable
@@ -1017,7 +1130,6 @@ export default function CustomPostScreen() {
           <>
             <Text style={styles.headerTitle}>Custom Post</Text>
 
-            {/* Business | Personalize Segmented Pill */}
             <View style={styles.segmentWrap}>
               <Pressable
                 style={[
@@ -1056,7 +1168,6 @@ export default function CustomPostScreen() {
           </>
         )}
 
-        {/* Search Your Content Here... */}
         <View style={styles.searchBar}>
           <TextInput
             style={styles.searchInput}
@@ -1094,7 +1205,6 @@ export default function CustomPostScreen() {
             <Text style={styles.centerText}>{templateLoadError}</Text>
           </View>
         ) : selectedFestival !== null ? (
-          /* FESTIVAL TEMPLATES GRID */
           selectedFestivalTemplates.length === 0 ? (
             <View style={styles.centerBox}>
               <Icon name="images-outline" size={48} color={colors.subText} />
@@ -1108,7 +1218,6 @@ export default function CustomPostScreen() {
             </View>
           )
         ) : showAllFestivals ? (
-          /* ALL FESTIVALS GRID */
           <View style={styles.threeColGrid}>
             {festivalCards
               .filter(
@@ -1140,7 +1249,6 @@ export default function CustomPostScreen() {
               ))}
           </View>
         ) : selectedCategory !== null ? (
-          /* SELECTED CATEGORY TEMPLATES GRID */
           selectedCategoryTemplates.length === 0 ? (
             <View style={styles.centerBox}>
               <Icon
@@ -1173,7 +1281,6 @@ export default function CustomPostScreen() {
             </View>
           )
         ) : searchTerm.length > 0 ? (
-          /* SEARCH RESULTS: MATCHING CATEGORIES + TEMPLATES */
           searchMatchingCategories.length === 0 &&
             searchMatchingTemplates.length === 0 ? (
             <View style={styles.centerBox}>
@@ -1218,16 +1325,17 @@ export default function CustomPostScreen() {
               </View>
             </View>
 
-            {/* 2. Video Categories */}
+            {/* 2. Video Categories (Only strictly matched video templates, no random fallback) */}
             <View style={styles.block}>
               <Text style={styles.sectionHeading}>Video Categories</Text>
               <View style={styles.threeColGrid}>
-                {VIDEO_CATEGORIES.map((vCat, idx) => {
+                {VIDEO_CATEGORIES.map(vCat => {
                   const matched = matchTemplatesForCategory(
                     vCat,
-                    videoTemplates.length > 0 ? videoTemplates : validTemplates,
+                    videoTemplates,
+                    false,
                   );
-                  const preview = matched[0] ?? videoTemplates[idx];
+                  const preview = matched[0];
                   return (
                     <Pressable
                       key={vCat.key}
@@ -1258,14 +1366,14 @@ export default function CustomPostScreen() {
               </View>
             </View>
 
-            {/* 3. Direct Business Templates Grid */}
-            {validTemplates.length > 0 && (
+            {/* 3. Only strictly matched Business Templates (never random/festival templates) */}
+            {strictBusinessTemplates.length > 0 && (
               <View style={styles.block}>
-                <Text style={styles.sectionHeading}>Templates</Text>
+                <Text style={styles.sectionHeading}>Business Templates</Text>
                 <View style={styles.threeColGrid}>
-                  {validTemplates
-                    .slice(0, 15)
-                    .map(t => renderTemplateGridCard(t, validTemplates))}
+                  {strictBusinessTemplates
+                    .slice(0, 12)
+                    .map(t => renderTemplateGridCard(t, strictBusinessTemplates))}
                 </View>
               </View>
             )}
@@ -1283,7 +1391,11 @@ export default function CustomPostScreen() {
 
             {/* 2. iCard, Business Card, Letterhead, Certificate, Logo */}
             {PERSONALIZE_SHELF_SECTIONS.map(sec => {
-              const matched = matchTemplatesForCategory(sec, validTemplates);
+              const matched = matchTemplatesForCategory(
+                sec,
+                validTemplates,
+                true,
+              );
               const cardStyle =
                 sec.cardShape === 'portrait'
                   ? styles.shelfPortraitCard

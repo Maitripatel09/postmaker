@@ -52,6 +52,7 @@ import {
   type InspirationFilterCategory,
 } from './inspirationRelated';
 import {
+  FESTIVAL_CALENDAR,
   fetchUpcomingFestivalsFromApi,
   selectTodayFestivalFromUpcoming,
   selectNextUniqueUpcomingFestivals,
@@ -85,23 +86,111 @@ const INSPIRATION_CATEGORY = 'inspiring' as const;
 const BRAND_LOGO = require('../Image/iiqt.png');
 
 const HOME_SECTION_LIMIT = 6;
-const HOME_BUSINESS_SECTION_LIMIT = 9;
 const HOME_UPCOMING_EVENT_LIMIT = 3;
 
 const VIDEO_EXTENSION_REGEX = /\.(mp4|mov|m4v|webm)(\?|#|$)/i;
 
+// Cloudinary Business Seed URLs (Hiring / Register Now / Coming Soon)
+const CLOUDINARY_BUSINESS_SEED_URLS: string[] = [
+  'https://res.cloudinary.com/aeonotef/image/upload/v1797675090/Electric_Blue_Navy_And_White_Corporate_Hiring_Jobs_Poster.png',
+];
+
+function titleFromCloudinaryUrl(url: string): string {
+  const filename = url.split('/').pop()?.split('?')[0] ?? 'Business Poster';
+  return filename
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[_-]+/g, ' ')
+    .trim();
+}
+
+const CLOUDINARY_SEED_TEMPLATES: Template[] = CLOUDINARY_BUSINESS_SEED_URLS.map(
+  (url, index) => {
+    const title = titleFromCloudinaryUrl(url);
+    return {
+      id: `cloudinary-biz-${index}-${title.toLowerCase().replace(/\s+/g, '-')}`,
+      title,
+      category: 'business',
+      subCategory: 'business',
+      background: { uri: url },
+      text: '',
+      textColor: '#FFFFFF',
+      tags: ['business', ...title.toLowerCase().split(/\s+/)],
+    } as unknown as Template;
+  },
+);
+
 const BUSINESS_SUB_FILTERS = [
   'All',
-  'Promotion',
-  'Offers & Sale',
   'Hiring',
+  'Register Now',
   'Coming Soon',
-  'Grand Opening',
-  'Thank You',
-  'Services',
 ] as const;
 
 type BusinessSubFilter = (typeof BUSINESS_SUB_FILTERS)[number];
+
+const EXTRA_FESTIVAL_KEYWORDS = [
+  'festival',
+  'festivals',
+  'festive',
+  'diwali',
+  'deepavali',
+  'holi',
+  'dhulandi',
+  'navratri',
+  'dussehra',
+  'vijayadashami',
+  'ganesh',
+  'janmashtami',
+  'eid',
+  'ramadan',
+  'ramzan',
+  'christmas',
+  'xmas',
+  'raksha bandhan',
+  'rakhi',
+  'sankranti',
+  'uttarayan',
+  'pongal',
+  'lohri',
+  'onam',
+  'baisakhi',
+  'ugadi',
+  'gudi padwa',
+  'shivratri',
+  'mahashivratri',
+  'hanuman',
+  'ram navami',
+  'mahavir',
+  'buddha purnima',
+  'guru purnima',
+  'ambedkar',
+  'gandhi jayanti',
+  'jayanti',
+  'punyatithi',
+  'independence day',
+  'republic day',
+  'mothers day',
+  'fathers day',
+  'teachers day',
+  'womens day',
+  'valentine',
+  'new year',
+  'dhanteras',
+  'bhai dooj',
+  'karwa chauth',
+  'chhath',
+  'durga puja',
+  'saraswati',
+  'lakshmi',
+  'akshaya tritiya',
+  'pateti',
+  'muharram',
+  'good friday',
+  'easter',
+  'greeting',
+  'greetings',
+  'wishes',
+];
 
 function getRemoteImageUri(
   background: Template['background'] | null | undefined,
@@ -158,67 +247,63 @@ function extractBusinessCategory(user: any): string {
   return '';
 }
 
-function matchesOfferTemplate(t: Template): boolean {
-  const s = getTemplateSearchText(t);
+function getFullMatchText(t: Template): string {
+  const uri = getRemoteImageUri(t.background) ?? '';
+  const filename = uri
+    ? decodeURIComponent(uri.split('/').pop()?.split('?')[0] ?? '')
+    : '';
+  return `${getTemplateSearchText(t)} ${filename}`
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function matchesHiringTemplate(t: Template): boolean {
+  const s = getFullMatchText(t);
   return (
-    s.includes('offer') ||
-    s.includes('sale') ||
-    s.includes('discount') ||
-    s.includes('promo') ||
-    s.includes('deal') ||
-    s.includes('flat') ||
-    s.includes('cashback')
+    s.includes('hiring') ||
+    s.includes('vacancy') ||
+    s.includes('vacancies') ||
+    s.includes('recruit') ||
+    s.includes('job') ||
+    s.includes('career') ||
+    s.includes('interview') ||
+    s.includes('join our team') ||
+    s.includes('staff wanted')
+  );
+}
+
+function matchesRegisterNowTemplate(t: Template): boolean {
+  const s = getFullMatchText(t);
+  return (
+    s.includes('register now') ||
+    s.includes('register') ||
+    s.includes('registration') ||
+    s.includes('enroll') ||
+    s.includes('enrol') ||
+    s.includes('sign up') ||
+    s.includes('signup') ||
+    s.includes('admission') ||
+    s.includes('apply now') ||
+    s.includes('book now') ||
+    s.includes('webinar') ||
+    s.includes('workshop')
   );
 }
 
 function matchesComingSoonTemplate(t: Template): boolean {
-  const s = getTemplateSearchText(t);
+  const s = getFullMatchText(t);
   return (
     s.includes('coming soon') ||
-    s.includes('launch') ||
-    s.includes('opening') ||
-    s.includes('announcement') ||
-    s.includes('stay tuned')
-  );
-}
-
-function matchesHiringTemplate(t: Template): boolean {
-  const s = getTemplateSearchText(t);
-  return (
-    s.includes('hiring') ||
-    s.includes('vacancy') ||
-    s.includes('recruit') ||
-    s.includes('job') ||
-    s.includes('career') ||
-    s.includes('interview')
-  );
-}
-
-function matchesGeneralBusinessTemplate(t: Template): boolean {
-  const s = getTemplateSearchText(t);
-  const cat = normalizeCategoryText(t.category);
-  return (
-    cat === 'business' ||
-    cat === 'marketing' ||
-    cat === 'promotion' ||
-    cat === 'corporate' ||
-    s.includes('business') ||
-    s.includes('marketing') ||
-    s.includes('promotion') ||
-    s.includes('brand') ||
-    s.includes('service') ||
-    s.includes('product') ||
-    s.includes('corporate') ||
-    s.includes('company') ||
-    s.includes('shop') ||
-    s.includes('store') ||
-    s.includes('thank you') ||
-    s.includes('feedback') ||
-    s.includes('booking') ||
-    s.includes('contact') ||
-    matchesOfferTemplate(t) ||
-    matchesComingSoonTemplate(t) ||
-    matchesHiringTemplate(t)
+    s.includes('comming soon') ||
+    s.includes('opening soon') ||
+    s.includes('launching soon') ||
+    s.includes('launch soon') ||
+    s.includes('stay tuned') ||
+    s.includes('opening shortly') ||
+    s.includes('new launch') ||
+    s.includes('teaser')
   );
 }
 
@@ -226,46 +311,22 @@ function matchesBusinessSubFilter(
   t: Template,
   filter: BusinessSubFilter,
 ): boolean {
-  if (filter === 'All') return true;
-  const s = getTemplateSearchText(t);
+  if (filter === 'All') {
+    return (
+      matchesHiringTemplate(t) ||
+      matchesRegisterNowTemplate(t) ||
+      matchesComingSoonTemplate(t)
+    );
+  }
   switch (filter) {
-    case 'Promotion':
-      return (
-        s.includes('promo') ||
-        s.includes('marketing') ||
-        s.includes('brand') ||
-        s.includes('business')
-      );
-    case 'Offers & Sale':
-      return matchesOfferTemplate(t);
     case 'Hiring':
       return matchesHiringTemplate(t);
+    case 'Register Now':
+      return matchesRegisterNowTemplate(t);
     case 'Coming Soon':
       return matchesComingSoonTemplate(t);
-    case 'Grand Opening':
-      return (
-        s.includes('grand opening') ||
-        s.includes('inauguration') ||
-        s.includes('now open') ||
-        s.includes('opening')
-      );
-    case 'Thank You':
-      return (
-        s.includes('thank you') ||
-        s.includes('thanks') ||
-        s.includes('feedback') ||
-        s.includes('review')
-      );
-    case 'Services':
-      return (
-        s.includes('service') ||
-        s.includes('consult') ||
-        s.includes('agency') ||
-        s.includes('booking') ||
-        s.includes('contact')
-      );
     default:
-      return true;
+      return false;
   }
 }
 
@@ -1139,6 +1200,45 @@ export default function DashboardScreen({ navigation }: Props) {
     [allUpcomingFestivals, now],
   );
 
+  // Build festival keyword set so zero festival templates sneak into Business section
+  const festivalKeywordSet = useMemo(() => {
+    const set = new Set<string>(EXTRA_FESTIVAL_KEYWORDS);
+    FESTIVAL_CALENDAR.forEach(f => {
+      if (f.name) set.add(f.name.toLowerCase());
+      if (f.key) set.add(f.key.toLowerCase());
+      (f.keywords ?? []).forEach(kw => {
+        if (kw && kw.trim().length > 2) set.add(kw.trim().toLowerCase());
+      });
+    });
+    allUpcomingFestivals.forEach(f => {
+      if (f.name) set.add(f.name.toLowerCase());
+      if (f.key) set.add(f.key.toLowerCase());
+      (f.keywords ?? []).forEach(kw => {
+        if (kw && kw.trim().length > 2) set.add(kw.trim().toLowerCase());
+      });
+    });
+    return Array.from(set);
+  }, [allUpcomingFestivals]);
+
+  const isFestivalRelatedTemplate = useCallback(
+    (t: Template): boolean => {
+      const cat = normalizeCategoryText(t.category);
+      if (
+        cat === 'festival' ||
+        cat === 'festivals' ||
+        cat === 'greeting' ||
+        cat === 'greetings' ||
+        cat === 'devotional' ||
+        cat === 'wishes'
+      ) {
+        return true;
+      }
+      const fullText = getFullMatchText(t);
+      return festivalKeywordSet.some(kw => fullText.includes(kw));
+    },
+    [festivalKeywordSet],
+  );
+
   // 1. TODAY'S POST
   const todayTemplates: Template[] = useMemo(() => {
     if (!todayFestival) return [];
@@ -1165,7 +1265,7 @@ export default function DashboardScreen({ navigation }: Props) {
     return Array.from(byId.values());
   }, [backendTodayTemplates, todayFestival, searchedTemplates, searchTerm]);
 
-  // 3. USER'S BUSINESS CATEGORY
+  // 3. USER'S BUSINESS CATEGORY (Fixed filter syntax)
   const businessCategoryTemplates: Template[] = useMemo(() => {
     const term = normalizeCategoryText(businessCategory);
 
@@ -1222,20 +1322,48 @@ export default function DashboardScreen({ navigation }: Props) {
     [inspirationPool],
   );
 
-  // 5. BUSINESS (Includes Offers, Coming Soon, Hiring, Promotions, Services, Opening, Thank You — NO separate sections)
-  const generalBusinessTemplates: Template[] = useMemo(() => {
-    const matched = searchedTemplates.filter(
-      t =>
-        (hasRenderableTemplateBackground(t) || isVideoTemplate(t)) &&
-        matchesGeneralBusinessTemplate(t),
-    );
-    if (matched.length > 0) {
-      return matched;
-    }
-    return searchedTemplates.filter(
-      t => hasRenderableTemplateBackground(t) || isVideoTemplate(t),
-    );
-  }, [searchedTemplates]);
+  // 5. BUSINESS: ONLY Hiring, Register Now & Coming Soon (NO festivals, NO old local templates)
+  const buildBusinessSectionList = useCallback(
+    (sourceList: Template[], applyMainSearch: boolean): Template[] => {
+      const byUri = new Map<string, Template>();
+
+      sourceList.forEach(t => {
+        const uri = getRemoteImageUri(t.background);
+        if (!uri) return;
+        if (isFestivalRelatedTemplate(t)) return;
+        if (
+          matchesHiringTemplate(t) ||
+          matchesRegisterNowTemplate(t) ||
+          matchesComingSoonTemplate(t)
+        ) {
+          if (!byUri.has(uri)) {
+            byUri.set(uri, t);
+          }
+        }
+      });
+
+      CLOUDINARY_SEED_TEMPLATES.forEach(seed => {
+        if (
+          !applyMainSearch ||
+          !searchTerm ||
+          getFullMatchText(seed).includes(searchTerm)
+        ) {
+          const uri = getRemoteImageUri(seed.background);
+          if (uri && !byUri.has(uri)) {
+            byUri.set(uri, seed);
+          }
+        }
+      });
+
+      return Array.from(byUri.values());
+    },
+    [isFestivalRelatedTemplate, searchTerm],
+  );
+
+  const generalBusinessTemplates: Template[] = useMemo(
+    () => buildBusinessSectionList(searchedTemplates, true),
+    [buildBusinessSectionList, searchedTemplates],
+  );
 
   // View All data
   const allSelectedTemplates: Template[] = useMemo(() => {
@@ -1243,16 +1371,7 @@ export default function DashboardScreen({ navigation }: Props) {
       return businessCategoryTemplates;
     }
     if (showGeneralBusinessAll) {
-      const matched = templates.filter(
-        t =>
-          (hasRenderableTemplateBackground(t) || isVideoTemplate(t)) &&
-          matchesGeneralBusinessTemplate(t),
-      );
-      return matched.length > 0
-        ? matched
-        : templates.filter(
-          t => hasRenderableTemplateBackground(t) || isVideoTemplate(t),
-        );
+      return buildBusinessSectionList(templates, false);
     }
     if (!selectedCategory) {
       return [];
@@ -1279,6 +1398,7 @@ export default function DashboardScreen({ navigation }: Props) {
     showBusinessCategory,
     businessCategoryTemplates,
     showGeneralBusinessAll,
+    buildBusinessSectionList,
     selectedCategory,
     selectedFestival,
     templates,
@@ -1311,7 +1431,7 @@ export default function DashboardScreen({ navigation }: Props) {
           }
         }
         const term = categorySearch.trim().toLowerCase();
-        return !term || getTemplateSearchText(template).includes(term);
+        return !term || getFullMatchText(template).includes(term);
       }),
     [
       allSelectedTemplates,
@@ -1889,10 +2009,7 @@ export default function DashboardScreen({ navigation }: Props) {
 
   // MAIN DASHBOARD
   const inspirationShown = inspirationTemplates.slice(0, HOME_SECTION_LIMIT);
-  const businessShown = generalBusinessTemplates.slice(
-    0,
-    HOME_BUSINESS_SECTION_LIMIT,
-  );
+  const businessShown = generalBusinessTemplates.slice(0, HOME_SECTION_LIMIT);
 
   return (
     <View style={styles.screen}>
@@ -2164,7 +2281,7 @@ export default function DashboardScreen({ navigation }: Props) {
           ),
         )}
 
-        {/* STEP 5: BUSINESS (Includes Offers, Coming Soon, Hiring, Promotion, etc.) */}
+        {/* STEP 5: BUSINESS (Only 6 outside; Hiring, Register Now & Coming Soon only — rest in View All) */}
         {renderSectionShell(
           'general-business-section',
           GENERAL_BUSINESS_TITLE,
@@ -2176,7 +2293,7 @@ export default function DashboardScreen({ navigation }: Props) {
             <Text style={styles.emptyText}>
               {templatesLoading
                 ? 'Loading business templates...'
-                : 'No business templates yet.'}
+                : 'No hiring, register now, or coming soon templates yet.'}
             </Text>
           ),
         )}

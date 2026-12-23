@@ -21,7 +21,7 @@ import {
   FRAME_TYPES,
   SAVED_FRAMES_KEY,
 } from '../src/Profile/FramesScreen';
-import { EXTRA_FRAMES } from '../src/Profile/frames/extraFrames';
+import { BUSINESS_FRAMES as EXTRA_FRAMES } from '../src/Profile/FramesScreen';
 import { convertFrameToEditableElements } from '../src/Home/FrameTemplateElements';
 
 describe('FramesScreen categories and 22 artistic photo frame designs', () => {

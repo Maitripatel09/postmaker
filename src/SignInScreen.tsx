@@ -28,7 +28,6 @@ import { signInWithGoogle, authenticateWithBackend } from './utils/googleAuth';
 
 // Token storage (save token after login)
 import { tokenStorage } from './api/api';
-import { hasSavedAppLanguage } from './Home/templateApi';
 
 
 // ========================================

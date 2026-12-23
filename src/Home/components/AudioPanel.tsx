@@ -24,6 +24,7 @@ export type AudioTrack = {
 
 interface AudioPanelProps {
   currentAudio: AudioTrack | null;
+  isExporting?: boolean;
   onSelectAudio: (track: AudioTrack | null) => void;
   onClose?: () => void;
 }

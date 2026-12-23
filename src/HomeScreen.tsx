@@ -12,6 +12,7 @@ import {
   useWindowDimensions,
   ActivityIndicator,
   Alert,
+  Image,
 } from 'react-native';
 
 import Icon from '@react-native-vector-icons/ionicons';
@@ -162,6 +163,13 @@ const HomeScreen = () => {
               ? styles.smallContent
               : styles.normalContent,
           ]}>
+
+          {/* BRAND LOGO */}
+          <Image
+            source={require('./Image/iiqt.png')}
+            style={styles.brandLogo}
+            resizeMode="contain"
+          />
 
           {/* WELCOME BADGE */}
           <View style={styles.badge}>
@@ -359,6 +367,12 @@ const styles = StyleSheet.create({
   },
 
   /* WELCOME BADGE */
+
+  brandLogo: {
+    width: 96,
+    height: 96,
+    marginBottom: 16,
+  },
 
   badge: {
     alignSelf: 'flex-start',
