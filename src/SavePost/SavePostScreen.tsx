@@ -22,6 +22,8 @@ import { useTheme } from '../theme/ThemeContext';
 
 import API, { tokenStorage } from '../api/api';
 import { getUser } from '../api/auth';
+import { getBusinesses, getActiveBusiness } from '../api/business';
+import type { Business } from '../Profile/BusinessDetailsScreen';
 import CreateScreen, {
   getDownloads,
   getDrafts,
@@ -34,7 +36,14 @@ import CreateScreen, {
   type Draft,
 } from '../Home/CreateScreen';
 import { getBackgroundById } from '../Home/backgrounds';
-import { BUSINESS_FRAMES } from '../Profile/FramesScreen';
+import {
+  ArtisticFrameCanvas,
+  BUSINESS_FRAMES,
+  loadCustomFramesForCurrentUser,
+  SAVED_FOOTER_META_KEY,
+  type BusinessFrame,
+  type FooterMeta,
+} from '../Profile/FramesScreen';
 
 const THUMB_SIZE = 74;
 const DEFAULT_CANVAS_WIDTH = 340;
@@ -92,9 +101,7 @@ function getApiOrigin(): string {
 function toResolvableUri(raw: string): string {
   const clean = raw.trim();
   if (!clean) return '';
-  if (
-    /^(https?:|file:|data:|content:|ph:|assets-library:)/.test(clean)
-  ) {
+  if (/^(https?:|file:|data:|content:|ph:|assets-library:)/.test(clean)) {
     return clean;
   }
   if (/^\/(data|storage|var|Users|private|mnt|sdcard)\//.test(clean)) {
@@ -167,7 +174,8 @@ function normalizeDraftState(
       !posterImage &&
       typeof base.imageUrl === 'string' &&
       base.imageUrl.trim() &&
-      !isColorString(base.imageUrl)
+      !isColorString(base.imageUrl) &&
+      !isLocalPhoneUri(base.imageUrl)
       ? {
         id: 'restored-template',
         title: base.title || 'Template',
@@ -192,6 +200,9 @@ function normalizeDraftState(
     background: bgColor,
     backgroundId: layer.backgroundId ?? base.backgroundId ?? null,
     frameId: layer.frameId ?? base.frameId ?? null,
+    frameData: layer.frameData ?? base.frameData ?? null,
+    frameLayoutOverrides:
+      layer.frameLayoutOverrides ?? base.frameLayoutOverrides ?? undefined,
     template: rawTemplate ?? fallbackTemplate,
     watermarkOn: Boolean(
       layer.watermarkOn ??
@@ -222,6 +233,7 @@ function hasCanvasLayers(data?: Record<string, any>): boolean {
     Boolean(s.template?.background) ||
     Boolean(s.backgroundId) ||
     Boolean(s.frameId) ||
+    Boolean(s.frameData) ||
     Boolean(s.logoConfig?.enabled && s.logoConfig?.uri) ||
     (typeof s.background === 'string' && s.background !== '#FFFFFF')
   );
@@ -250,6 +262,7 @@ function mergeItems(
         existingNorm?.posterImage ||
         existingNorm?.backgroundId ||
         existingNorm?.frameId ||
+        existingNorm?.frameData ||
         (existingNorm?.logoConfig?.enabled && existingNorm?.logoConfig?.uri),
       );
       const localHasTemplate = Boolean(
@@ -257,6 +270,7 @@ function mergeItems(
         localNorm?.posterImage ||
         localNorm?.backgroundId ||
         localNorm?.frameId ||
+        localNorm?.frameData ||
         (localNorm?.logoConfig?.enabled && localNorm?.logoConfig?.uri),
       );
 
@@ -347,13 +361,22 @@ function DraftCanvasPreview({
   rawState,
   fallbackUri,
   size = THUMB_SIZE,
+  allFrames,
+  business,
+  footerMeta,
 }: {
   rawState?: Record<string, any>;
   fallbackUri?: string;
   size?: number;
+  allFrames: BusinessFrame[];
+  business: Business | null;
+  footerMeta: Partial<FooterMeta>;
 }) {
   const state = normalizeDraftState(rawState);
-  const scale = size / DEFAULT_CANVAS_WIDTH;
+  const aspect = Number(state?.canvasAspect) || 1;
+  const boxW = aspect >= 1 ? size : Math.round(size * aspect);
+  const boxH = aspect >= 1 ? Math.round(size / aspect) : size;
+  const scale = boxW / DEFAULT_CANVAS_WIDTH;
   const [posterFailed, setPosterFailed] = useState(false);
 
   const bgColor =
@@ -374,9 +397,9 @@ function DraftCanvasPreview({
       ? resolveImageSource(fallbackUri)
       : null);
 
-  const selectedFrame = state?.frameId
-    ? BUSINESS_FRAMES.find(f => f.id === state.frameId) ?? null
-    : null;
+  const selectedFrame: BusinessFrame | null =
+    (state?.frameData as BusinessFrame | null) ??
+    (state?.frameId ? allFrames.find(f => f.id === state.frameId) ?? null : null);
 
   const stickers: any[] = Array.isArray(state?.stickers) ? state.stickers : [];
   const texts: any[] = Array.isArray(state?.texts) ? state.texts : [];
@@ -408,11 +431,24 @@ function DraftCanvasPreview({
     );
   }
 
+  const resolvedTitle =
+    footerMeta.brandTitle?.trim() || business?.businessName || 'Digital Content';
+  const resolvedPhone =
+    footerMeta.phone?.trim() || business?.mobile || '+123456789';
+  const resolvedEmail =
+    footerMeta.email?.trim() || business?.email || 'info@business.com';
+  const resolvedAddress =
+    footerMeta.address?.trim() ||
+    (typeof business?.address === 'string' ? business.address : '') ||
+    '';
+
+  const mediaHeight = selectedFrame ? Math.round(boxH * 0.87) : boxH;
+
   return (
     <View
       style={[
         styles.canvasThumb,
-        { backgroundColor: bgColor, width: size, height: size },
+        { backgroundColor: bgColor, width: boxW, height: boxH },
       ]}
     >
       {bgPatternSource ? (
@@ -426,10 +462,14 @@ function DraftCanvasPreview({
       {posterSource ? (
         <Image
           source={posterSource}
-          style={[
-            StyleSheet.absoluteFill,
-            { opacity: state?.photoOpacity ?? 1 },
-          ]}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: boxW,
+            height: mediaHeight,
+            opacity: state?.photoOpacity ?? 1,
+          }}
           resizeMode="cover"
           onError={() => setPosterFailed(true)}
         />
@@ -438,33 +478,28 @@ function DraftCanvasPreview({
       {templateSource ? (
         <Image
           source={templateSource}
-          style={StyleSheet.absoluteFill}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: boxW,
+            height: mediaHeight,
+          }}
           resizeMode="cover"
         />
       ) : null}
 
       {selectedFrame ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: Math.max(3, 8 * scale),
-              backgroundColor: selectedFrame.accent || '#EA580C',
-            }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: Math.max(4, 12 * scale),
-              backgroundColor:
-                selectedFrame.secondary || selectedFrame.accent || '#EA580C',
-            }}
+        <View style={[StyleSheet.absoluteFill, { zIndex: 5 }]} pointerEvents="none">
+          <ArtisticFrameCanvas
+            frame={selectedFrame}
+            phone={resolvedPhone}
+            email={resolvedEmail}
+            address={resolvedAddress}
+            website={business?.website || undefined}
+            brandTitle={resolvedTitle}
+            logoUri={business?.logo || undefined}
+            layoutOverrides={state?.frameLayoutOverrides}
           />
         </View>
       ) : null}
@@ -475,8 +510,9 @@ function DraftCanvasPreview({
           style={[
             styles.canvasLayerItem,
             {
-              left: Number(logo.x ?? 0.05) * size,
-              top: Number(logo.y ?? 0.05) * size,
+              zIndex: 8,
+              left: Number(logo.x ?? 0.05) * boxW,
+              top: Number(logo.y ?? 0.05) * boxH,
               width: Math.max(10, Number(logo.size ?? 64) * scale),
               height: Math.max(10, Number(logo.size ?? 64) * scale),
               opacity: logo.opacity ?? 1,
@@ -488,8 +524,8 @@ function DraftCanvasPreview({
 
       {stickers.map((sticker, idx) => {
         if (sticker?.isHidden) return null;
-        const x = Number(sticker?.x ?? 0.4) * size;
-        const y = Number(sticker?.y ?? 0.4) * size;
+        const x = Number(sticker?.x ?? 0.4) * boxW;
+        const y = Number(sticker?.y ?? 0.4) * boxH;
         const stickerSize = Math.max(10, Number(sticker?.size ?? 64) * scale);
         const stickerImg = resolveImageSource(
           sticker?.url ?? sticker?.uri ?? sticker?.image,
@@ -503,6 +539,7 @@ function DraftCanvasPreview({
               style={[
                 styles.canvasLayerItem,
                 {
+                  zIndex: 9,
                   left: x,
                   top: y,
                   width: stickerSize,
@@ -524,6 +561,7 @@ function DraftCanvasPreview({
             style={[
               styles.canvasLayerItem,
               {
+                zIndex: 9,
                 left: x,
                 top: y,
                 fontSize: stickerSize * 0.75,
@@ -540,8 +578,8 @@ function DraftCanvasPreview({
         if (t?.isHidden) return null;
         const content = t?.value ?? t?.text ?? t?.content ?? '';
         if (!content || !String(content).trim()) return null;
-        const x = Number(t?.x ?? 0.09) * size;
-        const y = Number(t?.y ?? 0.38) * size;
+        const x = Number(t?.x ?? 0.09) * boxW;
+        const y = Number(t?.y ?? 0.38) * boxH;
         const fontSize = Math.max(5.5, Number(t?.fontSize ?? 22) * scale);
 
         return (
@@ -551,9 +589,10 @@ function DraftCanvasPreview({
             style={[
               styles.canvasLayerItem,
               {
+                zIndex: 10,
                 left: x,
                 top: y,
-                width: Math.max(20, size - x - 2),
+                width: Math.max(20, boxW - x - 2),
                 fontSize,
                 lineHeight: fontSize * 1.2,
                 color: t?.color || '#1E293B',
@@ -599,6 +638,9 @@ export default function SavePostScreen() {
   const [editingDraft, setEditingDraft] = useState<Draft | null>(null);
   const [viewingPost, setViewingPost] = useState<SavedPostItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [allFrames, setAllFrames] = useState<BusinessFrame[]>(BUSINESS_FRAMES);
+  const [activeBusiness, setActiveBusiness] = useState<Business | null>(null);
+  const [footerMeta, setFooterMeta] = useState<Partial<FooterMeta>>({});
 
   const markImageFailed = useCallback((id: string) => {
     setFailedImages(prev => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -616,19 +658,42 @@ export default function SavePostScreen() {
         (await tokenStorage.get()) ||
         (await AsyncStorage.getItem('auth_token'));
 
-      await ensureCurrentUserId(token);
+      const uid = await ensureCurrentUserId(token);
+
+      try {
+        const [customList, rawMeta] = await Promise.all([
+          loadCustomFramesForCurrentUser(),
+          AsyncStorage.getItem(`${SAVED_FOOTER_META_KEY}_${uid}`),
+        ]);
+        setAllFrames([...customList, ...BUSINESS_FRAMES]);
+        if (rawMeta) setFooterMeta(JSON.parse(rawMeta));
+      } catch { }
+
+      if (uid && uid !== 'guest') {
+        try {
+          const [bList, activeB] = await Promise.all([
+            getBusinesses(uid),
+            getActiveBusiness(uid),
+          ]);
+          const matched =
+            (activeB ? bList.find(b => b.id === activeB.id) : null) ??
+            bList[0] ??
+            null;
+          setActiveBusiness(matched);
+        } catch { }
+      }
 
       const [downloadsList, draftsList] = await Promise.all([
         getDownloads(),
         getDrafts(),
       ]);
 
-      let localSaved: SavedPostItem[] = downloadsList.map(d => ({
+      let localSaved: SavedPostItem[] = downloadsList.map((d: any) => ({
         id: d.id,
         title: d.title || 'Untitled post',
         imageUri: d.uri,
         createdAt: new Date(d.createdAt).toISOString(),
-        data: d as any,
+        data: d.data || d,
       }));
 
       let localDrafts: SavedPostItem[] = draftsList.map(d => {
@@ -656,23 +721,36 @@ export default function SavePostScreen() {
 
       if (token) {
         const fetchRemotePosts = async () => {
-          const res = await API.get('/posts');
-          const root = res.data?.data ?? res.data;
-          const postsList = Array.isArray(root?.posts)
-            ? root.posts
-            : Array.isArray(res.data?.posts)
-              ? res.data.posts
-              : Array.isArray(root)
-                ? root
-                : Array.isArray(res.data)
-                  ? res.data
-                  : [];
-          const separateDrafts = Array.isArray(root?.drafts)
-            ? root.drafts.map((d: any) => ({ ...d, status: 'draft' }))
-            : Array.isArray(res.data?.drafts)
-              ? res.data.drafts.map((d: any) => ({ ...d, status: 'draft' }))
-              : [];
-          return [...postsList, ...separateDrafts];
+          const extractList = (res: any) => {
+            const root = res.data?.data ?? res.data;
+            const postsList = Array.isArray(root?.posts)
+              ? root.posts
+              : Array.isArray(res.data?.posts)
+                ? res.data.posts
+                : Array.isArray(root)
+                  ? root
+                  : Array.isArray(res.data)
+                    ? res.data
+                    : [];
+            const separateDrafts = Array.isArray(root?.drafts)
+              ? root.drafts.map((d: any) => ({ ...d, status: 'draft' }))
+              : Array.isArray(res.data?.drafts)
+                ? res.data.drafts.map((d: any) => ({ ...d, status: 'draft' }))
+                : [];
+            return [...postsList, ...separateDrafts];
+          };
+
+          const primary = extractList(await API.get('/posts'));
+          if (primary.length > 0 || !isValidUid(uid)) {
+            return primary;
+          }
+          try {
+            return extractList(
+              await API.get('/posts', { params: { userId: uid } }),
+            );
+          } catch {
+            return primary;
+          }
         };
 
         try {
@@ -681,8 +759,6 @@ export default function SavePostScreen() {
           const isDraftEntry = (p: any) =>
             p.status === 'draft' || p.isDraft === true || p.type === 'draft';
 
-          // Sync any unsynced local saved posts / drafts up to server
-          // so logout / uninstall-reinstall never loses local-only entries
           const remoteTitles = new Set(
             allRemote.map(
               (p: any) => `${p.title || ''}_${isDraftEntry(p) ? 'd' : 's'}`,
@@ -704,8 +780,15 @@ export default function SavePostScreen() {
                       : tplBg?.uri || '';
                   const res = await API.post('/posts', {
                     title: d.title || 'Untitled post',
-                    type: 'photo',
-                    imageUrl: s.posterImage || tplUri || '',
+                    type: s.audioTrack?.uri ? 'video' : 'photo',
+                    imageUrl:
+                      s.posterImage && /^https?:|^data:/.test(s.posterImage)
+                        ? s.posterImage
+                        : tplUri && /^https?:|^data:/.test(tplUri)
+                          ? tplUri
+                          : '',
+                    frameId: s.frameId || '',
+                    frames: s.framesList || [],
                     texts: s.texts || [],
                     background: s.background || '#FFFFFF',
                     watermark: s.watermarkConfig || null,
@@ -721,9 +804,7 @@ export default function SavePostScreen() {
                     await saveDraftRecord({ ...d, id: String(remoteId) });
                     syncedAny = true;
                   }
-                } catch {
-                  // Keep local if backend rejects
-                }
+                } catch { }
               }
             }
           }
@@ -733,10 +814,19 @@ export default function SavePostScreen() {
               const sig = `${dl.title || 'Untitled post'}_s`;
               if (!remoteTitles.has(sig)) {
                 try {
+                  const s = (dl.data || {}) as any;
                   const res = await API.post('/posts', {
                     title: dl.title || 'Untitled post',
-                    type: 'photo',
-                    imageUrl: dl.uri || '',
+                    type: s?.audioTrack?.uri ? 'video' : 'photo',
+                    imageUrl:
+                      dl.uri && /^https?:|^data:/.test(dl.uri) ? dl.uri : '',
+                    frameId: s?.frameId || '',
+                    frames: s?.framesList || [],
+                    texts: s?.texts || [],
+                    background: s?.background || '#FFFFFF',
+                    watermark: s?.watermarkConfig || null,
+                    stickers: s?.stickers || [],
+                    layers: dl.data ? [dl.data] : [],
                     status: 'published',
                   });
                   const created = res.data?.post ?? res.data?.data ?? res.data;
@@ -746,9 +836,7 @@ export default function SavePostScreen() {
                     await addDownload({ ...dl, id: String(remoteId) });
                     syncedAny = true;
                   }
-                } catch {
-                  // Keep local if backend rejects
-                }
+                } catch { }
               }
             }
           }
@@ -759,12 +847,12 @@ export default function SavePostScreen() {
               getDownloads(),
               getDrafts(),
             ]);
-            localSaved = refreshedDl.map(d => ({
+            localSaved = refreshedDl.map((d: any) => ({
               id: d.id,
               title: d.title || 'Untitled post',
               imageUri: d.uri,
               createdAt: new Date(d.createdAt).toISOString(),
-              data: d as any,
+              data: d.data || d,
             }));
             localDrafts = refreshedDr.map(d => {
               const s = (d.state || {}) as any;
@@ -858,9 +946,7 @@ export default function SavePostScreen() {
         message: item.title || 'Check out my post created with DigitalContent!',
         url: item.imageUri,
       });
-    } catch {
-      // Ignore share cancellation
-    }
+    } catch { }
   };
 
   const data = activeTab === 'saved' ? savedPosts : drafts;
@@ -980,14 +1066,11 @@ export default function SavePostScreen() {
               draftState?.posterImage ? 'photo' : '',
             ].filter(Boolean);
 
-            const hasValidRemoteUri =
-              Boolean(item.imageUri) &&
-              !failedImages[item.id] &&
-              !isLocalPhoneUri(item.imageUri);
+            const hasValidImageUri =
+              Boolean(item.imageUri) && !failedImages[item.id];
 
             const useCanvasPreview =
-              activeTab === 'drafts' ||
-              (hasCanvasLayers(item.data) && !hasValidRemoteUri);
+              activeTab === 'drafts' || !hasValidImageUri;
 
             return (
               <Pressable
@@ -1017,28 +1100,22 @@ export default function SavePostScreen() {
                       <DraftCanvasPreview
                         rawState={item.data}
                         fallbackUri={item.imageUri}
+                        allFrames={allFrames}
+                        business={activeBusiness}
+                        footerMeta={footerMeta}
                       />
                       {activeTab === 'drafts' && (
                         <View style={styles.draftCornerBadge}>
-                          <Icon
-                            name="create-outline"
-                            size={11}
-                            color="#FFFFFF"
-                          />
+                          <Icon name="create-outline" size={11} color="#FFFFFF" />
                         </View>
                       )}
                     </>
-                  ) : item.imageUri && !failedImages[item.id] ? (
+                  ) : (
                     <Image
-                      source={{ uri: item.imageUri }}
+                      source={{ uri: item.imageUri! }}
                       style={styles.thumb}
                       resizeMode="cover"
                       onError={() => markImageFailed(item.id)}
-                    />
-                  ) : (
-                    <DraftCanvasPreview
-                      rawState={item.data}
-                      fallbackUri={item.imageUri}
                     />
                   )}
                 </View>
@@ -1072,11 +1149,7 @@ export default function SavePostScreen() {
                       style={styles.iconBtn}
                       accessibilityLabel="Share post"
                     >
-                      <Icon
-                        name="share-social-outline"
-                        size={18}
-                        color="#7C3AED"
-                      />
+                      <Icon name="share-social-outline" size={18} color="#7C3AED" />
                     </Pressable>
                   )}
                   <Pressable
@@ -1140,9 +1213,7 @@ export default function SavePostScreen() {
             </View>
 
             <View style={styles.modalImageBox}>
-              {viewingPost?.imageUri &&
-                !failedImages[viewingPost.id] &&
-                !isLocalPhoneUri(viewingPost.imageUri) ? (
+              {viewingPost?.imageUri && !failedImages[viewingPost.id] ? (
                 <Image
                   source={{ uri: viewingPost.imageUri }}
                   style={styles.modalImage}
@@ -1155,15 +1226,11 @@ export default function SavePostScreen() {
                     rawState={viewingPost.data}
                     fallbackUri={viewingPost.imageUri}
                     size={modalCanvasSize}
+                    allFrames={allFrames}
+                    business={activeBusiness}
+                    footerMeta={footerMeta}
                   />
                 </View>
-              ) : viewingPost?.imageUri && !failedImages[viewingPost.id] ? (
-                <Image
-                  source={{ uri: viewingPost.imageUri }}
-                  style={styles.modalImage}
-                  resizeMode="contain"
-                  onError={() => markImageFailed(viewingPost.id)}
-                />
               ) : (
                 <View style={styles.modalPlaceholder}>
                   <Icon name="image-outline" size={48} color="#94A3B8" />
@@ -1178,20 +1245,14 @@ export default function SavePostScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   header: {
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
   },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    marginBottom: 12,
-  },
+  headerTitle: { fontSize: 20, fontWeight: '800', marginBottom: 12 },
   tabRow: {
     flexDirection: 'row',
     backgroundColor: '#F1F5F9',
@@ -1199,43 +1260,14 @@ const styles = StyleSheet.create({
     padding: 4,
     gap: 4,
   },
-  tabBtn: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  tabBtnActive: {
-    backgroundColor: '#7C3AED',
-  },
-  tabText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#475569',
-  },
-  tabTextActive: {
-    color: '#FFFFFF',
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  emptyTitle: {
-    marginTop: 12,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  emptySub: {
-    marginTop: 6,
-    fontSize: 13,
-    textAlign: 'center',
-  },
-  listContent: {
-    padding: 16,
-    gap: 10,
-  },
+  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+  tabBtnActive: { backgroundColor: '#7C3AED' },
+  tabText: { fontSize: 13, fontWeight: '700', color: '#475569' },
+  tabTextActive: { color: '#FFFFFF' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  emptyTitle: { marginTop: 12, fontSize: 16, fontWeight: '700' },
+  emptySub: { marginTop: 6, fontSize: 13, textAlign: 'center' },
+  listContent: { padding: 16, gap: 10 },
   rowCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1256,16 +1288,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   canvasThumb: {
-    width: '100%',
-    height: '100%',
     position: 'relative',
     overflow: 'hidden',
   },
-  canvasLayerItem: {
-    position: 'absolute',
-  },
+  canvasLayerItem: { position: 'absolute' },
   watermarkStrip: {
     position: 'absolute',
     left: 0,
@@ -1281,10 +1311,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'center',
   },
-  thumb: {
-    width: '100%',
-    height: '100%',
-  },
+  thumb: { width: '100%', height: '100%' },
   thumbPlaceholder: {
     width: '100%',
     height: '100%',
@@ -1303,33 +1330,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowMeta: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  canvasSummary: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#7C3AED',
-    marginTop: 2,
-  },
-  cardDate: {
-    fontSize: 12,
-    marginTop: 3,
-  },
-  rowActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconBtn: {
-    padding: 8,
-    borderRadius: 10,
-    backgroundColor: '#F5F3FF',
-  },
+  rowMeta: { flex: 1 },
+  cardTitle: { fontSize: 14, fontWeight: '700' },
+  canvasSummary: { fontSize: 11, fontWeight: '600', color: '#7C3AED', marginTop: 2 },
+  cardDate: { fontSize: 12, marginTop: 3 },
+  rowActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconBtn: { padding: 8, borderRadius: 10, backgroundColor: '#F5F3FF' },
   deleteBtn: {
     padding: 8,
     borderRadius: 10,
@@ -1344,12 +1350,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
-  modalCard: {
-    width: '100%',
-    borderRadius: 18,
-    padding: 16,
-    overflow: 'hidden',
-  },
+  modalCard: { width: '100%', borderRadius: 18, padding: 16, overflow: 'hidden' },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1357,17 +1358,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     gap: 10,
   },
-  modalTitleWrap: {
-    flex: 1,
-  },
-  modalTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  modalDate: {
-    fontSize: 12,
-    marginTop: 2,
-  },
+  modalTitleWrap: { flex: 1 },
+  modalTitle: { fontSize: 16, fontWeight: '800' },
+  modalDate: { fontSize: 12, marginTop: 2 },
   modalCloseIconBtn: {
     width: 34,
     height: 34,
@@ -1385,14 +1378,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalImage: {
-    width: '100%',
-    height: '100%',
-  },
-  modalCanvasWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  modalImage: { width: '100%', height: '100%' },
+  modalCanvasWrap: { alignItems: 'center', justifyContent: 'center' },
   modalPlaceholder: {
     flex: 1,
     width: '100%',

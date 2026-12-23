@@ -52,11 +52,15 @@ import FramesScreen, {
   ArtisticFrameCanvas,
   BUSINESS_FRAMES,
   FrameThumbnail,
+  getDefaultFrameSlots,
   resolveSavedFrames,
   SAVED_FOOTER_META_KEY,
   type BusinessFrame,
   type EditableFrameField,
   type FooterMeta,
+  type FrameFieldKey,
+  type FrameFieldSlot,
+  type FrameLayoutOverrides,
 } from '../Profile/FramesScreen';
 import { exportEditedVideo } from '../api/templates';
 import { downloadRemoteMediaToCache } from '../utils/remoteMedia';
@@ -185,6 +189,8 @@ export type PostFrameInstance = {
   background: string;
   backgroundId: string | null;
   frameId: string | null;
+  frameData?: BusinessFrame | null;
+  frameLayoutOverrides?: FrameLayoutOverrides;
   stickers: CanvasSticker[];
   logoConfig?: CanvasLogoConfig;
   watermarkConfig?: WatermarkConfig;
@@ -205,6 +211,8 @@ export type DraftState = {
   background: string;
   backgroundId?: string | null;
   frameId: string | null;
+  frameData?: BusinessFrame | null;
+  frameLayoutOverrides?: FrameLayoutOverrides;
   template: Record<string, any> | null;
   svgTemplateId?: string | null;
   svgPrimaryColor?: string | null;
@@ -235,6 +243,7 @@ export type Download = {
   title: string;
   createdAt: number;
   uri: string;
+  data?: DraftState;
 };
 
 export const makeId = () =>
@@ -486,12 +495,22 @@ const DELETE_COLOR = '#DC2626';
 const DEFAULT_CANVAS_ASPECT = 0.8;
 const MIN_CROP_SIZE = 0.08;
 const FRAME_FOOTER_HEIGHT_RATIO = 0.13;
-const FRAME_FIELD_LABELS: Record<EditableFrameField, string> = {
-  brandTitle: 'Business Title',
-  phone: 'Phone Number',
+
+const FRAME_FIELD_LABELS: Record<FrameFieldKey, string> = {
+  logo: 'Logo',
+  brandTitle: 'Brand Name',
+  phone: 'Phone',
   email: 'Email',
   address: 'Address',
 };
+
+const FRAME_ALL_FIELDS: FrameFieldKey[] = [
+  'logo',
+  'brandTitle',
+  'phone',
+  'email',
+  'address',
+];
 
 const getBusinessAddressText = (business?: Business | null): string => {
   const raw: any = business ?? {};
@@ -516,9 +535,7 @@ const getBusinessAddressText = (business?: Business | null): string => {
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
 
-const templateTexts = (): CanvasText[] => {
-  return [];
-};
+const templateTexts = (): CanvasText[] => [];
 
 const toFileUri = (uri: string) =>
   uri.startsWith('file://') ? uri : `file://${uri}`;
@@ -597,6 +614,110 @@ const canvasStyles = StyleSheet.create({
     opacity: 0,
   },
 });
+
+function DraggableFrameSlot({
+  fieldKey,
+  slot,
+  canvasWidth,
+  canvasHeight,
+  isSelected,
+  onSelect,
+  onDragStart,
+  onMove,
+}: {
+  fieldKey: FrameFieldKey;
+  slot: FrameFieldSlot;
+  canvasWidth: number;
+  canvasHeight: number;
+  isSelected: boolean;
+  onSelect: (field: FrameFieldKey) => void;
+  onDragStart: () => void;
+  onMove: (field: FrameFieldKey, x: number, y: number) => void;
+}) {
+  const startPosRef = useRef({ x: slot.x, y: slot.y });
+  const latestRef = useRef({
+    fieldKey,
+    slot,
+    canvasWidth,
+    canvasHeight,
+    onSelect,
+    onDragStart,
+    onMove,
+  });
+  latestRef.current = {
+    fieldKey,
+    slot,
+    canvasWidth,
+    canvasHeight,
+    onSelect,
+    onDragStart,
+    onMove,
+  };
+  const draggedRef = useRef(false);
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: (_, gs) =>
+          Math.abs(gs.dx) > 2 || Math.abs(gs.dy) > 2,
+        onPanResponderGrant: () => {
+          const cur = latestRef.current;
+          draggedRef.current = false;
+          startPosRef.current = { x: cur.slot.x, y: cur.slot.y };
+          cur.onSelect(cur.fieldKey);
+        },
+        onPanResponderMove: (_, gs) => {
+          const cur = latestRef.current;
+          if (
+            !draggedRef.current &&
+            (Math.abs(gs.dx) > 2 || Math.abs(gs.dy) > 2)
+          ) {
+            draggedRef.current = true;
+            cur.onDragStart();
+          }
+          const dxPct =
+            cur.canvasWidth > 0 ? (gs.dx / cur.canvasWidth) * 100 : 0;
+          const dyPct =
+            cur.canvasHeight > 0 ? (gs.dy / cur.canvasHeight) * 100 : 0;
+          const nextX = clamp(
+            Math.round((startPosRef.current.x + dxPct) * 10) / 10,
+            -5,
+            95,
+          );
+          const nextY = clamp(
+            Math.round((startPosRef.current.y + dyPct) * 10) / 10,
+            -5,
+            96,
+          );
+          cur.onMove(cur.fieldKey, nextX, nextY);
+        },
+      }),
+    [],
+  );
+
+  if (slot.hidden) return null;
+
+  return (
+    <View
+      {...pan.panHandlers}
+      style={{
+        position: 'absolute',
+        left: `${slot.x}%`,
+        top: `${slot.y}%`,
+        width: `${Math.max(slot.w, 12)}%`,
+        height: `${Math.max(slot.h, 6)}%`,
+        borderWidth: isSelected ? 1.5 : 0.8,
+        borderStyle: 'dashed',
+        borderColor: isSelected ? PURPLE_COLOR : 'rgba(124, 58, 237, 0.35)',
+        backgroundColor: isSelected
+          ? 'rgba(124, 58, 237, 0.14)'
+          : 'rgba(124, 58, 237, 0.03)',
+        borderRadius: 4,
+      }}
+    />
+  );
+}
 
 type DraggableTextProps = {
   item: CanvasText;
@@ -1093,11 +1214,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderColor: c.border,
       backgroundColor: c.iconBg,
     },
-    headerActionText: {
-      fontSize: 11,
-      fontWeight: '700',
-      color: c.text,
-    },
+    headerActionText: { fontSize: 11, fontWeight: '700', color: c.text },
     topButton: {
       minHeight: 36,
       paddingHorizontal: 11,
@@ -1122,11 +1239,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderBottomColor: c.border,
       gap: 8,
     },
-    quickBarLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-    },
+    quickBarLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     miniBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1138,21 +1251,10 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderColor: c.border,
       backgroundColor: c.screen,
     },
-    miniBtnActive: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
-    miniBtnDisabled: {
-      opacity: 0.4,
-    },
-    miniBtnText: {
-      fontSize: 10,
-      fontWeight: '700',
-      color: c.text,
-    },
-    miniBtnTextActive: {
-      color: '#FFFFFF',
-    },
+    miniBtnActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
+    miniBtnDisabled: { opacity: 0.4 },
+    miniBtnText: { fontSize: 10, fontWeight: '700', color: c.text },
+    miniBtnTextActive: { color: '#FFFFFF' },
 
     pinnedCanvasArea: {
       backgroundColor: c.iconBg,
@@ -1185,6 +1287,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderWidth: 1,
       borderColor: c.border,
       padding: 13,
+      paddingBottom: 24,
       gap: 11,
     },
     controlHeader: {
@@ -1195,12 +1298,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderBottomWidth: 1,
       borderBottomColor: c.border,
     },
-    panelTitle: {
-      color: c.text,
-      fontSize: 14,
-      fontWeight: '900',
-      flex: 1,
-    },
+    panelTitle: { color: c.text, fontSize: 14, fontWeight: '900', flex: 1 },
     sectionLabel: {
       color: c.subText,
       fontSize: 10,
@@ -1209,12 +1307,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       letterSpacing: 0.6,
     },
     smallText: { color: c.subText, fontSize: 11, lineHeight: 17 },
-    chipRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      flexWrap: 'wrap',
-    },
+    chipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
     chip: {
       borderWidth: 1,
       borderColor: c.border,
@@ -1227,21 +1320,10 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       justifyContent: 'center',
       gap: 5,
     },
-    chipActive: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
+    chipActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
     chipText: { color: c.text, fontSize: 11, fontWeight: '700' },
     chipTextActive: { color: '#FFFFFF' },
 
-    frameInlineEditor: {
-      backgroundColor: c.screen,
-      borderRadius: 14,
-      borderWidth: 1.5,
-      borderColor: PURPLE_COLOR,
-      padding: 12,
-      gap: 8,
-    },
     frameInlineInput: {
       backgroundColor: c.iconBg,
       borderRadius: 10,
@@ -1254,12 +1336,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       color: c.text,
     },
 
-    formatRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      flexWrap: 'wrap',
-    },
+    formatRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
     formatIconBtn: {
       minWidth: 38,
       height: 34,
@@ -1271,18 +1348,9 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    formatIconBtnActive: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
-    formatIconLabel: {
-      fontSize: 14,
-      fontWeight: '800',
-      color: c.text,
-    },
-    formatIconLabelActive: {
-      color: '#FFFFFF',
-    },
+    formatIconBtnActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
+    formatIconLabel: { fontSize: 14, fontWeight: '800', color: c.text },
+    formatIconLabelActive: { color: '#FFFFFF' },
     stepperBox: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1292,12 +1360,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderRadius: 10,
       overflow: 'hidden',
     },
-    stepperBtn: {
-      paddingHorizontal: 10,
-      height: 32,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    stepperBtn: { paddingHorizontal: 10, height: 32, alignItems: 'center', justifyContent: 'center' },
     stepperValue: {
       paddingHorizontal: 7,
       fontSize: 11,
@@ -1306,11 +1369,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       minWidth: 40,
       textAlign: 'center',
     },
-    colorPaletteGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-    },
+    colorPaletteGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     colorSwatch: {
       width: 28,
       height: 28,
@@ -1335,13 +1394,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       gap: 5,
     },
-    bgSwatchDot: {
-      width: 13,
-      height: 13,
-      borderRadius: 7,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
+    bgSwatchDot: { width: 13, height: 13, borderRadius: 7, borderWidth: 1, borderColor: c.border },
     fontPresetCard: {
       paddingHorizontal: 12,
       paddingVertical: 7,
@@ -1352,10 +1405,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    fontPresetCardActive: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
+    fontPresetCardActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
 
     toolbar: {
       paddingTop: 8,
@@ -1370,11 +1420,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       shadowRadius: 8,
       elevation: 8,
     },
-    toolbarScroll: {
-      gap: 6,
-      alignItems: 'center',
-      paddingHorizontal: 2,
-    },
+    toolbarScroll: { gap: 6, alignItems: 'center', paddingHorizontal: 2 },
     tool: {
       width: 62,
       minHeight: 56,
@@ -1386,28 +1432,19 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderColor: c.border,
     },
     toolActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
-    toolLabel: {
-      color: c.text,
-      fontSize: 10,
-      fontWeight: '800',
-      textAlign: 'center',
-    },
+    toolLabel: { color: c.text, fontSize: 10, fontWeight: '800', textAlign: 'center' },
     toolLabelActive: { color: '#FFFFFF' },
 
     frameToolbarContainer: {
       backgroundColor: c.iconBg,
       borderRadius: 16,
       padding: 12,
+      paddingBottom: 24,
       gap: 10,
       borderWidth: 1,
       borderColor: c.border,
     },
-    frameToolbarRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      flexWrap: 'wrap',
-    },
+    frameToolbarRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
     frameActionBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1419,18 +1456,9 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderColor: c.border,
       backgroundColor: c.screen,
     },
-    frameActionBtnActive: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
-    frameActionText: {
-      fontSize: 9,
-      fontWeight: '700',
-      color: c.text,
-    },
-    frameActionTextActive: {
-      color: '#FFFFFF',
-    },
+    frameActionBtnActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
+    frameActionText: { fontSize: 9, fontWeight: '700', color: c.text },
+    frameActionTextActive: { color: '#FFFFFF' },
     addMoreFramesBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1440,20 +1468,9 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderRadius: 8,
       backgroundColor: PURPLE_COLOR,
     },
-    addMoreFramesText: {
-      fontSize: 9,
-      fontWeight: '700',
-      color: '#FFFFFF',
-    },
-    frameThumbScroll: {
-      gap: 10,
-      paddingVertical: 2,
-    },
-    frameThumbWrap: {
-      width: 68,
-      alignItems: 'center',
-      gap: 4,
-    },
+    addMoreFramesText: { fontSize: 9, fontWeight: '700', color: '#FFFFFF' },
+    frameThumbScroll: { gap: 10, paddingVertical: 2 },
+    frameThumbWrap: { width: 68, alignItems: 'center', gap: 4 },
     frameThumbItem: {
       width: 68,
       height: 68,
@@ -1464,17 +1481,8 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       position: 'relative',
       backgroundColor: '#FFFFFF',
     },
-    frameThumbActive: {
-      borderWidth: 2.5,
-      borderColor: PURPLE_COLOR,
-    },
-    frameThumbName: {
-      fontSize: 9,
-      fontWeight: '700',
-      color: c.text,
-      textAlign: 'center',
-      width: '100%',
-    },
+    frameThumbActive: { borderWidth: 2.5, borderColor: PURPLE_COLOR },
+    frameThumbName: { fontSize: 9, fontWeight: '700', color: c.text, textAlign: 'center', width: '100%' },
     frameThumbPlaceholder: {
       flex: 1,
       backgroundColor: c.screen,
@@ -1482,12 +1490,16 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       justifyContent: 'center',
       borderRadius: 8,
     },
-
-    sheetBackdrop: {
-      flex: 1,
-      backgroundColor: 'rgba(15, 23, 42, 0.28)',
-      justifyContent: 'flex-end',
+    frameEditorBox: {
+      backgroundColor: c.screen,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: c.border,
+      padding: 10,
+      gap: 10,
     },
+
+    sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.28)', justifyContent: 'flex-end' },
     sheetBox: {
       backgroundColor: '#FFFFFF',
       borderTopLeftRadius: 24,
@@ -1521,16 +1533,8 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderBottomColor: '#EDE9FE',
       marginBottom: 12,
     },
-    sheetTitleRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-    },
-    sheetTitle: {
-      fontSize: 16,
-      fontWeight: '900',
-      color: '#1F1B2E',
-    },
+    sheetTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    sheetTitle: { fontSize: 16, fontWeight: '900', color: '#1F1B2E' },
     sheetCloseBtn: {
       width: 32,
       height: 32,
@@ -1548,11 +1552,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       paddingVertical: 2,
       borderRadius: 10,
     },
-    layerCountText: {
-      fontSize: 11,
-      fontWeight: '800',
-      color: PURPLE_COLOR,
-    },
+    layerCountText: { fontSize: 11, fontWeight: '800', color: PURPLE_COLOR },
     layerCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1579,30 +1579,11 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    layerIconWrapSelected: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
-    layerInfo: {
-      flex: 1,
-      gap: 2,
-    },
-    layerItemTitle: {
-      fontSize: 13,
-      fontWeight: '800',
-      color: '#1F2937',
-    },
-    layerItemSub: {
-      fontSize: 10,
-      fontWeight: '600',
-      color: '#6B7280',
-      textTransform: 'capitalize',
-    },
-    layerActions: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 5,
-    },
+    layerIconWrapSelected: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
+    layerInfo: { flex: 1, gap: 2 },
+    layerItemTitle: { fontSize: 13, fontWeight: '800', color: '#1F2937' },
+    layerItemSub: { fontSize: 10, fontWeight: '600', color: '#6B7280', textTransform: 'capitalize' },
+    layerActions: { flexDirection: 'row', alignItems: 'center', gap: 5 },
     layerActionIconBtn: {
       width: 30,
       height: 30,
@@ -1625,11 +1606,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       paddingHorizontal: 14,
       paddingVertical: 10,
     },
-    wmToggleLabel: {
-      fontSize: 13,
-      fontWeight: '800',
-      color: '#1F2937',
-    },
+    wmToggleLabel: { fontSize: 13, fontWeight: '800', color: '#1F2937' },
     wmLightLabel: {
       fontSize: 11,
       fontWeight: '800',
@@ -1649,18 +1626,9 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       justifyContent: 'center',
       gap: 6,
     },
-    wmLightChipActive: {
-      backgroundColor: PURPLE_COLOR,
-      borderColor: PURPLE_COLOR,
-    },
-    wmLightChipText: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: '#1F2937',
-    },
-    wmLightChipTextActive: {
-      color: '#FFFFFF',
-    },
+    wmLightChipActive: { backgroundColor: PURPLE_COLOR, borderColor: PURPLE_COLOR },
+    wmLightChipText: { fontSize: 12, fontWeight: '700', color: '#1F2937' },
+    wmLightChipTextActive: { color: '#FFFFFF' },
     wmTextInput: {
       backgroundColor: '#F8FAFC',
       borderWidth: 1,
@@ -1680,17 +1648,9 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    wmDoneBtnText: {
-      color: '#FFFFFF',
-      fontSize: 14,
-      fontWeight: '800',
-    },
+    wmDoneBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: '#000000',
-      justifyContent: 'space-between',
-    },
+    modalOverlay: { flex: 1, backgroundColor: '#000000', justifyContent: 'space-between' },
     cropHeader: {
       paddingTop: top + 10,
       paddingHorizontal: 16,
@@ -1700,11 +1660,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       justifyContent: 'space-between',
       backgroundColor: '#111827',
     },
-    cropHeaderTitle: {
-      color: '#FFFFFF',
-      fontSize: 15,
-      fontWeight: '800',
-    },
+    cropHeaderTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
     cropContainer: {
       width: '100%',
       flex: 1,
@@ -1713,15 +1669,8 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       position: 'relative',
       overflow: 'hidden',
     },
-    cropImage: {
-      width: '100%',
-      height: '100%',
-    },
-    cropDimMask: {
-      position: 'absolute',
-      backgroundColor: 'rgba(0,0,0,0.65)',
-      zIndex: 5,
-    },
+    cropImage: { width: '100%', height: '100%' },
+    cropDimMask: { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.65)', zIndex: 5 },
     cropOverlay: {
       position: 'absolute',
       borderWidth: 1.5,
@@ -1729,92 +1678,18 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       backgroundColor: 'transparent',
       zIndex: 10,
     },
-    cropGridH1: {
-      position: 'absolute',
-      top: '33.33%',
-      left: 0,
-      right: 0,
-      height: 1,
-      backgroundColor: 'rgba(255,255,255,0.42)',
-    },
-    cropGridH2: {
-      position: 'absolute',
-      top: '66.66%',
-      left: 0,
-      right: 0,
-      height: 1,
-      backgroundColor: 'rgba(255,255,255,0.42)',
-    },
-    cropGridV1: {
-      position: 'absolute',
-      left: '33.33%',
-      top: 0,
-      bottom: 0,
-      width: 1,
-      backgroundColor: 'rgba(255,255,255,0.42)',
-    },
-    cropGridV2: {
-      position: 'absolute',
-      left: '66.66%',
-      top: 0,
-      bottom: 0,
-      width: 1,
-      backgroundColor: 'rgba(255,255,255,0.42)',
-    },
-    cropCornerTouch: {
-      position: 'absolute',
-      width: 44,
-      height: 44,
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 25,
-    },
-    cropEdgeTouch: {
-      position: 'absolute',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 20,
-    },
-    cropEdgePillH: {
-      width: 34,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: '#FFFFFF',
-    },
-    cropEdgePillV: {
-      width: 4,
-      height: 34,
-      borderRadius: 2,
-      backgroundColor: '#FFFFFF',
-    },
-    cropBracketTL: {
-      width: 20,
-      height: 20,
-      borderTopWidth: 4,
-      borderLeftWidth: 4,
-      borderColor: '#FFFFFF',
-    },
-    cropBracketTR: {
-      width: 20,
-      height: 20,
-      borderTopWidth: 4,
-      borderRightWidth: 4,
-      borderColor: '#FFFFFF',
-    },
-    cropBracketBL: {
-      width: 20,
-      height: 20,
-      borderBottomWidth: 4,
-      borderLeftWidth: 4,
-      borderColor: '#FFFFFF',
-    },
-    cropBracketBR: {
-      width: 20,
-      height: 20,
-      borderBottomWidth: 4,
-      borderRightWidth: 4,
-      borderColor: '#FFFFFF',
-    },
+    cropGridH1: { position: 'absolute', top: '33.33%', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.42)' },
+    cropGridH2: { position: 'absolute', top: '66.66%', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.42)' },
+    cropGridV1: { position: 'absolute', left: '33.33%', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.42)' },
+    cropGridV2: { position: 'absolute', left: '66.66%', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.42)' },
+    cropCornerTouch: { position: 'absolute', width: 44, height: 44, alignItems: 'center', justifyContent: 'center', zIndex: 25 },
+    cropEdgeTouch: { position: 'absolute', alignItems: 'center', justifyContent: 'center', zIndex: 20 },
+    cropEdgePillH: { width: 34, height: 4, borderRadius: 2, backgroundColor: '#FFFFFF' },
+    cropEdgePillV: { width: 4, height: 34, borderRadius: 2, backgroundColor: '#FFFFFF' },
+    cropBracketTL: { width: 20, height: 20, borderTopWidth: 4, borderLeftWidth: 4, borderColor: '#FFFFFF' },
+    cropBracketTR: { width: 20, height: 20, borderTopWidth: 4, borderRightWidth: 4, borderColor: '#FFFFFF' },
+    cropBracketBL: { width: 20, height: 20, borderBottomWidth: 4, borderLeftWidth: 4, borderColor: '#FFFFFF' },
+    cropBracketBR: { width: 20, height: 20, borderBottomWidth: 4, borderRightWidth: 4, borderColor: '#FFFFFF' },
     cropBottomBar: {
       paddingHorizontal: 16,
       paddingTop: 10,
@@ -1822,12 +1697,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       backgroundColor: '#111827',
       gap: 12,
     },
-    cropPresetRow: {
-      flexDirection: 'row',
-      justifyContent: 'center',
-      gap: 8,
-      flexWrap: 'wrap',
-    },
+    cropPresetRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap' },
     cropPresetChip: {
       paddingHorizontal: 12,
       paddingVertical: 6,
@@ -1836,16 +1706,8 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       borderWidth: 1,
       borderColor: '#374151',
     },
-    cropPresetText: {
-      color: '#FFFFFF',
-      fontSize: 11,
-      fontWeight: '700',
-    },
-    cropActions: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      gap: 12,
-    },
+    cropPresetText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+    cropActions: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     cropBtn: {
       flex: 1,
       paddingVertical: 13,
@@ -1854,11 +1716,7 @@ function makeStyles(c: ThemeColors, top: number, bottom: number) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    cropBtnText: {
-      color: '#FFFFFF',
-      fontSize: 14,
-      fontWeight: '800',
-    },
+    cropBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   });
 }
 
@@ -1882,13 +1740,8 @@ export default function CreateScreen({
 
   const [showCropModal, setShowCropModal] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
-  const [imageSize, setImageSize] = useState<{ w: number; h: number } | null>(
-    null,
-  );
-  const [cropStageSize, setCropStageSize] = useState({
-    w: width,
-    h: height * 0.65,
-  });
+  const [imageSize, setImageSize] = useState<{ w: number; h: number } | null>(null);
+  const [cropStageSize, setCropStageSize] = useState({ w: width, h: height * 0.65 });
 
   const styles = useMemo(
     () => makeStyles(colors, insets.top, insets.bottom),
@@ -1904,14 +1757,10 @@ export default function CreateScreen({
 
   const [draftId, setDraftId] = useState(() => initialDraft?.id ?? makeId());
 
-  const [currentTemplate, setCurrentTemplate] = useState<Template | undefined>(
-    () =>
-      restored
-        ? ((restored.template ?? undefined) as Template | undefined)
-        : template,
+  const [currentTemplate, setCurrentTemplate] = useState<Template | undefined>(() =>
+    restored ? ((restored.template ?? undefined) as Template | undefined) : template,
   );
 
-  // SVG Template State
   const initialSvgId =
     restored?.svgTemplateId ?? (template as any)?.svgTemplateId ?? null;
   const initialSvgDef = getSvgTemplateById(initialSvgId);
@@ -1923,9 +1772,7 @@ export default function CreateScreen({
   const [svgAccentColor, setSvgAccentColor] = useState<string | null>(
     restored?.svgAccentColor ?? initialSvgDef?.accentColor ?? null,
   );
-  const [templateFilterCat, setTemplateFilterCat] = useState<
-    'all' | SvgCategoryKey
-  >(() => {
+  const [templateFilterCat, setTemplateFilterCat] = useState<'all' | SvgCategoryKey>(() => {
     if (type === 'logo') return 'logo';
     if (type === 'card') return 'business_card';
     return 'all';
@@ -1936,10 +1783,18 @@ export default function CreateScreen({
     [svgTemplateId],
   );
 
-  // Frame & Footer Meta State (synced with FramesScreen.tsx)
+  // Frame & Layout Overrides State
   const [frame, setFrame] = useState<BusinessFrame | null>(
-    () => BUSINESS_FRAMES.find(f => f.id === restored?.frameId) ?? null,
+    () =>
+      restored?.frameData ??
+      BUSINESS_FRAMES.find(f => f.id === restored?.frameId) ??
+      null,
   );
+  const [frameLayoutOverrides, setFrameLayoutOverrides] = useState<FrameLayoutOverrides>(
+    () => restored?.frameLayoutOverrides ?? {},
+  );
+  const [selectedFrameField, setSelectedFrameField] = useState<FrameFieldKey | null>('logo');
+
   const [savedFrames, setSavedFrames] = useState<BusinessFrame[]>([]);
   const [business, setBusiness] = useState<Business | null>(null);
   const [frameRefreshKey, setFrameRefreshKey] = useState(0);
@@ -1951,8 +1806,6 @@ export default function CreateScreen({
     brandTitle: '',
   });
   const [hasCustomFooterMeta, setHasCustomFooterMeta] = useState(false);
-  const [editingFrameField, setEditingFrameField] =
-    useState<EditableFrameField | null>(null);
 
   const [watermarkOn] = useState<boolean>(restored?.watermarkOn ?? false);
   const [customLogoUri, setCustomLogoUri] = useState<string | null>(
@@ -1965,25 +1818,18 @@ export default function CreateScreen({
   const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
   const [isSubscribedUser, setIsSubscribedUser] = useState(false);
 
-  const [watermarkConfig, setWatermarkConfig] = useState<WatermarkConfig>(
-    () => ({
-      enabled:
-        restored?.watermarkConfig?.enabled ?? restored?.watermarkOn ?? false,
-      type:
-        restored?.watermarkConfig?.type ??
-        (restored?.watermarkUri ? 'image' : 'text'),
-      text: restored?.watermarkConfig?.text ?? '',
-      fontSize: restored?.watermarkConfig?.fontSize ?? 18,
-      color: restored?.watermarkConfig?.color ?? '#6B7280',
-      opacity: restored?.watermarkConfig?.opacity ?? 0.28,
-      position:
-        (restored?.watermarkConfig?.position as WatermarkPosition) ?? 'center',
-      rotation: restored?.watermarkConfig?.rotation ?? -38,
-      isTiled: restored?.watermarkConfig?.isTiled ?? true,
-      imageUri:
-        restored?.watermarkConfig?.imageUri ?? restored?.watermarkUri ?? null,
-    }),
-  );
+  const [watermarkConfig, setWatermarkConfig] = useState<WatermarkConfig>(() => ({
+    enabled: restored?.watermarkConfig?.enabled ?? restored?.watermarkOn ?? false,
+    type: restored?.watermarkConfig?.type ?? (restored?.watermarkUri ? 'image' : 'text'),
+    text: restored?.watermarkConfig?.text ?? '',
+    fontSize: restored?.watermarkConfig?.fontSize ?? 18,
+    color: restored?.watermarkConfig?.color ?? '#6B7280',
+    opacity: restored?.watermarkConfig?.opacity ?? 0.28,
+    position: (restored?.watermarkConfig?.position as WatermarkPosition) ?? 'center',
+    rotation: restored?.watermarkConfig?.rotation ?? -38,
+    isTiled: restored?.watermarkConfig?.isTiled ?? true,
+    imageUri: restored?.watermarkConfig?.imageUri ?? restored?.watermarkUri ?? null,
+  }));
 
   const [audioTrack, setAudioTrack] = useState<AudioTrack | null>(
     restored?.audioTrack ?? null,
@@ -2008,9 +1854,7 @@ export default function CreateScreen({
 
   const manualAspectRef = useRef<boolean>(Boolean(restored?.canvasAspect));
   const [canvasAspect, setCanvasAspect] = useState<number>(
-    restored?.canvasAspect ??
-    initialSvgDef?.aspectRatio ??
-    DEFAULT_CANVAS_ASPECT,
+    restored?.canvasAspect ?? initialSvgDef?.aspectRatio ?? DEFAULT_CANVAS_ASPECT,
   );
   const [photoFilter, setPhotoFilter] = useState<PhotoFilterId>(
     restored?.photoFilter ?? 'none',
@@ -2019,25 +1863,87 @@ export default function CreateScreen({
     restored?.photoOpacity ?? 1,
   );
   const [photoFit, setPhotoFit] = useState<'cover' | 'contain'>('cover');
-  const [templateScale, setTemplateScale] = useState<number>(1);
+  const [templateScale, setTemplateScale] = useState<number>(
+    typeof (restored as any)?.templateScale === 'number'
+      ? (restored as any).templateScale
+      : 1,
+  );
+  const [templateOffset, setTemplateOffset] = useState<{ x: number; y: number }>(
+    (restored as any)?.templateOffset ?? { x: 0, y: 0 },
+  );
+  const templateGestureRef = useRef({
+    startScale: 1,
+    startDist: 0,
+    startX: 0,
+    startY: 0,
+  });
+  const templatePanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: evt => evt.nativeEvent.touches.length >= 2,
+        onMoveShouldSetPanResponder: (evt, gs) =>
+          evt.nativeEvent.touches.length >= 2 ||
+          Math.abs(gs.dx) > 6 ||
+          Math.abs(gs.dy) > 6,
+        onPanResponderGrant: evt => {
+          const touches = evt.nativeEvent.touches;
+          templateGestureRef.current.startScale = templateScale;
+          templateGestureRef.current.startX = templateOffset.x;
+          templateGestureRef.current.startY = templateOffset.y;
+          if (touches.length >= 2) {
+            const dx = touches[0].pageX - touches[1].pageX;
+            const dy = touches[0].pageY - touches[1].pageY;
+            templateGestureRef.current.startDist = Math.hypot(dx, dy) || 1;
+          } else {
+            templateGestureRef.current.startDist = 0;
+          }
+        },
+        onPanResponderMove: (evt, gs) => {
+          const touches = evt.nativeEvent.touches;
+          if (touches.length >= 2) {
+            const dx = touches[0].pageX - touches[1].pageX;
+            const dy = touches[0].pageY - touches[1].pageY;
+            const dist = Math.hypot(dx, dy);
+            if (!templateGestureRef.current.startDist) {
+              templateGestureRef.current.startDist = dist || 1;
+              templateGestureRef.current.startScale = templateScale;
+            }
+            const nextScale = Math.max(
+              0.4,
+              Math.min(
+                3,
+                templateGestureRef.current.startScale *
+                (dist / templateGestureRef.current.startDist),
+              ),
+            );
+            setTemplateScale(nextScale);
+          } else if (touches.length === 1) {
+            setTemplateOffset({
+              x: templateGestureRef.current.startX + gs.dx,
+              y: templateGestureRef.current.startY + gs.dy,
+            });
+          }
+        },
+      }),
+    [templateScale, templateOffset.x, templateOffset.y],
+  );
 
   const [framesList, setFramesList] = useState<PostFrameInstance[]>([
     {
       id: makeId(),
       name: 'Frame 1',
-      texts: (restored?.texts ?? templateTexts()).filter(
-        t => !t.id.startsWith('frame-'),
-      ),
+      texts: (restored?.texts ?? templateTexts()).filter(t => !t.id.startsWith('frame-')),
       posterImage: restored?.posterImage ?? null,
       background: restored?.background ?? DEFAULT_BACKGROUND,
       backgroundId: restored?.backgroundId ?? null,
       frameId: restored?.frameId ?? null,
+      frameData: restored?.frameData ?? null,
+      frameLayoutOverrides: restored?.frameLayoutOverrides ?? {},
       stickers: restored?.stickers ?? [],
       logoConfig: restored?.logoConfig,
     },
   ]);
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
-
   const [allDrafts, setAllDrafts] = useState<Draft[]>([]);
 
   const initialTool: ToolKey =
@@ -2052,9 +1958,7 @@ export default function CreateScreen({
   const [activeTool, setActiveTool] = useState<ToolKey>(initialTool);
 
   const [texts, setTexts] = useState<CanvasText[]>(() =>
-    (restored?.texts ?? templateTexts()).filter(
-      t => !t.id.startsWith('frame-'),
-    ),
+    (restored?.texts ?? templateTexts()).filter(t => !t.id.startsWith('frame-')),
   );
 
   const [activeTextId, setActiveTextId] = useState<string | null>(null);
@@ -2072,14 +1976,11 @@ export default function CreateScreen({
   const [backgroundId, setBackgroundId] = useState<string | null>(
     restored?.backgroundId ?? null,
   );
-  const [backgroundCustomSource, setBackgroundCustomSource] = useState<any>(
-    null,
-  );
+  const [backgroundCustomSource, setBackgroundCustomSource] = useState<any>(null);
   const backgroundImage =
     backgroundCustomSource ?? getBackgroundById(backgroundId)?.source ?? null;
 
   const glassOn = backgroundImage != null;
-
   const [, setDraftSaved] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
 
@@ -2089,6 +1990,7 @@ export default function CreateScreen({
     background: string;
     backgroundId: string | null;
     frame: BusinessFrame | null;
+    frameLayoutOverrides: FrameLayoutOverrides;
     posterImage: string | null;
     photoFilter: PhotoFilterId;
     logoConfig: CanvasLogoConfig;
@@ -2098,10 +2000,7 @@ export default function CreateScreen({
   };
   const [undoStack, setUndoStack] = useState<HistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<HistorySnapshot[]>([]);
-  const lastHistoryMetaRef = useRef<{ key: string; time: number }>({
-    key: '',
-    time: 0,
-  });
+  const lastHistoryMetaRef = useRef<{ key: string; time: number }>({ key: '', time: 0 });
 
   const liveSnapshotRef = useRef<HistorySnapshot>({
     texts,
@@ -2109,6 +2008,7 @@ export default function CreateScreen({
     background,
     backgroundId,
     frame,
+    frameLayoutOverrides,
     posterImage,
     photoFilter,
     logoConfig,
@@ -2123,6 +2023,7 @@ export default function CreateScreen({
     background,
     backgroundId,
     frame,
+    frameLayoutOverrides,
     posterImage,
     photoFilter,
     logoConfig,
@@ -2137,6 +2038,7 @@ export default function CreateScreen({
     background: snap.background,
     backgroundId: snap.backgroundId,
     frame: snap.frame ? JSON.parse(JSON.stringify(snap.frame)) : null,
+    frameLayoutOverrides: JSON.parse(JSON.stringify(snap.frameLayoutOverrides || {})),
     posterImage: snap.posterImage,
     photoFilter: snap.photoFilter,
     logoConfig: JSON.parse(JSON.stringify(snap.logoConfig)),
@@ -2167,6 +2069,7 @@ export default function CreateScreen({
     setBackground(snap.background);
     setBackgroundId(snap.backgroundId);
     setFrame(snap.frame);
+    setFrameLayoutOverrides(snap.frameLayoutOverrides || {});
     setPosterImage(snap.posterImage);
     setPhotoFilter(snap.photoFilter);
     setLogoConfig(snap.logoConfig);
@@ -2197,24 +2100,16 @@ export default function CreateScreen({
     () => texts.filter(t => !t.id.startsWith('frame-')),
     [texts],
   );
-  const activeUserText =
-    userTexts.find(item => item.id === activeTextId) ?? null;
-  const activeSticker =
-    stickers.find(item => item.id === activeStickerId) ?? null;
+  const activeUserText = userTexts.find(item => item.id === activeTextId) ?? null;
+  const activeSticker = stickers.find(item => item.id === activeStickerId) ?? null;
 
-  const [cropRect, setCropRect] = useState({
-    x: 0.08,
-    y: 0.08,
-    width: 0.84,
-    height: 0.84,
-  });
-
+  const [cropRect, setCropRect] = useState({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 });
   const isDarkCanvas = background === DARK_BACKGROUND;
 
   const businessLogo = business?.logo ? toImageSource(business.logo) : null;
   const logoUri = customLogoUri ? toImageSource(customLogoUri) : businessLogo;
 
-  // Resolved Frame Meta (matching FramesScreen.tsx & ArtisticFrameCanvas.tsx)
+  // Resolved Frame Meta
   const resolvedFrameTitle =
     (hasCustomFooterMeta && frameFooterMeta.brandTitle.trim()) ||
     business?.businessName?.trim() ||
@@ -2232,6 +2127,99 @@ export default function CreateScreen({
     getBusinessAddressText(business) ||
     'KBC Valsad';
 
+  const mergedFrameSlots = useMemo<Record<FrameFieldKey, FrameFieldSlot> | null>(() => {
+    if (!frame) return null;
+    const base = getDefaultFrameSlots(frame);
+    return {
+      logo: { ...base.logo, ...frameLayoutOverrides.logo },
+      brandTitle: { ...base.brandTitle, ...frameLayoutOverrides.brandTitle },
+      phone: { ...base.phone, ...frameLayoutOverrides.phone },
+      email: { ...base.email, ...frameLayoutOverrides.email },
+      address: { ...base.address, ...frameLayoutOverrides.address },
+    };
+  }, [frame, frameLayoutOverrides]);
+
+  const updateFrameSlot = useCallback(
+    (field: FrameFieldKey, patch: Partial<FrameFieldSlot>, recordHistory = true) => {
+      if (recordHistory) pushHistory(`frame-${field}`);
+      setFrameLayoutOverrides(prev => ({
+        ...prev,
+        [field]: { ...(prev[field] ?? {}), ...patch },
+      }));
+    },
+    [pushHistory],
+  );
+
+  const moveFrameFieldPreset = (
+    field: FrameFieldKey,
+    preset:
+      | 'top-left'
+      | 'top-center'
+      | 'top-right'
+      | 'bottom-left'
+      | 'bottom-center'
+      | 'bottom-right',
+  ) => {
+    if (!mergedFrameSlots) return;
+    const cur = mergedFrameSlots[field];
+    const w = cur.w;
+    let x = cur.x;
+    let y = cur.y;
+    let align = cur.align;
+
+    if (preset.includes('top')) {
+      y = field === 'logo' ? 2 : 5;
+    } else {
+      y = field === 'logo' ? 79 : 91;
+    }
+
+    if (preset.includes('left')) {
+      x = 3;
+      if (field !== 'logo') align = 'start';
+    } else if (preset.includes('center')) {
+      x = Math.round((100 - w) / 2);
+      if (field !== 'logo') align = 'middle';
+    } else {
+      x = Math.max(2, 97 - w);
+      if (field !== 'logo') align = 'end';
+    }
+
+    updateFrameSlot(field, { x, y, align, hidden: false });
+  };
+
+  const swapFrameFieldPlaces = (a: FrameFieldKey, b: FrameFieldKey) => {
+    if (!mergedFrameSlots || a === b) return;
+    pushHistory();
+    const slotA = mergedFrameSlots[a];
+    const slotB = mergedFrameSlots[b];
+
+    setFrameLayoutOverrides(prev => ({
+      ...prev,
+      [a]: {
+        ...(prev[a] ?? {}),
+        x: slotB.x,
+        y: slotB.y,
+        w: slotB.w,
+        h: slotB.h,
+        align: a === 'logo' ? slotA.align : slotB.align,
+        color: a === 'logo' ? slotA.color : slotB.color,
+        fontSize: a === 'logo' ? slotA.fontSize : slotB.fontSize,
+        hidden: false,
+      },
+      [b]: {
+        ...(prev[b] ?? {}),
+        x: slotA.x,
+        y: slotA.y,
+        w: slotA.w,
+        h: slotA.h,
+        align: b === 'logo' ? slotB.align : slotA.align,
+        color: b === 'logo' ? slotB.color : slotA.color,
+        fontSize: b === 'logo' ? slotB.fontSize : slotA.fontSize,
+        hidden: false,
+      },
+    }));
+  };
+
   const loadFrameFooterMeta = useCallback(async () => {
     try {
       const storedMeta = await AsyncStorage.getItem(
@@ -2243,23 +2231,16 @@ export default function CreateScreen({
           phone: typeof parsed.phone === 'string' ? parsed.phone : '',
           email: typeof parsed.email === 'string' ? parsed.email : '',
           address: typeof parsed.address === 'string' ? parsed.address : '',
-          brandTitle:
-            typeof parsed.brandTitle === 'string' ? parsed.brandTitle : '',
+          brandTitle: typeof parsed.brandTitle === 'string' ? parsed.brandTitle : '',
         });
         setHasCustomFooterMeta(true);
       }
-    } catch {
-      // Fallback to business defaults
-    }
+    } catch { }
   }, []);
 
-  const updateFrameFieldValue = (
-    field: EditableFrameField,
-    nextVal: string,
-  ) => {
+  const updateFrameFieldValue = (field: EditableFrameField, nextVal: string) => {
     const nextMeta: FooterMeta = {
-      brandTitle:
-        field === 'brandTitle' ? nextVal : resolvedFrameTitle,
+      brandTitle: field === 'brandTitle' ? nextVal : resolvedFrameTitle,
       phone: field === 'phone' ? nextVal : resolvedFramePhone,
       email: field === 'email' ? nextVal : resolvedFrameEmail,
       address: field === 'address' ? nextVal : resolvedFrameAddress,
@@ -2269,27 +2250,18 @@ export default function CreateScreen({
     AsyncStorage.setItem(
       `${SAVED_FOOTER_META_KEY}_${currentUserId || 'guest'}`,
       JSON.stringify(nextMeta),
-    ).catch(
-      () => { },
-    );
+    ).catch(() => { });
   };
 
   useEffect(() => {
     if (businessLogo && !logoConfig.uri) {
-      setLogoConfig(prev => ({
-        ...prev,
-        uri: businessLogo,
-      }));
+      setLogoConfig(prev => ({ ...prev, uri: businessLogo }));
     }
   }, [businessLogo, logoConfig.uri]);
 
   useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', () =>
-      setIsKeyboardOpen(true),
-    );
-    const hideSub = Keyboard.addListener('keyboardDidHide', () =>
-      setIsKeyboardOpen(false),
-    );
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setIsKeyboardOpen(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setIsKeyboardOpen(false));
     return () => {
       showSub.remove();
       hideSub.remove();
@@ -2302,9 +2274,7 @@ export default function CreateScreen({
     if (!templateImage) return null;
     if (typeof templateImage === 'string') return templateImage;
     if (typeof templateImage === 'number') return null;
-    if (typeof templateImage === 'object' && templateImage.uri) {
-      return templateImage.uri;
-    }
+    if (typeof templateImage === 'object' && templateImage.uri) return templateImage.uri;
     return null;
   };
 
@@ -2336,18 +2306,14 @@ export default function CreateScreen({
 
   useEffect(() => {
     let active = true;
-
     getUser()
       .then(async data => {
         const u = data?.user ?? data?.data ?? data;
         const id = String(u?._id ?? u?.id ?? u?.userId ?? '');
         if (active && id) setUserId(id);
-        if (id) {
-          await setCurrentUserId(id);
-        }
+        if (id) await setCurrentUserId(id);
       })
       .catch(err => console.warn('user load failed', err));
-
     return () => {
       active = false;
     };
@@ -2394,21 +2360,17 @@ export default function CreateScreen({
       cw = 0.85;
       ch = clamp((imgAspect / ratio) * 0.85, MIN_CROP_SIZE, 1);
     }
-    setCropRect({
-      x: (1 - cw) / 2,
-      y: (1 - ch) / 2,
-      width: cw,
-      height: ch,
-    });
+    setCropRect({ x: (1 - cw) / 2, y: (1 - ch) / 2, width: cw, height: ch });
   };
 
   const loadSavedFrames = useCallback(async () => {
     try {
       const frames = await resolveSavedFrames();
       setSavedFrames(frames);
-      setFrame(current =>
-        current ? frames.find(f => f.id === current.id) ?? null : current,
-      );
+      setFrame(current => {
+        if (!current) return current;
+        return frames.find(f => f.id === current.id) ?? current;
+      });
     } catch {
       setSavedFrames([]);
     }
@@ -2451,7 +2413,6 @@ export default function CreateScreen({
     }, [loadSavedFrames, loadFrameFooterMeta, loadBusiness]),
   );
 
-  // Initialize SVG template texts/aspect when opened from MyPostScreen / CustomPostScreen
   const svgInitAppliedRef = useRef(false);
   useEffect(() => {
     if (!restored && initialSvgDef && !svgInitAppliedRef.current) {
@@ -2507,6 +2468,7 @@ export default function CreateScreen({
     setPosterImage(null);
     setBackgroundId(null);
     setFrame(null);
+    setFrameLayoutOverrides({});
     setDraftSaved(false);
     setDraftId(makeId());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2520,6 +2482,7 @@ export default function CreateScreen({
     background,
     backgroundId,
     frame,
+    frameLayoutOverrides,
     currentTemplate,
     svgTemplateId,
     svgPrimaryColor,
@@ -2549,11 +2512,11 @@ export default function CreateScreen({
     else if (navigation.canGoBack()) navigation.goBack();
   };
 
-  // Applies FramesScreen ArtisticFrameCanvas cleanly without duplicate logos or dummy texts
   const selectFrame = (item: BusinessFrame | null) => {
     pushHistory();
     setFrame(item);
-    setEditingFrameField(null);
+    setFrameLayoutOverrides({});
+    setSelectedFrameField(item ? 'logo' : null);
     setTexts(prev => prev.filter(t => !t.id.startsWith('frame-')));
   };
 
@@ -2564,7 +2527,7 @@ export default function CreateScreen({
       setSvgPrimaryColor(def.primaryColor);
       setSvgAccentColor(def.accentColor);
       setCurrentTemplate(undefined);
-      setPosterImage(null); // 👈 આ add કરો જેથી SVG template ઢંકાઈ ના જાય
+      setPosterImage(null);
       setBackgroundId(null);
       setBackgroundCustomSource(null);
       setBackground(def.canvasBg);
@@ -2581,7 +2544,6 @@ export default function CreateScreen({
           size: def.logoSlot!.size,
         }));
       } else {
-        // 👈 Certificate / Round Logo જેવા template માં જૂનો logo બંધ કરો
         setLogoConfig(prev => ({ ...prev, enabled: false }));
       }
     },
@@ -2680,15 +2642,9 @@ export default function CreateScreen({
   const pickImage = async () => {
     const hasPerm = await requestImageMediaPermission();
     if (!hasPerm) return;
-
     try {
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        selectionLimit: 1,
-      });
-
+      const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
       if (result.didCancel || result.errorCode) return;
-
       const uri = result.assets?.[0]?.uri;
       if (uri) {
         pushHistory();
@@ -2700,16 +2656,9 @@ export default function CreateScreen({
   const captureFromCamera = async () => {
     const hasPerm = await requestCameraPermission();
     if (!hasPerm) return;
-
     try {
-      const result = await launchCamera({
-        mediaType: 'photo',
-        cameraType: 'back',
-        saveToPhotos: false,
-      });
-
+      const result = await launchCamera({ mediaType: 'photo', cameraType: 'back', saveToPhotos: false });
       if (result.didCancel || result.errorCode) return;
-
       const uri = result.assets?.[0]?.uri;
       if (uri) {
         pushHistory();
@@ -2721,24 +2670,14 @@ export default function CreateScreen({
   const pickLogo = async () => {
     const hasPerm = await requestImageMediaPermission();
     if (!hasPerm) return;
-
     try {
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        selectionLimit: 1,
-      });
-
+      const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
       if (result.didCancel || result.errorCode) return;
-
       const uri = result.assets?.[0]?.uri;
       if (uri) {
         pushHistory();
         setCustomLogoUri(uri);
-        setLogoConfig(prev => ({
-          ...prev,
-          enabled: true,
-          uri,
-        }));
+        setLogoConfig(prev => ({ ...prev, enabled: true, uri }));
         setIsLogoSelected(true);
       }
     } catch { }
@@ -2747,23 +2686,12 @@ export default function CreateScreen({
   const pickWatermarkImage = async () => {
     const hasPerm = await requestImageMediaPermission();
     if (!hasPerm) return;
-
     try {
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        selectionLimit: 1,
-      });
-
+      const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
       if (result.didCancel || result.errorCode) return;
-
       const uri = result.assets?.[0]?.uri;
       if (uri) {
-        setWatermarkConfig(prev => ({
-          ...prev,
-          enabled: true,
-          type: 'image',
-          imageUri: uri,
-        }));
+        setWatermarkConfig(prev => ({ ...prev, enabled: true, type: 'image', imageUri: uri }));
       }
     } catch { }
   };
@@ -2771,28 +2699,11 @@ export default function CreateScreen({
   const applyCrop = async () => {
     if (!cropTargetImage || !imageSize) return;
     setIsCropping(true);
-
     try {
-      const offsetX = clamp(
-        Math.round(cropRect.x * imageSize.w),
-        0,
-        Math.max(0, imageSize.w - 10),
-      );
-      const offsetY = clamp(
-        Math.round(cropRect.y * imageSize.h),
-        0,
-        Math.max(0, imageSize.h - 10),
-      );
-      const cropW = clamp(
-        Math.round(cropRect.width * imageSize.w),
-        10,
-        imageSize.w - offsetX,
-      );
-      const cropH = clamp(
-        Math.round(cropRect.height * imageSize.h),
-        10,
-        imageSize.h - offsetY,
-      );
+      const offsetX = clamp(Math.round(cropRect.x * imageSize.w), 0, Math.max(0, imageSize.w - 10));
+      const offsetY = clamp(Math.round(cropRect.y * imageSize.h), 0, Math.max(0, imageSize.h - 10));
+      const cropW = clamp(Math.round(cropRect.width * imageSize.w), 10, imageSize.w - offsetX);
+      const cropH = clamp(Math.round(cropRect.height * imageSize.h), 10, imageSize.h - offsetY);
 
       const croppedImage = await ImageEditor.cropImage(cropTargetImage, {
         offset: { x: offsetX, y: offsetY },
@@ -2817,7 +2728,7 @@ export default function CreateScreen({
       setActiveTextId(null);
       setActiveStickerId(null);
       setIsLogoSelected(false);
-      setEditingFrameField(null);
+      setSelectedFrameField(null);
       setFocusTextId(null);
       await new Promise<void>(resolve => setTimeout(resolve, 220));
       const uri = await shot.current?.capture?.();
@@ -2828,19 +2739,22 @@ export default function CreateScreen({
     }
   };
 
-  const capturePosterBase64 = async (): Promise<string | null> => {
+  const capturePosterBase64 = async (
+    format: 'png' | 'jpg' = 'png',
+    quality = 1,
+  ): Promise<string | null> => {
     try {
       Keyboard.dismiss();
       setActiveTextId(null);
       setActiveStickerId(null);
       setIsLogoSelected(false);
-      setEditingFrameField(null);
+      setSelectedFrameField(null);
       setFocusTextId(null);
       await new Promise<void>(resolve => setTimeout(resolve, 220));
       if (!shot.current) return null;
       const base64 = await captureRef(shot.current, {
-        format: 'png',
-        quality: 1,
+        format,
+        quality,
         result: 'base64',
       });
       return typeof base64 === 'string' && base64.length > 0 ? base64 : null;
@@ -2850,12 +2764,20 @@ export default function CreateScreen({
     }
   };
 
+  const capturePortableDataUri = async (): Promise<string | null> => {
+    const jpgBase64 = await capturePosterBase64('jpg', 0.72);
+    if (!jpgBase64) return null;
+    return `data:image/jpeg;base64,${jpgBase64}`;
+  };
+
   const buildState = (): DraftState => ({
     texts: texts.filter(t => !t.id.startsWith('frame-')),
     posterImage,
     background,
     backgroundId,
     frameId: frame?.id ?? null,
+    frameData: frame ?? null,
+    frameLayoutOverrides,
     template: (currentTemplate as Record<string, any>) ?? null,
     svgTemplateId,
     svgPrimaryColor,
@@ -2886,11 +2808,19 @@ export default function CreateScreen({
     loadAllDrafts();
   }, [loadAllDrafts]);
 
-  const syncDraftToServer = async (
-    id: string,
-    title: string,
-    state: DraftState,
-  ): Promise<string | null> => {
+  const syncPostToServer = async ({
+    id,
+    title,
+    state,
+    status,
+    portableImageUrl,
+  }: {
+    id?: string;
+    title: string;
+    state: DraftState;
+    status: 'draft' | 'published';
+    portableImageUrl?: string | null;
+  }): Promise<string | null> => {
     try {
       const token =
         (await tokenStorage.get()) ||
@@ -2905,10 +2835,19 @@ export default function CreateScreen({
             ? tplBg.uri
             : '';
 
-      const payload = {
+      const fallbackImg =
+        portableImageUrl ||
+        (state.posterImage && /^https?:|^data:/.test(state.posterImage)
+          ? state.posterImage
+          : '') ||
+        (tplUri && /^https?:|^data:/.test(tplUri) ? tplUri : '');
+
+      const makePayload = (imgUrl: string) => ({
         title: title || 'Untitled post',
         type: state.audioTrack?.uri ? 'video' : 'photo',
-        imageUrl: state.posterImage || tplUri || '',
+        imageUrl: imgUrl,
+        frameId: state.frameId || '',
+        frames: state.framesList || [],
         texts: state.texts || [],
         background: state.background || '#FFFFFF',
         watermark: state.watermarkConfig || null,
@@ -2916,21 +2855,29 @@ export default function CreateScreen({
         audioTrack: state.audioTrack || null,
         images: state.posterImage ? [{ uri: state.posterImage }] : [],
         layers: [state],
-        status: 'draft',
+        status,
+      });
+
+      const sendRequest = async (payload: any) => {
+        if (id && /^[a-f0-9]{24}$/i.test(id)) {
+          try {
+            await API.put(`/posts/${id}`, payload);
+            return id;
+          } catch { }
+        }
+        const res = await API.post('/posts', payload);
+        const created = res.data?.post ?? res.data?.data ?? res.data;
+        return created?._id || created?.id ? String(created._id || created.id) : null;
       };
 
-      if (/^[a-f0-9]{24}$/i.test(id)) {
-        try {
-          await API.put(`/posts/${id}`, payload);
-          return id;
-        } catch {
-          // Fallback to POST
-        }
+      try {
+        return await sendRequest(makePayload(fallbackImg));
+      } catch {
+        // Retry without large data URI if backend body-size limit rejects base64
+        const compactUrl =
+          tplUri && /^https?:/.test(tplUri) ? tplUri : '';
+        return await sendRequest(makePayload(compactUrl));
       }
-
-      const res = await API.post('/posts', payload);
-      const created = res.data?.post ?? res.data?.data ?? res.data;
-      return created?._id || created?.id || null;
     } catch {
       return null;
     }
@@ -2949,7 +2896,14 @@ export default function CreateScreen({
         state,
       });
 
-      const remoteId = await syncDraftToServer(draftId, title, state);
+      const portablePreview = await capturePortableDataUri();
+      const remoteId = await syncPostToServer({
+        id: draftId,
+        title,
+        state,
+        status: 'draft',
+        portableImageUrl: portablePreview,
+      });
       if (remoteId && remoteId !== draftId) {
         await deleteDraft(draftId);
         await saveDraftRecord({
@@ -2963,7 +2917,7 @@ export default function CreateScreen({
       }
 
       setDraftSaved(true);
-      Alert.alert('Draft Saved', 'Your draft has been saved successfully.');
+      Alert.alert('Draft Saved', 'Your draft has been saved to your account.');
       loadAllDrafts();
     } catch {
       Alert.alert('Error', 'Draft could not be saved.');
@@ -2976,30 +2930,23 @@ export default function CreateScreen({
     const title = titleFromTexts(texts);
     const state = buildState();
     try {
-      await saveDraftRecord({
+      await saveDraftRecord({ id: newId, title, createdAt: now, updatedAt: now, state });
+      const portablePreview = await capturePortableDataUri();
+      const remoteId = await syncPostToServer({
         id: newId,
         title,
-        createdAt: now,
-        updatedAt: now,
         state,
+        status: 'draft',
+        portableImageUrl: portablePreview,
       });
-
-      const remoteId = await syncDraftToServer(newId, title, state);
       const finalId = remoteId || newId;
       if (remoteId && remoteId !== newId) {
         await deleteDraft(newId);
-        await saveDraftRecord({
-          id: remoteId,
-          title,
-          createdAt: now,
-          updatedAt: now,
-          state,
-        });
+        await saveDraftRecord({ id: remoteId, title, createdAt: now, updatedAt: now, state });
       }
-
       setDraftId(finalId);
       setDraftSaved(true);
-      Alert.alert('New Draft Saved', 'Your new draft has been saved successfully.');
+      Alert.alert('New Draft Saved', 'Your new draft has been saved to your account.');
       loadAllDrafts();
     } catch {
       Alert.alert('Error', 'Draft could not be saved.');
@@ -3018,7 +2965,9 @@ export default function CreateScreen({
       setSvgTemplateId(s.svgTemplateId ?? null);
       setSvgPrimaryColor(s.svgPrimaryColor ?? null);
       setSvgAccentColor(s.svgAccentColor ?? null);
-      setFrame(BUSINESS_FRAMES.find(f => f.id === s.frameId) ?? null);
+      const allKnownFrames = [...savedFrames, ...BUSINESS_FRAMES];
+      setFrame(s.frameData ?? allKnownFrames.find(f => f.id === s.frameId) ?? null);
+      setFrameLayoutOverrides(s.frameLayoutOverrides ?? {});
       if (s.canvasAspect) {
         manualAspectRef.current = true;
         setCanvasAspect(s.canvasAspect);
@@ -3169,10 +3118,7 @@ export default function CreateScreen({
     watermarkConfig,
   ]);
 
-  const handleMoveLayer = (
-    id: string,
-    direction: 'up' | 'down' | 'top' | 'bottom',
-  ) => {
+  const handleMoveLayer = (id: string, direction: 'up' | 'down' | 'top' | 'bottom') => {
     const isText = texts.some(t => t.id === id);
     if (isText) {
       const idx = texts.findIndex(t => t.id === id);
@@ -3182,8 +3128,7 @@ export default function CreateScreen({
       const item = copy.splice(idx, 1)[0];
       if (direction === 'top') copy.push(item);
       else if (direction === 'bottom') copy.unshift(item);
-      else if (direction === 'up' && idx < copy.length)
-        copy.splice(idx + 1, 0, item);
+      else if (direction === 'up' && idx < copy.length) copy.splice(idx + 1, 0, item);
       else if (direction === 'down' && idx > 0) copy.splice(idx - 1, 0, item);
       else copy.splice(idx, 0, item);
       setTexts(copy);
@@ -3199,8 +3144,7 @@ export default function CreateScreen({
       const item = copy.splice(idx, 1)[0];
       if (direction === 'top') copy.push(item);
       else if (direction === 'bottom') copy.unshift(item);
-      else if (direction === 'up' && idx < copy.length)
-        copy.splice(idx + 1, 0, item);
+      else if (direction === 'up' && idx < copy.length) copy.splice(idx + 1, 0, item);
       else if (direction === 'down' && idx > 0) copy.splice(idx - 1, 0, item);
       else copy.splice(idx, 0, item);
       setStickers(copy);
@@ -3221,12 +3165,8 @@ export default function CreateScreen({
       setWatermarkConfig(w => ({ ...w, enabled: !w.enabled }));
       return;
     }
-    setTexts(items =>
-      items.map(t => (t.id === layerId ? { ...t, isHidden: !t.isHidden } : t)),
-    );
-    setStickers(items =>
-      items.map(s => (s.id === layerId ? { ...s, isHidden: !s.isHidden } : s)),
-    );
+    setTexts(items => items.map(t => (t.id === layerId ? { ...t, isHidden: !t.isHidden } : t)));
+    setStickers(items => items.map(s => (s.id === layerId ? { ...s, isHidden: !s.isHidden } : s)));
   };
 
   const handleToggleLayerLock = (layerId: string) => {
@@ -3234,12 +3174,8 @@ export default function CreateScreen({
       setLogoConfig(l => ({ ...l, isLocked: !l.isLocked }));
       return;
     }
-    setTexts(items =>
-      items.map(t => (t.id === layerId ? { ...t, isLocked: !t.isLocked } : t)),
-    );
-    setStickers(items =>
-      items.map(s => (s.id === layerId ? { ...s, isLocked: !s.isLocked } : s)),
-    );
+    setTexts(items => items.map(t => (t.id === layerId ? { ...t, isLocked: !t.isLocked } : t)));
+    setStickers(items => items.map(s => (s.id === layerId ? { ...s, isLocked: !s.isLocked } : s)));
   };
 
   const handleDeleteLayer = (layerId: string) => {
@@ -3251,6 +3187,7 @@ export default function CreateScreen({
     }
     if (layerId === 'layer-frame') {
       setFrame(null);
+      setFrameLayoutOverrides({});
       return;
     }
     if (layerId === 'layer-logo') {
@@ -3271,9 +3208,7 @@ export default function CreateScreen({
       setActiveTextId(layerId);
       setActiveStickerId(null);
       setIsLogoSelected(false);
-      if (!layerId.startsWith('frame-')) {
-        setActiveTool('Text');
-      }
+      if (!layerId.startsWith('frame-')) setActiveTool('Text');
       setShowLayerModal(false);
       return;
     }
@@ -3283,6 +3218,11 @@ export default function CreateScreen({
       setActiveTextId(null);
       setIsLogoSelected(false);
       setActiveTool('Stickers');
+      setShowLayerModal(false);
+      return;
+    }
+    if (layerId === 'layer-frame') {
+      setActiveTool('Frame');
       setShowLayerModal(false);
       return;
     }
@@ -3310,6 +3250,8 @@ export default function CreateScreen({
             background,
             backgroundId,
             frameId: frame?.id ?? null,
+            frameData: frame ?? null,
+            frameLayoutOverrides,
             stickers,
             logoConfig: { ...logoConfig },
             watermarkConfig: { ...watermarkConfig },
@@ -3318,22 +3260,19 @@ export default function CreateScreen({
       ),
     );
   };
+
   const switchFrame = (targetIdx: number) => {
-    if (
-      targetIdx === activeFrameIndex ||
-      targetIdx < 0 ||
-      targetIdx >= framesList.length
-    ) {
-      return;
-    }
+    if (targetIdx === activeFrameIndex || targetIdx < 0 || targetIdx >= framesList.length) return;
     syncCurrentFrameToInstance();
     const target = framesList[targetIdx];
+    const allKnownFrames = [...savedFrames, ...BUSINESS_FRAMES];
     setActiveFrameIndex(targetIdx);
     setTexts((target.texts ?? []).filter(t => !t.id.startsWith('frame-')));
     setPosterImage(target.posterImage ?? null);
     setBackground(target.background ?? DEFAULT_BACKGROUND);
     setBackgroundId(target.backgroundId ?? null);
-    setFrame(BUSINESS_FRAMES.find(f => f.id === target.frameId) ?? null);
+    setFrame(target.frameData ?? allKnownFrames.find(f => f.id === target.frameId) ?? null);
+    setFrameLayoutOverrides(target.frameLayoutOverrides ?? {});
     setStickers(target.stickers ?? []);
     if (target.logoConfig) setLogoConfig(target.logoConfig);
   };
@@ -3349,6 +3288,8 @@ export default function CreateScreen({
       background: DEFAULT_BACKGROUND,
       backgroundId: null,
       frameId: frame?.id ?? null,
+      frameData: frame ?? null,
+      frameLayoutOverrides,
       stickers: [],
       logoConfig,
     };
@@ -3372,6 +3313,8 @@ export default function CreateScreen({
       background,
       backgroundId,
       frameId: frame?.id ?? null,
+      frameData: frame ? JSON.parse(JSON.stringify(frame)) : null,
+      frameLayoutOverrides: JSON.parse(JSON.stringify(frameLayoutOverrides || {})),
       stickers: JSON.parse(JSON.stringify(stickers)),
       logoConfig: logoConfig ? { ...logoConfig } : undefined,
     };
@@ -3386,6 +3329,7 @@ export default function CreateScreen({
     }
     const filtered = framesList.filter((_, idx) => idx !== activeFrameIndex);
     const newIdx = Math.max(0, activeFrameIndex - 1);
+    const allKnownFrames = [...savedFrames, ...BUSINESS_FRAMES];
     setFramesList(filtered);
     setActiveFrameIndex(newIdx);
     const target = filtered[newIdx];
@@ -3393,7 +3337,8 @@ export default function CreateScreen({
     setPosterImage(target.posterImage ?? null);
     setBackground(target.background ?? DEFAULT_BACKGROUND);
     setBackgroundId(target.backgroundId ?? null);
-    setFrame(BUSINESS_FRAMES.find(f => f.id === target.frameId) ?? null);
+    setFrame(target.frameData ?? allKnownFrames.find(f => f.id === target.frameId) ?? null);
+    setFrameLayoutOverrides(target.frameLayoutOverrides ?? {});
     setStickers(target.stickers ?? []);
   };
 
@@ -3412,7 +3357,7 @@ export default function CreateScreen({
       Keyboard.dismiss();
       setActiveTextId(null);
       setActiveStickerId(null);
-      setEditingFrameField(null);
+      setSelectedFrameField(null);
       await new Promise<void>(resolve => setTimeout(resolve, 180));
 
       let overlayBase64: string | null = null;
@@ -3473,12 +3418,15 @@ export default function CreateScreen({
       return;
     }
 
+    const portablePreview = await capturePortableDataUri();
+
     const saved: any = await CameraRoll.saveAsset(uri, {
       type: 'photo',
       album: 'DigitalPost',
     });
 
     const savedUri: string = saved?.node?.image?.uri ?? uri;
+    const state = buildState();
 
     const downloadId = makeId();
     await addDownload({
@@ -3486,45 +3434,29 @@ export default function CreateScreen({
       title: titleFromTexts(texts),
       createdAt: Date.now(),
       uri: savedUri,
+      data: state,
     });
 
-    const token =
-      (await tokenStorage.get()) ||
-      (await AsyncStorage.getItem('auth_token'));
-    if (token) {
-      const state = buildState() as any;
-      try {
-        const res = await API.post('/posts', {
-          title: titleFromTexts(texts) || 'Untitled post',
-          type: 'photo',
-          imageUrl: savedUri,
-          texts: state.texts || [],
-          background: state.bgColor || state.background || '#FFFFFF',
-          watermark: state.watermarkConfig || null,
-          stickers: state.stickers || [],
-          images: state.posterImage ? [{ uri: state.posterImage }] : [],
-          layers: [state],
-          status: 'published',
-        });
-        const created = res.data?.post ?? res.data?.data ?? res.data;
-        const remoteId = created?._id || created?.id;
-        if (remoteId && remoteId !== downloadId) {
-          await deleteDownload(downloadId);
-          await addDownload({
-            id: String(remoteId),
-            title: titleFromTexts(texts),
-            createdAt: Date.now(),
-            uri: savedUri,
-          });
-        }
-      } catch (err) {
-        console.warn('Cloud save failed:', err);
-      }
+    const remoteId = await syncPostToServer({
+      title: titleFromTexts(texts),
+      state,
+      status: 'published',
+      portableImageUrl: portablePreview,
+    });
+    if (remoteId && remoteId !== downloadId) {
+      await deleteDownload(downloadId);
+      await addDownload({
+        id: String(remoteId),
+        title: titleFromTexts(texts),
+        createdAt: Date.now(),
+        uri: savedUri,
+        data: state,
+      });
     }
 
     await recordImageDownload();
 
-    Alert.alert('Success!', 'Post saved to gallery successfully.', [
+    Alert.alert('Success!', 'Post saved to gallery and your account.', [
       { text: 'OK' },
       { text: 'Share Now', onPress: () => sharePost() },
     ]);
@@ -3579,10 +3511,7 @@ export default function CreateScreen({
         }
 
         if (!localVideoUri) {
-          Alert.alert(
-            'Video export failed',
-            'Could not prepare video for download.',
-          );
+          Alert.alert('Video export failed', 'Could not prepare video for download.');
           return;
         }
 
@@ -3590,62 +3519,44 @@ export default function CreateScreen({
           type: 'video',
           album: 'DigitalPost',
         });
-        const savedVideoUri: string =
-          savedVideo?.node?.image?.uri ?? localVideoUri;
+        const savedVideoUri: string = savedVideo?.node?.image?.uri ?? localVideoUri;
 
         const downloadId = makeId();
-        const postTitle =
-          titleFromTexts(texts) || currentTemplate?.title || 'Video Post';
+        const postTitle = titleFromTexts(texts) || currentTemplate?.title || 'Video Post';
+        const state = buildState();
 
         await addDownload({
           id: downloadId,
           title: postTitle,
           createdAt: Date.now(),
           uri: savedVideoUri,
+          data: state,
         });
 
-        const token =
-          (await tokenStorage.get()) ||
-          (await AsyncStorage.getItem('auth_token'));
-        if (token) {
-          const state = buildState() as any;
-          try {
-            const res = await API.post('/posts', {
-              title: postTitle,
-              type: 'video',
-              imageUrl: savedVideoUri,
-              texts: state.texts || [],
-              background: state.bgColor || state.background || '#FFFFFF',
-              watermark: state.watermarkConfig || null,
-              stickers: state.stickers || [],
-              audioTrack: state.audioTrack || null,
-              images: state.posterImage ? [{ uri: state.posterImage }] : [],
-              layers: [state],
-              status: 'published',
-            });
-            const created = res.data?.post ?? res.data?.data ?? res.data;
-            const remoteId = created?._id || created?.id;
-            if (remoteId && remoteId !== downloadId) {
-              await deleteDownload(downloadId);
-              await addDownload({
-                id: String(remoteId),
-                title: postTitle,
-                createdAt: Date.now(),
-                uri: savedVideoUri,
-              });
-            }
-          } catch (err) {
-            console.warn('Cloud video save failed:', err);
-          }
+        const portablePreview = await capturePortableDataUri();
+        const remoteId = await syncPostToServer({
+          title: postTitle,
+          state,
+          status: 'published',
+          portableImageUrl: portablePreview,
+        });
+        if (remoteId && remoteId !== downloadId) {
+          await deleteDownload(downloadId);
+          await addDownload({
+            id: String(remoteId),
+            title: postTitle,
+            createdAt: Date.now(),
+            uri: savedVideoUri,
+            data: state,
+          });
         }
 
         await recordImageDownload();
 
-        Alert.alert(
-          'Video Saved!',
-          'Video saved to gallery successfully.',
-          [{ text: 'OK' }, { text: 'Share Now', onPress: () => sharePost() }],
-        );
+        Alert.alert('Video Saved!', 'Video saved to gallery and your account.', [
+          { text: 'OK' },
+          { text: 'Share Now', onPress: () => sharePost() },
+        ]);
         return;
       }
 
@@ -3731,9 +3642,7 @@ export default function CreateScreen({
 
     if (key === 'Image') {
       setActiveTool('Image');
-      if (!posterImage) {
-        pickImage();
-      }
+      if (!posterImage) pickImage();
       return;
     }
 
@@ -3785,7 +3694,6 @@ export default function CreateScreen({
   const handleDoneEditing = () => {
     Keyboard.dismiss();
     setFocusTextId(null);
-    setEditingFrameField(null);
     setTexts(items => items.filter(item => item.value.trim() !== ''));
   };
 
@@ -3793,10 +3701,7 @@ export default function CreateScreen({
     setActiveTextId(id);
     setActiveStickerId(null);
     setIsLogoSelected(false);
-    setEditingFrameField(null);
-    if (!id.startsWith('frame-')) {
-      setActiveTool('Text');
-    }
+    if (!id.startsWith('frame-')) setActiveTool('Text');
   };
 
   // ==================== GALLERY-STYLE 8-HANDLE + MOVE CROP ====================
@@ -3883,12 +3788,7 @@ export default function CreateScreen({
         const bottomEdge = s.y + s.height;
         const newX = clamp(s.x + dx, 0, right - MIN_CROP_SIZE);
         const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
-        return {
-          x: newX,
-          y: newY,
-          width: right - newX,
-          height: bottomEdge - newY,
-        };
+        return { x: newX, y: newY, width: right - newX, height: bottomEdge - newY };
       }),
     [],
   );
@@ -3899,12 +3799,7 @@ export default function CreateScreen({
         const bottomEdge = s.y + s.height;
         const newY = clamp(s.y + dy, 0, bottomEdge - MIN_CROP_SIZE);
         const newW = clamp(s.width + dx, MIN_CROP_SIZE, 1 - s.x);
-        return {
-          x: s.x,
-          y: newY,
-          width: newW,
-          height: bottomEdge - newY,
-        };
+        return { x: s.x, y: newY, width: newW, height: bottomEdge - newY };
       }),
     [],
   );
@@ -3915,12 +3810,7 @@ export default function CreateScreen({
         const right = s.x + s.width;
         const newX = clamp(s.x + dx, 0, right - MIN_CROP_SIZE);
         const newH = clamp(s.height + dy, MIN_CROP_SIZE, 1 - s.y);
-        return {
-          x: newX,
-          y: s.y,
-          width: right - newX,
-          height: newH,
-        };
+        return { x: newX, y: s.y, width: right - newX, height: newH };
       }),
     [],
   );
@@ -3935,7 +3825,6 @@ export default function CreateScreen({
       })),
     [],
   );
-  // =========================================================================
 
   const isLightActive = !backgroundId && background === LIGHT_BACKGROUND;
   const isDarkActive = !backgroundId && background === DARK_BACKGROUND;
@@ -4020,20 +3909,27 @@ export default function CreateScreen({
   ).toUpperCase();
   const wmLogoSize = Math.max(26, (watermarkConfig.fontSize ?? 18) * 2.1);
 
-  const editingFrameValue =
-    editingFrameField === 'brandTitle'
+  const activeFrameSlot =
+    mergedFrameSlots && selectedFrameField
+      ? mergedFrameSlots[selectedFrameField]
+      : null;
+
+  const activeFrameFieldTextValue =
+    selectedFrameField === 'brandTitle'
       ? resolvedFrameTitle
-      : editingFrameField === 'phone'
+      : selectedFrameField === 'phone'
         ? resolvedFramePhone
-        : editingFrameField === 'email'
+        : selectedFrameField === 'email'
           ? resolvedFrameEmail
-          : editingFrameField === 'address'
+          : selectedFrameField === 'address'
             ? resolvedFrameAddress
             : '';
 
+  const framedMediaHeight = Math.round(posterHeight * (1 - FRAME_FOOTER_HEIGHT_RATIO));
+
   return (
     <View style={styles.root}>
-      {/* Invisible background audio player (plays attached audio across all tools, never visible on template/poster) */}
+      {/* Invisible background audio player */}
       {audioTrack?.uri &&
         isScreenFocused &&
         activeTool !== 'Audio' &&
@@ -4108,11 +4004,7 @@ export default function CreateScreen({
               <Icon name="download-outline" size={13} color="#FFFFFF" />
             )}
             <Text style={styles.topButtonText}>
-              {isExportingMedia
-                ? 'Saving...'
-                : isVideoOutput
-                  ? 'Export'
-                  : 'Save'}
+              {isExportingMedia ? 'Saving...' : isVideoOutput ? 'Export' : 'Save'}
             </Text>
           </Pressable>
         </View>
@@ -4122,10 +4014,7 @@ export default function CreateScreen({
       <View style={styles.quickBar}>
         <View style={styles.quickBarLeft}>
           <Pressable
-            style={[
-              styles.miniBtn,
-              undoStack.length === 0 && styles.miniBtnDisabled,
-            ]}
+            style={[styles.miniBtn, undoStack.length === 0 && styles.miniBtnDisabled]}
             onPress={handleUndo}
             disabled={undoStack.length === 0}
           >
@@ -4134,10 +4023,7 @@ export default function CreateScreen({
           </Pressable>
 
           <Pressable
-            style={[
-              styles.miniBtn,
-              redoStack.length === 0 && styles.miniBtnDisabled,
-            ]}
+            style={[styles.miniBtn, redoStack.length === 0 && styles.miniBtnDisabled]}
             onPress={handleRedo}
             disabled={redoStack.length === 0}
           >
@@ -4152,16 +4038,10 @@ export default function CreateScreen({
             onPress={handleDoneEditing}
           >
             <Icon name="checkmark" size={13} color="#FFFFFF" />
-            <Text style={[styles.miniBtnText, styles.miniBtnTextActive]}>
-              Done
-            </Text>
+            <Text style={[styles.miniBtnText, styles.miniBtnTextActive]}>Done</Text>
           </Pressable>
         ) : (
-          <Pressable
-            style={styles.miniBtn}
-            onPress={sharePost}
-            disabled={isSharing}
-          >
+          <Pressable style={styles.miniBtn} onPress={sharePost} disabled={isSharing}>
             {isSharing ? (
               <ActivityIndicator size="small" color={colors.text} />
             ) : (
@@ -4179,11 +4059,7 @@ export default function CreateScreen({
           options={{ format: 'png', quality: 1, result: 'tmpfile' }}
           style={[
             styles.poster,
-            {
-              width: posterWidth,
-              height: posterHeight,
-              backgroundColor: background,
-            },
+            { width: posterWidth, height: posterHeight, backgroundColor: background },
           ]}
         >
           {backgroundImage != null && (
@@ -4194,10 +4070,7 @@ export default function CreateScreen({
                 resizeMode="cover"
               />
               <View
-                style={[
-                  canvasStyles.fill,
-                  { backgroundColor: BACKGROUND_OVERLAY },
-                ]}
+                style={[canvasStyles.fill, { backgroundColor: BACKGROUND_OVERLAY }]}
               />
             </>
           )}
@@ -4222,8 +4095,8 @@ export default function CreateScreen({
                       position: 'absolute',
                       top: 0,
                       left: 0,
-                      right: 0,
-                      bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                      width: posterWidth,
+                      height: framedMediaHeight,
                     }
                     : canvasStyles.fillImage,
                   { opacity: photoOpacity },
@@ -4238,8 +4111,8 @@ export default function CreateScreen({
                         position: 'absolute',
                         top: 0,
                         left: 0,
-                        right: 0,
-                        bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                        width: posterWidth,
+                        height: framedMediaHeight,
                       }
                       : canvasStyles.fill,
                     { backgroundColor: activeFilterOverlay },
@@ -4251,7 +4124,10 @@ export default function CreateScreen({
           )}
 
           {templateImage != null && (
-            <View style={[canvasStyles.fill, { overflow: 'hidden' }]} pointerEvents="none">
+            <View
+              style={[canvasStyles.fill, { overflow: 'hidden' }]}
+              {...templatePanResponder.panHandlers}
+            >
               <Image
                 source={
                   typeof templateImage === 'string'
@@ -4264,12 +4140,20 @@ export default function CreateScreen({
                       position: 'absolute',
                       top: 0,
                       left: 0,
-                      right: 0,
-                      bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                      width: posterWidth,
+                      height: framedMediaHeight,
                     }
                     : canvasStyles.fillImage,
                   glassOn && canvasStyles.templateImageGlassOn,
-                  templateScale !== 1 && { transform: [{ scale: templateScale }] },
+                  (templateScale !== 1 ||
+                    templateOffset.x !== 0 ||
+                    templateOffset.y !== 0) && {
+                    transform: [
+                      { translateX: templateOffset.x },
+                      { translateY: templateOffset.y },
+                      { scale: templateScale },
+                    ],
+                  },
                 ]}
                 blurRadius={GLASS_BLUR}
                 resizeMode={photoFit}
@@ -4284,8 +4168,8 @@ export default function CreateScreen({
                         position: 'absolute',
                         top: 0,
                         left: 0,
-                        right: 0,
-                        bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                        width: posterWidth,
+                        height: framedMediaHeight,
                       }
                       : canvasStyles.fillImage
                   }
@@ -4303,11 +4187,10 @@ export default function CreateScreen({
                         position: 'absolute',
                         top: 0,
                         left: 0,
-                        right: 0,
-                        bottom: posterHeight * FRAME_FOOTER_HEIGHT_RATIO,
+                        width: posterWidth,
+                        height: framedMediaHeight,
                       }
                       : canvasStyles.fill,
-                    canvasStyles.fill,
                     { backgroundColor: GLASS_TINT },
                   ]}
                 />
@@ -4320,10 +4203,10 @@ export default function CreateScreen({
             options={{ format: 'png', quality: 1, result: 'base64' }}
             style={canvasStyles.fill}
           >
-            {/* Exact FramesScreen ArtisticFrameCanvas with saved footer meta & direct tap-to-edit */}
+            {/* Frame Canvas */}
             {frame && (
               <View
-                style={[canvasStyles.fill, { zIndex: 1 }]}
+                style={[canvasStyles.fill, { zIndex: 5 }]}
                 pointerEvents="box-none"
               >
                 {frame.artisticLayout ? (
@@ -4333,55 +4216,49 @@ export default function CreateScreen({
                     phone={resolvedFramePhone}
                     email={resolvedFrameEmail}
                     address={resolvedFrameAddress}
+                    website={business?.website || undefined}
                     brandTitle={resolvedFrameTitle}
-                    logoUri={business?.logo || undefined}
-                    onSelectField={field => {
-                      setEditingFrameField(field);
-                      setActiveTextId(null);
-                      setActiveStickerId(null);
-                      setIsLogoSelected(false);
-                    }}
+                    logoUri={customLogoUri || business?.logo || undefined}
+                    layoutOverrides={frameLayoutOverrides}
                   />
                 ) : (
                   <View style={canvasStyles.fill} pointerEvents="none">
                     <View
                       style={[
                         StyleSheet.absoluteFill,
-                        {
-                          borderWidth: 6,
-                          borderColor: frame.accent || '#EA580C',
-                        },
+                        { borderWidth: 6, borderColor: frame.accent || '#EA580C' },
                       ]}
-                    />
-                    <View
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        height: 8,
-                        backgroundColor: frame.accent || '#EA580C',
-                      }}
-                    />
-                    <View
-                      style={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: 14,
-                        backgroundColor:
-                          frame.secondary || frame.accent || '#EA580C',
-                      }}
                     />
                   </View>
                 )}
+
+                {!isExportingMedia &&
+                  activeTool === 'Frame' &&
+                  mergedFrameSlots &&
+                  FRAME_ALL_FIELDS.map(fKey => (
+                    <DraggableFrameSlot
+                      key={`fslot-${fKey}`}
+                      fieldKey={fKey}
+                      slot={mergedFrameSlots[fKey]}
+                      canvasWidth={posterWidth}
+                      canvasHeight={posterHeight}
+                      isSelected={selectedFrameField === fKey}
+                      onSelect={key => {
+                        setSelectedFrameField(key);
+                        setActiveTextId(null);
+                        setActiveStickerId(null);
+                        setIsLogoSelected(false);
+                      }}
+                      onDragStart={() => pushHistory(`frame-${fKey}`)}
+                      onMove={(key, x, y) => updateFrameSlot(key, { x, y }, false)}
+                    />
+                  ))}
               </View>
             )}
 
+            {/* Watermark */}
             {watermarkConfig.enabled && (
               <View
-                collapsable={false}
                 style={[
                   canvasStyles.fill,
                   {
@@ -4412,9 +4289,7 @@ export default function CreateScreen({
                       height: wmDiagSize,
                       justifyContent: 'space-evenly',
                       opacity: watermarkConfig.opacity ?? 0.28,
-                      transform: [
-                        { rotate: `${watermarkConfig.rotation ?? -38}deg` },
-                      ],
+                      transform: [{ rotate: `${watermarkConfig.rotation ?? -38}deg` }],
                     }}
                   >
                     {Array.from({ length: 8 }).map((_, rowIdx) => (
@@ -4424,10 +4299,8 @@ export default function CreateScreen({
                           flexDirection: 'row',
                           justifyContent: 'space-around',
                           alignItems: 'center',
-                          paddingLeft:
-                            rowIdx % 2 === 1 ? wmDiagSize * 0.08 : 0,
-                          paddingRight:
-                            rowIdx % 2 === 0 ? wmDiagSize * 0.08 : 0,
+                          paddingLeft: rowIdx % 2 === 1 ? wmDiagSize * 0.08 : 0,
+                          paddingRight: rowIdx % 2 === 0 ? wmDiagSize * 0.08 : 0,
                         }}
                       >
                         {Array.from({ length: 4 }).map((__, colIdx) => (
@@ -4439,16 +4312,10 @@ export default function CreateScreen({
                               paddingHorizontal: 10,
                             }}
                           >
-                            {watermarkConfig.type === 'image' &&
-                              watermarkConfig.imageUri ? (
+                            {watermarkConfig.type === 'image' && watermarkConfig.imageUri ? (
                               <Image
-                                source={{
-                                  uri: toImageSource(watermarkConfig.imageUri),
-                                }}
-                                style={{
-                                  width: wmLogoSize,
-                                  height: wmLogoSize,
-                                }}
+                                source={{ uri: toImageSource(watermarkConfig.imageUri) }}
+                                style={{ width: wmLogoSize, height: wmLogoSize }}
                                 resizeMode="contain"
                               />
                             ) : (
@@ -4469,23 +4336,14 @@ export default function CreateScreen({
                       </View>
                     ))}
                   </View>
-                ) : watermarkConfig.type === 'image' &&
-                  watermarkConfig.imageUri ? (
+                ) : watermarkConfig.type === 'image' && watermarkConfig.imageUri ? (
                   <Image
                     source={{ uri: toImageSource(watermarkConfig.imageUri) }}
                     style={{
-                      width: Math.max(
-                        48,
-                        (watermarkConfig.fontSize ?? 18) * 3.5,
-                      ),
-                      height: Math.max(
-                        48,
-                        (watermarkConfig.fontSize ?? 18) * 3.5,
-                      ),
+                      width: Math.max(48, (watermarkConfig.fontSize ?? 18) * 3.5),
+                      height: Math.max(48, (watermarkConfig.fontSize ?? 18) * 3.5),
                       opacity: watermarkConfig.opacity ?? 0.5,
-                      transform: [
-                        { rotate: `${watermarkConfig.rotation ?? 0}deg` },
-                      ],
+                      transform: [{ rotate: `${watermarkConfig.rotation ?? 0}deg` }],
                     }}
                     resizeMode="contain"
                   />
@@ -4497,9 +4355,7 @@ export default function CreateScreen({
                       fontWeight: '700',
                       letterSpacing: 2,
                       opacity: watermarkConfig.opacity ?? 0.5,
-                      transform: [
-                        { rotate: `${watermarkConfig.rotation ?? 0}deg` },
-                      ],
+                      transform: [{ rotate: `${watermarkConfig.rotation ?? 0}deg` }],
                     }}
                   >
                     {wmLabelText}
@@ -4518,7 +4374,6 @@ export default function CreateScreen({
                   setIsLogoSelected(true);
                   setActiveTextId(null);
                   setActiveStickerId(null);
-                  setEditingFrameField(null);
                 }}
                 onDragStart={() => pushHistory()}
                 onMove={(x, y) => setLogoConfig(prev => ({ ...prev, x, y }))}
@@ -4540,14 +4395,11 @@ export default function CreateScreen({
                   setActiveStickerId(st.id);
                   setActiveTextId(null);
                   setIsLogoSelected(false);
-                  setEditingFrameField(null);
                   setActiveTool('Stickers');
                 }}
                 onDragStart={() => pushHistory()}
                 onMove={(id, x, y) =>
-                  setStickers(items =>
-                    items.map(s => (s.id === id ? { ...s, x, y } : s)),
-                  )
+                  setStickers(items => items.map(s => (s.id === id ? { ...s, x, y } : s)))
                 }
                 onDelete={id => {
                   pushHistory();
@@ -4591,57 +4443,6 @@ export default function CreateScreen({
           keyboardDismissMode="none"
           showsVerticalScrollIndicator={false}
         >
-          {/* Inline Editor when tapping a field directly on the Frame SVG */}
-          {frame && editingFrameField && (
-            <View style={styles.frameInlineEditor}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <Text style={styles.sectionLabel}>
-                  Edit Frame {FRAME_FIELD_LABELS[editingFrameField]}
-                </Text>
-                <Pressable
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setEditingFrameField(null);
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: PURPLE_COLOR,
-                      fontSize: 12,
-                      fontWeight: '800',
-                    }}
-                  >
-                    Done
-                  </Text>
-                </Pressable>
-              </View>
-              <TextInput
-                value={editingFrameValue}
-                onChangeText={val =>
-                  updateFrameFieldValue(editingFrameField, val)
-                }
-                autoFocus
-                placeholder={`Enter ${FRAME_FIELD_LABELS[editingFrameField]}`}
-                placeholderTextColor={colors.subText}
-                keyboardType={
-                  editingFrameField === 'phone'
-                    ? 'phone-pad'
-                    : editingFrameField === 'email'
-                      ? 'email-address'
-                      : 'default'
-                }
-                autoCapitalize={editingFrameField === 'email' ? 'none' : 'sentences'}
-                style={styles.frameInlineInput}
-              />
-            </View>
-          )}
-
           {/* Multi-Page Switcher Bar */}
           <View
             style={{
@@ -4689,10 +4490,7 @@ export default function CreateScreen({
                       {fItem.name || `Page ${fIdx + 1}`}
                     </Text>
                     {framesList.length > 1 && isFActive && (
-                      <TouchableOpacity
-                        onPress={removeCurrentFrame}
-                        hitSlop={8}
-                      >
+                      <TouchableOpacity onPress={removeCurrentFrame} hitSlop={8}>
                         <Icon name="close" size={12} color="#FFFFFF" />
                       </TouchableOpacity>
                     )}
@@ -4715,13 +4513,7 @@ export default function CreateScreen({
                 }}
               >
                 <Icon name="add" size={13} color={PURPLE_COLOR} />
-                <Text
-                  style={{
-                    fontSize: 11,
-                    fontWeight: '700',
-                    color: PURPLE_COLOR,
-                  }}
-                >
+                <Text style={{ fontSize: 11, fontWeight: '700', color: PURPLE_COLOR }}>
                   Add Page
                 </Text>
               </TouchableOpacity>
@@ -4740,16 +4532,14 @@ export default function CreateScreen({
                 }}
               >
                 <Icon name="copy-outline" size={13} color={colors.text} />
-                <Text
-                  style={{ fontSize: 11, fontWeight: '700', color: colors.text }}
-                >
+                <Text style={{ fontSize: 11, fontWeight: '700', color: colors.text }}>
                   Duplicate
                 </Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
 
-          {/* ================= TEMPLATES PANEL (Matches CreateScreen type + SVG Colors) ================= */}
+          {/* ================= TEMPLATES PANEL ================= */}
           {activeTool === 'Templates' && (
             <View style={styles.controlPanel}>
               <View style={styles.controlHeader}>
@@ -4767,14 +4557,9 @@ export default function CreateScreen({
                       pushHistory();
                       setSvgTemplateId(null);
                     }}
-                    style={[
-                      styles.chip,
-                      { minHeight: 28, borderColor: DELETE_COLOR },
-                    ]}
+                    style={[styles.chip, { minHeight: 28, borderColor: DELETE_COLOR }]}
                   >
-                    <Text style={[styles.chipText, { color: DELETE_COLOR }]}>
-                      Clear
-                    </Text>
+                    <Text style={[styles.chipText, { color: DELETE_COLOR }]}>Clear</Text>
                   </Pressable>
                 )}
               </View>
@@ -4805,18 +4590,9 @@ export default function CreateScreen({
                     <Pressable
                       key={tab.key}
                       onPress={() => setTemplateFilterCat(tab.key as any)}
-                      style={[
-                        styles.chip,
-                        active && styles.chipActive,
-                        { minHeight: 30 },
-                      ]}
+                      style={[styles.chip, active && styles.chipActive, { minHeight: 30 }]}
                     >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
-                        ]}
-                      >
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
                         {tab.label}
                       </Text>
                     </Pressable>
@@ -4829,15 +4605,14 @@ export default function CreateScreen({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
               >
-                {SVG_TEMPLATES.filter((t: { category: string; }) => {
+                {SVG_TEMPLATES.filter((t: { category: string }) => {
                   if (type === 'logo') return t.category === 'logo';
                   if (type === 'card') {
                     return templateFilterCat === 'icard'
                       ? t.category === 'icard'
                       : templateFilterCat === 'business_card'
                         ? t.category === 'business_card'
-                        : t.category === 'business_card' ||
-                        t.category === 'icard';
+                        : t.category === 'business_card' || t.category === 'icard';
                   }
                   if (templateFilterCat === 'all') return true;
                   return t.category === templateFilterCat;
@@ -4856,11 +4631,7 @@ export default function CreateScreen({
                         borderColor: selected ? PURPLE_COLOR : colors.border,
                       }}
                     >
-                      <SvgTemplatePreview
-                        template={tpl}
-                        width={w}
-                        height={Math.min(h, 115)}
-                      />
+                      <SvgTemplatePreview template={tpl} width={w} height={Math.min(h, 115)} />
                     </Pressable>
                   );
                 })}
@@ -4869,15 +4640,9 @@ export default function CreateScreen({
               {activeSvgTemplate && (
                 <>
                   <Text style={styles.sectionLabel}>Change Primary Color</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {SVG_COLOR_PRESETS.map((c: string) => {
-                      const isSel =
-                        (svgPrimaryColor ?? '').toUpperCase() ===
-                        c.toUpperCase();
+                      const isSel = (svgPrimaryColor ?? '').toUpperCase() === c.toUpperCase();
                       return (
                         <Pressable
                           key={`prim-${c}`}
@@ -4891,24 +4656,16 @@ export default function CreateScreen({
                             isSel && styles.colorSwatchSelected,
                           ]}
                         >
-                          {isSel && (
-                            <Icon name="checkmark" size={14} color="#FFFFFF" />
-                          )}
+                          {isSel && <Icon name="checkmark" size={14} color="#FFFFFF" />}
                         </Pressable>
                       );
                     })}
                   </ScrollView>
 
                   <Text style={styles.sectionLabel}>Change Accent Color</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {SVG_ACCENT_PRESETS.map((c: string) => {
-                      const isSel =
-                        (svgAccentColor ?? '').toUpperCase() ===
-                        c.toUpperCase();
+                      const isSel = (svgAccentColor ?? '').toUpperCase() === c.toUpperCase();
                       return (
                         <Pressable
                           key={`acc-${c}`}
@@ -4923,11 +4680,7 @@ export default function CreateScreen({
                           ]}
                         >
                           {isSel && (
-                            <Icon
-                              name="checkmark"
-                              size={14}
-                              color={c === '#F8FAFC' ? '#111827' : '#FFFFFF'}
-                            />
+                            <Icon name="checkmark" size={14} color={c === '#F8FAFC' ? '#111827' : '#FFFFFF'} />
                           )}
                         </Pressable>
                       );
@@ -4950,49 +4703,29 @@ export default function CreateScreen({
                   style={[styles.chip, styles.chipActive, { minHeight: 30 }]}
                 >
                   <Icon name="add" size={14} color="#FFFFFF" />
-                  <Text style={[styles.chipText, styles.chipTextActive]}>
-                    Add Text
-                  </Text>
+                  <Text style={[styles.chipText, styles.chipTextActive]}>Add Text</Text>
                 </Pressable>
 
                 {activeUserText && (
                   <>
                     <Pressable
                       onPress={duplicateActiveText}
-                      style={[
-                        styles.chip,
-                        { minHeight: 30, paddingHorizontal: 8 },
-                      ]}
+                      style={[styles.chip, { minHeight: 30, paddingHorizontal: 8 }]}
                     >
                       <Icon name="copy-outline" size={14} color={colors.text} />
                     </Pressable>
                     <Pressable
                       onPress={deleteActiveText}
-                      style={[
-                        styles.chip,
-                        {
-                          minHeight: 30,
-                          paddingHorizontal: 8,
-                          borderColor: DELETE_COLOR,
-                        },
-                      ]}
+                      style={[styles.chip, { minHeight: 30, paddingHorizontal: 8, borderColor: DELETE_COLOR }]}
                     >
-                      <Icon
-                        name="trash-outline"
-                        size={14}
-                        color={DELETE_COLOR}
-                      />
+                      <Icon name="trash-outline" size={14} color={DELETE_COLOR} />
                     </Pressable>
                   </>
                 )}
               </View>
 
               {userTexts.length > 0 && (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 6 }}
-                >
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                   {userTexts.map((t, idx) => {
                     const selected = t.id === activeTextId;
                     return (
@@ -5007,11 +4740,7 @@ export default function CreateScreen({
                       >
                         <Text
                           numberOfLines={1}
-                          style={[
-                            styles.chipText,
-                            selected && styles.chipTextActive,
-                            { maxWidth: 110 },
-                          ]}
+                          style={[styles.chipText, selected && styles.chipTextActive, { maxWidth: 110 }]}
                         >
                           {t.value?.trim() || `Text ${idx + 1}`}
                         </Text>
@@ -5060,24 +4789,19 @@ export default function CreateScreen({
                     <Pressable
                       onPress={() =>
                         updateActiveText({
-                          fontStyle:
-                            activeUserText.fontStyle === 'italic'
-                              ? 'normal'
-                              : 'italic',
+                          fontStyle: activeUserText.fontStyle === 'italic' ? 'normal' : 'italic',
                         })
                       }
                       style={[
                         styles.formatIconBtn,
-                        activeUserText.fontStyle === 'italic' &&
-                        styles.formatIconBtnActive,
+                        activeUserText.fontStyle === 'italic' && styles.formatIconBtnActive,
                       ]}
                     >
                       <Text
                         style={[
                           styles.formatIconLabel,
                           { fontStyle: 'italic' },
-                          activeUserText.fontStyle === 'italic' &&
-                          styles.formatIconLabelActive,
+                          activeUserText.fontStyle === 'italic' && styles.formatIconLabelActive,
                         ]}
                       >
                         I
@@ -5100,18 +4824,16 @@ export default function CreateScreen({
                       }}
                       style={[
                         styles.formatIconBtn,
-                        (activeUserText.textDecorationLine ?? '').includes(
-                          'underline',
-                        ) && styles.formatIconBtnActive,
+                        (activeUserText.textDecorationLine ?? '').includes('underline') &&
+                        styles.formatIconBtnActive,
                       ]}
                     >
                       <Text
                         style={[
                           styles.formatIconLabel,
                           { textDecorationLine: 'underline' },
-                          (activeUserText.textDecorationLine ?? '').includes(
-                            'underline',
-                          ) && styles.formatIconLabelActive,
+                          (activeUserText.textDecorationLine ?? '').includes('underline') &&
+                          styles.formatIconLabelActive,
                         ]}
                       >
                         U
@@ -5134,18 +4856,16 @@ export default function CreateScreen({
                       }}
                       style={[
                         styles.formatIconBtn,
-                        (activeUserText.textDecorationLine ?? '').includes(
-                          'line-through',
-                        ) && styles.formatIconBtnActive,
+                        (activeUserText.textDecorationLine ?? '').includes('line-through') &&
+                        styles.formatIconBtnActive,
                       ]}
                     >
                       <Text
                         style={[
                           styles.formatIconLabel,
                           { textDecorationLine: 'line-through' },
-                          (activeUserText.textDecorationLine ?? '').includes(
-                            'line-through',
-                          ) && styles.formatIconLabelActive,
+                          (activeUserText.textDecorationLine ?? '').includes('line-through') &&
+                          styles.formatIconLabelActive,
                         ]}
                       >
                         S
@@ -5160,11 +4880,8 @@ export default function CreateScreen({
                           'capitalize',
                           'lowercase',
                         ];
-                        const curIdx = order.indexOf(
-                          activeUserText.textTransform ?? 'none',
-                        );
-                        const next = order[(curIdx + 1) % order.length];
-                        updateActiveText({ textTransform: next });
+                        const curIdx = order.indexOf(activeUserText.textTransform ?? 'none');
+                        updateActiveText({ textTransform: order[(curIdx + 1) % order.length] });
                       }}
                       style={[
                         styles.formatIconBtn,
@@ -5191,11 +4908,7 @@ export default function CreateScreen({
                     </Pressable>
 
                     <Pressable
-                      onPress={() =>
-                        updateActiveText({
-                          textShadow: !activeUserText.textShadow,
-                        })
-                      }
+                      onPress={() => updateActiveText({ textShadow: !activeUserText.textShadow })}
                       style={[
                         styles.formatIconBtn,
                         activeUserText.textShadow && styles.formatIconBtnActive,
@@ -5205,8 +4918,7 @@ export default function CreateScreen({
                         style={[
                           styles.formatIconLabel,
                           { fontSize: 11 },
-                          activeUserText.textShadow &&
-                          styles.formatIconLabelActive,
+                          activeUserText.textShadow && styles.formatIconLabelActive,
                         ]}
                       >
                         Shadow
@@ -5215,11 +4927,7 @@ export default function CreateScreen({
                   </View>
 
                   <Text style={styles.sectionLabel}>Font Style</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {FONT_STYLE_PRESETS.map(preset => {
                       const active =
                         activeUserText.fontFamily === preset.fontFamily &&
@@ -5234,10 +4942,7 @@ export default function CreateScreen({
                               letterSpacing: preset.letterSpacing,
                             })
                           }
-                          style={[
-                            styles.fontPresetCard,
-                            active && styles.fontPresetCardActive,
-                          ]}
+                          style={[styles.fontPresetCard, active && styles.fontPresetCardActive]}
                         >
                           <Text
                             style={{
@@ -5258,51 +4963,21 @@ export default function CreateScreen({
                   <View style={styles.formatRow}>
                     {(
                       [
-                        {
-                          key: 'left',
-                          icon: 'reorder-three-outline',
-                          label: 'Left',
-                        },
-                        {
-                          key: 'center',
-                          icon: 'menu-outline',
-                          label: 'Center',
-                        },
-                        {
-                          key: 'right',
-                          icon: 'reorder-two-outline',
-                          label: 'Right',
-                        },
-                        {
-                          key: 'justify',
-                          icon: 'list-outline',
-                          label: 'Justify',
-                        },
+                        { key: 'left', icon: 'reorder-three-outline', label: 'Left' },
+                        { key: 'center', icon: 'menu-outline', label: 'Center' },
+                        { key: 'right', icon: 'reorder-two-outline', label: 'Right' },
+                        { key: 'justify', icon: 'list-outline', label: 'Justify' },
                       ] as const
                     ).map(item => {
-                      const active =
-                        (activeUserText.align ?? 'center') === item.key;
+                      const active = (activeUserText.align ?? 'center') === item.key;
                       return (
                         <Pressable
                           key={item.key}
                           onPress={() => updateActiveText({ align: item.key })}
-                          style={[
-                            styles.chip,
-                            active && styles.chipActive,
-                            { minHeight: 33, paddingHorizontal: 10 },
-                          ]}
+                          style={[styles.chip, active && styles.chipActive, { minHeight: 33, paddingHorizontal: 10 }]}
                         >
-                          <Icon
-                            name={item.icon as any}
-                            size={14}
-                            color={active ? '#FFFFFF' : colors.text}
-                          />
-                          <Text
-                            style={[
-                              styles.chipText,
-                              active && styles.chipTextActive,
-                            ]}
-                          >
+                          <Icon name={item.icon as any} size={14} color={active ? '#FFFFFF' : colors.text} />
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>
                             {item.label}
                           </Text>
                         </Pressable>
@@ -5310,56 +4985,30 @@ export default function CreateScreen({
                     })}
 
                     <Pressable
-                      onPress={() =>
-                        updateActiveText({
-                          x: (1 - TEXT_BOX_WIDTH) / 2,
-                          y: 0.45,
-                        })
-                      }
-                      style={[
-                        styles.chip,
-                        { minHeight: 33, paddingHorizontal: 10 },
-                      ]}
+                      onPress={() => updateActiveText({ x: (1 - TEXT_BOX_WIDTH) / 2, y: 0.45 })}
+                      style={[styles.chip, { minHeight: 33, paddingHorizontal: 10 }]}
                     >
-                      <Icon
-                        name="locate-outline"
-                        size={14}
-                        color={PURPLE_COLOR}
-                      />
+                      <Icon name="locate-outline" size={14} color={PURPLE_COLOR} />
                       <Text style={styles.chipText}>Center Box</Text>
                     </Pressable>
                   </View>
 
-                  <Text style={styles.sectionLabel}>
-                    Size, Spacing & Rotation
-                  </Text>
+                  <Text style={styles.sectionLabel}>Size, Spacing & Rotation</Text>
                   <View style={styles.formatRow}>
                     <View style={styles.stepperBox}>
                       <Pressable
                         style={styles.stepperBtn}
                         onPress={() =>
-                          updateActiveText({
-                            fontSize: Math.max(
-                              8,
-                              (activeUserText.fontSize ?? 22) - 2,
-                            ),
-                          })
+                          updateActiveText({ fontSize: Math.max(8, (activeUserText.fontSize ?? 22) - 2) })
                         }
                       >
                         <Icon name="remove" size={15} color={colors.text} />
                       </Pressable>
-                      <Text style={styles.stepperValue}>
-                        {activeUserText.fontSize ?? 22}px
-                      </Text>
+                      <Text style={styles.stepperValue}>{activeUserText.fontSize ?? 22}px</Text>
                       <Pressable
                         style={styles.stepperBtn}
                         onPress={() =>
-                          updateActiveText({
-                            fontSize: Math.min(
-                              76,
-                              (activeUserText.fontSize ?? 22) + 2,
-                            ),
-                          })
+                          updateActiveText({ fontSize: Math.min(76, (activeUserText.fontSize ?? 22) + 2) })
                         }
                       >
                         <Icon name="add" size={15} color={colors.text} />
@@ -5371,10 +5020,7 @@ export default function CreateScreen({
                         style={styles.stepperBtn}
                         onPress={() =>
                           updateActiveText({
-                            letterSpacing: Math.max(
-                              -1,
-                              (activeUserText.letterSpacing ?? 0) - 0.5,
-                            ),
+                            letterSpacing: Math.max(-1, (activeUserText.letterSpacing ?? 0) - 0.5),
                           })
                         }
                       >
@@ -5387,10 +5033,7 @@ export default function CreateScreen({
                         style={styles.stepperBtn}
                         onPress={() =>
                           updateActiveText({
-                            letterSpacing: Math.min(
-                              10,
-                              (activeUserText.letterSpacing ?? 0) + 0.5,
-                            ),
+                            letterSpacing: Math.min(10, (activeUserText.letterSpacing ?? 0) + 0.5),
                           })
                         }
                       >
@@ -5402,33 +5045,19 @@ export default function CreateScreen({
                       <Pressable
                         style={styles.stepperBtn}
                         onPress={() =>
-                          updateActiveText({
-                            rotation: (activeUserText.rotation ?? 0) - 5,
-                          })
+                          updateActiveText({ rotation: (activeUserText.rotation ?? 0) - 5 })
                         }
                       >
-                        <Icon
-                          name="refresh-outline"
-                          size={14}
-                          color={colors.text}
-                        />
+                        <Icon name="refresh-outline" size={14} color={colors.text} />
                       </Pressable>
-                      <Text style={styles.stepperValue}>
-                        {activeUserText.rotation ?? 0}°
-                      </Text>
+                      <Text style={styles.stepperValue}>{activeUserText.rotation ?? 0}°</Text>
                       <Pressable
                         style={styles.stepperBtn}
                         onPress={() =>
-                          updateActiveText({
-                            rotation: (activeUserText.rotation ?? 0) + 5,
-                          })
+                          updateActiveText({ rotation: (activeUserText.rotation ?? 0) + 5 })
                         }
                       >
-                        <Icon
-                          name="reload-outline"
-                          size={14}
-                          color={colors.text}
-                        />
+                        <Icon name="reload-outline" size={14} color={colors.text} />
                       </Pressable>
                     </View>
                   </View>
@@ -5444,20 +5073,9 @@ export default function CreateScreen({
                         <Pressable
                           key={sz}
                           onPress={() => updateActiveText({ fontSize: sz })}
-                          style={[
-                            styles.chip,
-                            active && styles.chipActive,
-                            { minHeight: 28, paddingHorizontal: 10 },
-                          ]}
+                          style={[styles.chip, active && styles.chipActive, { minHeight: 28, paddingHorizontal: 10 }]}
                         >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              active && styles.chipTextActive,
-                            ]}
-                          >
-                            {sz}
-                          </Text>
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>{sz}</Text>
                         </Pressable>
                       );
                     })}
@@ -5469,18 +5087,9 @@ export default function CreateScreen({
                         <Pressable
                           key={op}
                           onPress={() => updateActiveText({ opacity: op })}
-                          style={[
-                            styles.chip,
-                            active && styles.chipActive,
-                            { minHeight: 28, paddingHorizontal: 9 },
-                          ]}
+                          style={[styles.chip, active && styles.chipActive, { minHeight: 28, paddingHorizontal: 9 }]}
                         >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              active && styles.chipTextActive,
-                            ]}
-                          >
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>
                             {Math.round(op * 100)}%
                           </Text>
                         </Pressable>
@@ -5491,9 +5100,7 @@ export default function CreateScreen({
                   <Text style={styles.sectionLabel}>Text Color</Text>
                   <View style={styles.colorPaletteGrid}>
                     {TEXT_COLORS.map(color => {
-                      const isSel =
-                        (activeUserText.color ?? '').toUpperCase() ===
-                        color.toUpperCase();
+                      const isSel = (activeUserText.color ?? '').toUpperCase() === color.toUpperCase();
                       const isLight =
                         color === '#FFFFFF' ||
                         color === '#F8FAFC' ||
@@ -5510,11 +5117,7 @@ export default function CreateScreen({
                           ]}
                         >
                           {isSel && (
-                            <Icon
-                              name="checkmark"
-                              size={15}
-                              color={isLight ? '#111827' : '#FFFFFF'}
-                            />
+                            <Icon name="checkmark" size={15} color={isLight ? '#111827' : '#FFFFFF'} />
                           )}
                         </Pressable>
                       );
@@ -5522,27 +5125,17 @@ export default function CreateScreen({
                   </View>
 
                   <Text style={styles.sectionLabel}>Text Highlight Box</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {TEXT_BG_COLORS.map(bg => {
-                      const isSel =
-                        (activeUserText.backgroundColor ?? 'transparent') ===
-                        bg.value;
+                      const isSel = (activeUserText.backgroundColor ?? 'transparent') === bg.value;
                       return (
                         <Pressable
                           key={bg.label}
-                          onPress={() =>
-                            updateActiveText({ backgroundColor: bg.value })
-                          }
+                          onPress={() => updateActiveText({ backgroundColor: bg.value })}
                           style={[
                             styles.bgSwatchChip,
                             {
-                              backgroundColor: isSel
-                                ? PURPLE_COLOR
-                                : colors.screen,
+                              backgroundColor: isSel ? PURPLE_COLOR : colors.screen,
                               borderColor: isSel ? PURPLE_COLOR : colors.border,
                             },
                           ]}
@@ -5550,21 +5143,10 @@ export default function CreateScreen({
                           <View
                             style={[
                               styles.bgSwatchDot,
-                              {
-                                backgroundColor:
-                                  bg.value === 'transparent'
-                                    ? colors.screen
-                                    : bg.value,
-                              },
+                              { backgroundColor: bg.value === 'transparent' ? colors.screen : bg.value },
                             ]}
                           />
-                          <Text
-                            style={{
-                              fontSize: 11,
-                              fontWeight: '700',
-                              color: isSel ? '#FFFFFF' : colors.text,
-                            }}
-                          >
+                          <Text style={{ fontSize: 11, fontWeight: '700', color: isSel ? '#FFFFFF' : colors.text }}>
                             {bg.label}
                           </Text>
                         </Pressable>
@@ -5574,8 +5156,7 @@ export default function CreateScreen({
                 </>
               ) : (
                 <Text style={styles.smallText}>
-                  Tap "Add Text" or tap your text on the canvas to edit font,
-                  size, color, alignment, and style.
+                  Tap "Add Text" or tap your text on the canvas to edit font, size, color, alignment, and style.
                 </Text>
               )}
             </View>
@@ -5587,25 +5168,17 @@ export default function CreateScreen({
               <View style={styles.controlHeader}>
                 <Icon name="happy-outline" size={18} color={PURPLE_COLOR} />
                 <Text style={styles.panelTitle}>Sticker Controls</Text>
-                <Pressable
-                  onPress={() => setShowStickerScreen(true)}
-                  style={[styles.chip, { minHeight: 30 }]}
-                >
+                <Pressable onPress={() => setShowStickerScreen(true)} style={[styles.chip, { minHeight: 30 }]}>
                   <Icon name="add" size={14} color={colors.text} />
                   <Text style={styles.chipText}>More</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => {
                     pushHistory();
-                    setStickers(prev =>
-                      prev.filter(s => s.id !== activeSticker.id),
-                    );
+                    setStickers(prev => prev.filter(s => s.id !== activeSticker.id));
                     setActiveStickerId(null);
                   }}
-                  style={[
-                    styles.chip,
-                    { minHeight: 30, borderColor: DELETE_COLOR },
-                  ]}
+                  style={[styles.chip, { minHeight: 30, borderColor: DELETE_COLOR }]}
                 >
                   <Icon name="trash-outline" size={14} color={DELETE_COLOR} />
                 </Pressable>
@@ -5619,27 +5192,21 @@ export default function CreateScreen({
                       pushHistory();
                       setStickers(prev =>
                         prev.map(s =>
-                          s.id === activeSticker.id
-                            ? { ...s, size: Math.max(28, s.size - 8) }
-                            : s,
+                          s.id === activeSticker.id ? { ...s, size: Math.max(28, s.size - 8) } : s,
                         ),
                       );
                     }}
                   >
                     <Icon name="remove" size={15} color={colors.text} />
                   </Pressable>
-                  <Text style={styles.stepperValue}>
-                    {activeSticker.size}px
-                  </Text>
+                  <Text style={styles.stepperValue}>{activeSticker.size}px</Text>
                   <Pressable
                     style={styles.stepperBtn}
                     onPress={() => {
                       pushHistory();
                       setStickers(prev =>
                         prev.map(s =>
-                          s.id === activeSticker.id
-                            ? { ...s, size: Math.min(180, s.size + 8) }
-                            : s,
+                          s.id === activeSticker.id ? { ...s, size: Math.min(180, s.size + 8) } : s,
                         ),
                       );
                     }}
@@ -5655,31 +5222,21 @@ export default function CreateScreen({
                       pushHistory();
                       setStickers(prev =>
                         prev.map(s =>
-                          s.id === activeSticker.id
-                            ? { ...s, rotation: (s.rotation ?? 0) - 10 }
-                            : s,
+                          s.id === activeSticker.id ? { ...s, rotation: (s.rotation ?? 0) - 10 } : s,
                         ),
                       );
                     }}
                   >
-                    <Icon
-                      name="refresh-outline"
-                      size={14}
-                      color={colors.text}
-                    />
+                    <Icon name="refresh-outline" size={14} color={colors.text} />
                   </Pressable>
-                  <Text style={styles.stepperValue}>
-                    {activeSticker.rotation ?? 0}°
-                  </Text>
+                  <Text style={styles.stepperValue}>{activeSticker.rotation ?? 0}°</Text>
                   <Pressable
                     style={styles.stepperBtn}
                     onPress={() => {
                       pushHistory();
                       setStickers(prev =>
                         prev.map(s =>
-                          s.id === activeSticker.id
-                            ? { ...s, rotation: (s.rotation ?? 0) + 10 }
-                            : s,
+                          s.id === activeSticker.id ? { ...s, rotation: (s.rotation ?? 0) + 10 } : s,
                         ),
                       );
                     }}
@@ -5696,25 +5253,12 @@ export default function CreateScreen({
                       onPress={() => {
                         pushHistory();
                         setStickers(prev =>
-                          prev.map(s =>
-                            s.id === activeSticker.id
-                              ? { ...s, opacity: op }
-                              : s,
-                          ),
+                          prev.map(s => (s.id === activeSticker.id ? { ...s, opacity: op } : s)),
                         );
                       }}
-                      style={[
-                        styles.chip,
-                        active && styles.chipActive,
-                        { minHeight: 32, paddingHorizontal: 8 },
-                      ]}
+                      style={[styles.chip, active && styles.chipActive, { minHeight: 32, paddingHorizontal: 8 }]}
                     >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
-                        ]}
-                      >
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
                         {Math.round(op * 100)}%
                       </Text>
                     </Pressable>
@@ -5730,10 +5274,7 @@ export default function CreateScreen({
               <View style={styles.controlHeader}>
                 <Icon name="business-outline" size={18} color={PURPLE_COLOR} />
                 <Text style={styles.panelTitle}>Brand Logo</Text>
-                <Pressable
-                  onPress={pickLogo}
-                  style={[styles.chip, { minHeight: 30 }]}
-                >
+                <Pressable onPress={pickLogo} style={[styles.chip, { minHeight: 30 }]}>
                   <Text style={styles.chipText}>Change</Text>
                 </Pressable>
                 <Pressable
@@ -5742,10 +5283,7 @@ export default function CreateScreen({
                     setLogoConfig(prev => ({ ...prev, enabled: false }));
                     setIsLogoSelected(false);
                   }}
-                  style={[
-                    styles.chip,
-                    { minHeight: 30, borderColor: DELETE_COLOR },
-                  ]}
+                  style={[styles.chip, { minHeight: 30, borderColor: DELETE_COLOR }]}
                 >
                   <Icon name="trash-outline" size={14} color={DELETE_COLOR} />
                 </Pressable>
@@ -5756,10 +5294,7 @@ export default function CreateScreen({
                     style={styles.stepperBtn}
                     onPress={() => {
                       pushHistory();
-                      setLogoConfig(prev => ({
-                        ...prev,
-                        size: Math.max(28, prev.size - 8),
-                      }));
+                      setLogoConfig(prev => ({ ...prev, size: Math.max(28, prev.size - 8) }));
                     }}
                   >
                     <Icon name="remove" size={15} color={colors.text} />
@@ -5769,10 +5304,7 @@ export default function CreateScreen({
                     style={styles.stepperBtn}
                     onPress={() => {
                       pushHistory();
-                      setLogoConfig(prev => ({
-                        ...prev,
-                        size: Math.min(180, prev.size + 8),
-                      }));
+                      setLogoConfig(prev => ({ ...prev, size: Math.min(180, prev.size + 8) }));
                     }}
                   >
                     <Icon name="add" size={15} color={colors.text} />
@@ -5792,12 +5324,7 @@ export default function CreateScreen({
                       { minHeight: 32, paddingHorizontal: 9 },
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        logoConfig.opacity === op && styles.chipTextActive,
-                      ]}
-                    >
+                    <Text style={[styles.chipText, logoConfig.opacity === op && styles.chipTextActive]}>
                       {Math.round(op * 100)}%
                     </Text>
                   </Pressable>
@@ -5806,71 +5333,37 @@ export default function CreateScreen({
             </View>
           )}
 
-          {/* ================= FRAME TOOLBAR (Exact FramesScreen thumbnails & controls) ================= */}
+          {/* ================= FRAME TOOLBAR & EDITABLE FRAME LAYOUT ================= */}
           {activeTool === 'Frame' && (
             <View style={styles.frameToolbarContainer}>
               <View style={styles.frameToolbarRow}>
                 <Pressable
-                  style={[
-                    styles.frameActionBtn,
-                    isLightActive && styles.frameActionBtnActive,
-                  ]}
+                  style={[styles.frameActionBtn, isLightActive && styles.frameActionBtnActive]}
                   onPress={handleLightFrame}
                 >
-                  <Icon
-                    name="sunny-outline"
-                    size={12}
-                    color={isLightActive ? '#FFFFFF' : colors.text}
-                  />
-                  <Text
-                    style={[
-                      styles.frameActionText,
-                      isLightActive && styles.frameActionTextActive,
-                    ]}
-                  >
+                  <Icon name="sunny-outline" size={12} color={isLightActive ? '#FFFFFF' : colors.text} />
+                  <Text style={[styles.frameActionText, isLightActive && styles.frameActionTextActive]}>
                     LIGHT
                   </Text>
                 </Pressable>
 
                 <Pressable
-                  style={[
-                    styles.frameActionBtn,
-                    isDarkActive && styles.frameActionBtnActive,
-                  ]}
+                  style={[styles.frameActionBtn, isDarkActive && styles.frameActionBtnActive]}
                   onPress={handleDarkFrame}
                 >
-                  <Icon
-                    name="moon-outline"
-                    size={12}
-                    color={isDarkActive ? '#FFFFFF' : colors.text}
-                  />
-                  <Text
-                    style={[
-                      styles.frameActionText,
-                      isDarkActive && styles.frameActionTextActive,
-                    ]}
-                  >
+                  <Icon name="moon-outline" size={12} color={isDarkActive ? '#FFFFFF' : colors.text} />
+                  <Text style={[styles.frameActionText, isDarkActive && styles.frameActionTextActive]}>
                     DARK
                   </Text>
                 </Pressable>
 
-                <Pressable
-                  style={styles.frameActionBtn}
-                  onPress={handleRefreshFrame}
-                >
+                <Pressable style={styles.frameActionBtn} onPress={handleRefreshFrame}>
                   <Icon name="refresh-outline" size={12} color={colors.text} />
                   <Text style={styles.frameActionText}>REFRESH</Text>
                 </Pressable>
 
-                <Pressable
-                  style={styles.frameActionBtn}
-                  onPress={() => selectFrame(null)}
-                >
-                  <Icon
-                    name="close-circle-outline"
-                    size={12}
-                    color={colors.text}
-                  />
+                <Pressable style={styles.frameActionBtn} onPress={() => selectFrame(null)}>
+                  <Icon name="close-circle-outline" size={12} color={colors.text} />
                   <Text style={styles.frameActionText}>NO FRAME</Text>
                 </Pressable>
 
@@ -5879,10 +5372,7 @@ export default function CreateScreen({
                   <Text style={styles.frameActionText}>LOGO</Text>
                 </Pressable>
 
-                <Pressable
-                  style={styles.addMoreFramesBtn}
-                  onPress={() => setShowFrames(true)}
-                >
+                <Pressable style={styles.addMoreFramesBtn} onPress={() => setShowFrames(true)}>
                   <Icon name="add" size={12} color="#FFFFFF" />
                   <Text style={styles.addMoreFramesText}>MORE FRAMES</Text>
                 </Pressable>
@@ -5893,27 +5383,13 @@ export default function CreateScreen({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.frameThumbScroll}
               >
-                <Pressable
-                  onPress={() => selectFrame(null)}
-                  style={styles.frameThumbWrap}
-                >
-                  <View
-                    style={[
-                      styles.frameThumbItem,
-                      !frame && styles.frameThumbActive,
-                    ]}
-                  >
+                <Pressable onPress={() => selectFrame(null)} style={styles.frameThumbWrap}>
+                  <View style={[styles.frameThumbItem, !frame && styles.frameThumbActive]}>
                     <View style={styles.frameThumbPlaceholder}>
-                      <Icon
-                        name="ban-outline"
-                        size={20}
-                        color={colors.subText}
-                      />
+                      <Icon name="ban-outline" size={20} color={colors.subText} />
                     </View>
                   </View>
-                  <Text numberOfLines={1} style={styles.frameThumbName}>
-                    None
-                  </Text>
+                  <Text numberOfLines={1} style={styles.frameThumbName}>None</Text>
                 </Pressable>
 
                 {savedFrames.map(item => {
@@ -5924,12 +5400,7 @@ export default function CreateScreen({
                       onPress={() => selectFrame(item)}
                       style={styles.frameThumbWrap}
                     >
-                      <View
-                        style={[
-                          styles.frameThumbItem,
-                          selected && styles.frameThumbActive,
-                        ]}
-                      >
+                      <View style={[styles.frameThumbItem, selected && styles.frameThumbActive]}>
                         {posterImage ? (
                           <Image
                             source={{ uri: posterImage }}
@@ -5961,6 +5432,314 @@ export default function CreateScreen({
                   );
                 })}
               </ScrollView>
+
+              {/* EDITABLE FRAME ELEMENTS */}
+              {frame && mergedFrameSlots && (
+                <View style={styles.frameEditorBox}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <Text style={styles.sectionLabel}>
+                      Edit Frame Layout (Drag on canvas or tap below)
+                    </Text>
+                    {Object.keys(frameLayoutOverrides).length > 0 && (
+                      <Pressable
+                        onPress={() => {
+                          pushHistory();
+                          setFrameLayoutOverrides({});
+                        }}
+                      >
+                        <Text style={{ color: PURPLE_COLOR, fontSize: 11, fontWeight: '800' }}>
+                          Reset Layout
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6 }}
+                  >
+                    {FRAME_ALL_FIELDS.map(fKey => {
+                      const active = selectedFrameField === fKey;
+                      const isHidden = mergedFrameSlots[fKey].hidden;
+                      return (
+                        <Pressable
+                          key={`pick-${fKey}`}
+                          onPress={() => setSelectedFrameField(fKey)}
+                          style={[
+                            styles.chip,
+                            active && styles.chipActive,
+                            { minHeight: 30, opacity: isHidden ? 0.55 : 1 },
+                          ]}
+                        >
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                            {FRAME_FIELD_LABELS[fKey]}
+                            {isHidden ? ' (Off)' : ''}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {selectedFrameField && activeFrameSlot && (
+                    <>
+                      <Text style={styles.sectionLabel}>
+                        Move {FRAME_FIELD_LABELS[selectedFrameField]} Place
+                      </Text>
+                      <View style={styles.chipRow}>
+                        {(
+                          [
+                            { id: 'top-left', label: 'Top Left' },
+                            { id: 'top-center', label: 'Top Center' },
+                            { id: 'top-right', label: 'Top Right' },
+                            { id: 'bottom-left', label: 'Bot Left' },
+                            { id: 'bottom-center', label: 'Bot Center' },
+                            { id: 'bottom-right', label: 'Bot Right' },
+                          ] as const
+                        ).map(pos => (
+                          <Pressable
+                            key={pos.id}
+                            onPress={() => moveFrameFieldPreset(selectedFrameField, pos.id)}
+                            style={[styles.chip, { minHeight: 29, paddingHorizontal: 8 }]}
+                          >
+                            <Text style={styles.chipText}>{pos.label}</Text>
+                          </Pressable>
+                        ))}
+
+                        <Pressable
+                          onPress={() =>
+                            updateFrameSlot(selectedFrameField, {
+                              hidden: !activeFrameSlot.hidden,
+                            })
+                          }
+                          style={[
+                            styles.chip,
+                            {
+                              minHeight: 29,
+                              paddingHorizontal: 9,
+                              borderColor: activeFrameSlot.hidden ? '#059669' : DELETE_COLOR,
+                            },
+                          ]}
+                        >
+                          <Icon
+                            name={activeFrameSlot.hidden ? 'eye-outline' : 'eye-off-outline'}
+                            size={13}
+                            color={activeFrameSlot.hidden ? '#059669' : DELETE_COLOR}
+                          />
+                          <Text
+                            style={[
+                              styles.chipText,
+                              { color: activeFrameSlot.hidden ? '#059669' : DELETE_COLOR },
+                            ]}
+                          >
+                            {activeFrameSlot.hidden ? 'Show' : 'Hide'}
+                          </Text>
+                        </Pressable>
+                      </View>
+
+                      <Text style={styles.sectionLabel}>
+                        Replace / Swap {FRAME_FIELD_LABELS[selectedFrameField]} Place With
+                      </Text>
+                      <View style={styles.chipRow}>
+                        {FRAME_ALL_FIELDS.filter(k => k !== selectedFrameField).map(otherKey => (
+                          <Pressable
+                            key={`swap-${otherKey}`}
+                            onPress={() => swapFrameFieldPlaces(selectedFrameField, otherKey)}
+                            style={[styles.chip, { minHeight: 29, paddingHorizontal: 9 }]}
+                          >
+                            <Icon name="swap-horizontal-outline" size={13} color={PURPLE_COLOR} />
+                            <Text style={styles.chipText}>
+                              {FRAME_FIELD_LABELS[otherKey]}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </View>
+
+                      <View style={styles.formatRow}>
+                        <Pressable
+                          style={styles.formatIconBtn}
+                          onPress={() =>
+                            updateFrameSlot(selectedFrameField, { x: activeFrameSlot.x - 2 })
+                          }
+                        >
+                          <Icon name="chevron-back" size={15} color={colors.text} />
+                        </Pressable>
+                        <Pressable
+                          style={styles.formatIconBtn}
+                          onPress={() =>
+                            updateFrameSlot(selectedFrameField, { x: activeFrameSlot.x + 2 })
+                          }
+                        >
+                          <Icon name="chevron-forward" size={15} color={colors.text} />
+                        </Pressable>
+                        <Pressable
+                          style={styles.formatIconBtn}
+                          onPress={() =>
+                            updateFrameSlot(selectedFrameField, { y: activeFrameSlot.y - 2 })
+                          }
+                        >
+                          <Icon name="chevron-up" size={15} color={colors.text} />
+                        </Pressable>
+                        <Pressable
+                          style={styles.formatIconBtn}
+                          onPress={() =>
+                            updateFrameSlot(selectedFrameField, { y: activeFrameSlot.y + 2 })
+                          }
+                        >
+                          <Icon name="chevron-down" size={15} color={colors.text} />
+                        </Pressable>
+
+                        {selectedFrameField === 'logo' ? (
+                          <View style={styles.stepperBox}>
+                            <Pressable
+                              style={styles.stepperBtn}
+                              onPress={() =>
+                                updateFrameSlot('logo', {
+                                  w: Math.max(10, activeFrameSlot.w - 3),
+                                  h: Math.max(8, activeFrameSlot.h - 2.5),
+                                })
+                              }
+                            >
+                              <Icon name="remove" size={14} color={colors.text} />
+                            </Pressable>
+                            <Text style={styles.stepperValue}>
+                              {Math.round(activeFrameSlot.w)}%
+                            </Text>
+                            <Pressable
+                              style={styles.stepperBtn}
+                              onPress={() =>
+                                updateFrameSlot('logo', {
+                                  w: Math.min(48, activeFrameSlot.w + 3),
+                                  h: Math.min(36, activeFrameSlot.h + 2.5),
+                                })
+                              }
+                            >
+                              <Icon name="add" size={14} color={colors.text} />
+                            </Pressable>
+                          </View>
+                        ) : (
+                          <View style={styles.stepperBox}>
+                            <Pressable
+                              style={styles.stepperBtn}
+                              onPress={() =>
+                                updateFrameSlot(selectedFrameField, {
+                                  fontSize: Math.max(1.5, activeFrameSlot.fontSize - 0.3),
+                                })
+                              }
+                            >
+                              <Icon name="remove" size={14} color={colors.text} />
+                            </Pressable>
+                            <Text style={styles.stepperValue}>
+                              {activeFrameSlot.fontSize.toFixed(1)}
+                            </Text>
+                            <Pressable
+                              style={styles.stepperBtn}
+                              onPress={() =>
+                                updateFrameSlot(selectedFrameField, {
+                                  fontSize: Math.min(7, activeFrameSlot.fontSize + 0.3),
+                                })
+                              }
+                            >
+                              <Icon name="add" size={14} color={colors.text} />
+                            </Pressable>
+                          </View>
+                        )}
+                      </View>
+
+                      {selectedFrameField !== 'logo' && (
+                        <>
+                          <TextInput
+                            value={activeFrameFieldTextValue}
+                            onChangeText={val =>
+                              updateFrameFieldValue(selectedFrameField, val)
+                            }
+                            placeholder={`Enter ${FRAME_FIELD_LABELS[selectedFrameField]}`}
+                            placeholderTextColor={colors.subText}
+                            keyboardType={
+                              selectedFrameField === 'phone'
+                                ? 'phone-pad'
+                                : selectedFrameField === 'email'
+                                  ? 'email-address'
+                                  : 'default'
+                            }
+                            autoCapitalize={
+                              selectedFrameField === 'email' ? 'none' : 'sentences'
+                            }
+                            style={styles.frameInlineInput}
+                          />
+
+                          <View style={styles.chipRow}>
+                            {(
+                              [
+                                { id: 'start', label: 'Align L' },
+                                { id: 'middle', label: 'Align C' },
+                                { id: 'end', label: 'Align R' },
+                              ] as const
+                            ).map(al => {
+                              const active = activeFrameSlot.align === al.id;
+                              return (
+                                <Pressable
+                                  key={al.id}
+                                  onPress={() =>
+                                    updateFrameSlot(selectedFrameField, { align: al.id })
+                                  }
+                                  style={[styles.chip, active && styles.chipActive, { minHeight: 28 }]}
+                                >
+                                  <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                                    {al.label}
+                                  </Text>
+                                </Pressable>
+                              );
+                            })}
+                          </View>
+
+                          <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={{ gap: 8 }}
+                          >
+                            {TEXT_COLORS.slice(0, 14).map(c => {
+                              const isSel =
+                                activeFrameSlot.color.toUpperCase() === c.toUpperCase();
+                              return (
+                                <Pressable
+                                  key={`fc-${c}`}
+                                  onPress={() =>
+                                    updateFrameSlot(selectedFrameField, { color: c })
+                                  }
+                                  style={[
+                                    styles.colorSwatch,
+                                    { backgroundColor: c },
+                                    isSel && styles.colorSwatchSelected,
+                                  ]}
+                                >
+                                  {isSel && (
+                                    <Icon
+                                      name="checkmark"
+                                      size={14}
+                                      color={
+                                        c === '#FFFFFF' || c === '#F8FAFC' || c === '#CBD5E1'
+                                          ? '#111827'
+                                          : '#FFFFFF'
+                                      }
+                                    />
+                                  )}
+                                </Pressable>
+                              );
+                            })}
+                          </ScrollView>
+                        </>
+                      )}
+                    </>
+                  )}
+                </View>
+              )}
             </View>
           )}
 
@@ -5991,16 +5770,10 @@ export default function CreateScreen({
                     </Pressable>
 
                     <Pressable
-                      onPress={() =>
-                        setPhotoFit(f => (f === 'cover' ? 'contain' : 'cover'))
-                      }
+                      onPress={() => setPhotoFit(f => (f === 'cover' ? 'contain' : 'cover'))}
                       style={styles.chip}
                     >
-                      <Icon
-                        name="expand-outline"
-                        size={15}
-                        color={colors.text}
-                      />
+                      <Icon name="expand-outline" size={15} color={colors.text} />
                       <Text style={styles.chipText}>
                         Fit: {photoFit === 'cover' ? 'Fill' : 'Contain'}
                       </Text>
@@ -6013,14 +5786,8 @@ export default function CreateScreen({
                       }}
                       style={[styles.chip, { borderColor: DELETE_COLOR }]}
                     >
-                      <Icon
-                        name="trash-outline"
-                        size={15}
-                        color={DELETE_COLOR}
-                      />
-                      <Text style={[styles.chipText, { color: DELETE_COLOR }]}>
-                        Remove
-                      </Text>
+                      <Icon name="trash-outline" size={15} color={DELETE_COLOR} />
+                      <Text style={[styles.chipText, { color: DELETE_COLOR }]}>Remove</Text>
                     </Pressable>
                   </>
                 )}
@@ -6029,11 +5796,7 @@ export default function CreateScreen({
               {!!posterImage && (
                 <>
                   <Text style={styles.sectionLabel}>Photo Tone Filter</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 8 }}
-                  >
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                     {PHOTO_FILTERS.map(f => {
                       const active = photoFilter === f.id;
                       return (
@@ -6045,12 +5808,7 @@ export default function CreateScreen({
                           }}
                           style={[styles.chip, active && styles.chipActive]}
                         >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              active && styles.chipTextActive,
-                            ]}
-                          >
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>
                             {f.label}
                           </Text>
                         </Pressable>
@@ -6068,12 +5826,7 @@ export default function CreateScreen({
                           onPress={() => setPhotoOpacity(op)}
                           style={[styles.chip, active && styles.chipActive]}
                         >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              active && styles.chipTextActive,
-                            ]}
-                          >
+                          <Text style={[styles.chipText, active && styles.chipTextActive]}>
                             {Math.round(op * 100)}%
                           </Text>
                         </Pressable>
@@ -6105,11 +5858,7 @@ export default function CreateScreen({
               </View>
 
               <Text style={styles.sectionLabel}>Canvas Aspect Ratio</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8 }}
-              >
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                 {ASPECT_RATIOS.map(ar => {
                   const active = Math.abs(canvasAspect - ar.ratio) < 0.02;
                   return (
@@ -6121,19 +5870,8 @@ export default function CreateScreen({
                       }}
                       style={[styles.chip, active && styles.chipActive]}
                     >
-                      <Icon
-                        name={ar.icon as any}
-                        size={14}
-                        color={active ? '#FFFFFF' : colors.text}
-                      />
-                      <Text
-                        style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
-                        ]}
-                      >
-                        {ar.label}
-                      </Text>
+                      <Icon name={ar.icon as any} size={14} color={active ? '#FFFFFF' : colors.text} />
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>{ar.label}</Text>
                     </Pressable>
                   );
                 })}
@@ -6153,11 +5891,7 @@ export default function CreateScreen({
                     }
                     style={styles.chip}
                   >
-                    <Icon
-                      name="add-circle-outline"
-                      size={14}
-                      color={PURPLE_COLOR}
-                    />
+                    <Icon name="add-circle-outline" size={14} color={PURPLE_COLOR} />
                     <Text style={styles.chipText}>{caption}</Text>
                   </Pressable>
                 ))}
@@ -6216,16 +5950,10 @@ export default function CreateScreen({
                 : ''}
             </Text>
             <Pressable
-              onPress={() =>
-                setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 })
-              }
+              onPress={() => setCropRect({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 })}
               hitSlop={10}
             >
-              <Text
-                style={{ color: '#A78BFA', fontWeight: '800', fontSize: 13 }}
-              >
-                Reset
-              </Text>
+              <Text style={{ color: '#A78BFA', fontWeight: '800', fontSize: 13 }}>Reset</Text>
             </Pressable>
           </View>
 
@@ -6274,9 +6002,7 @@ export default function CreateScreen({
                       width: containRect.width,
                       height: Math.max(
                         0,
-                        containRect.top +
-                        containRect.height -
-                        (cropBoxTop + cropBoxH),
+                        containRect.top + containRect.height - (cropBoxTop + cropBoxH),
                       ),
                     },
                   ]}
@@ -6302,9 +6028,7 @@ export default function CreateScreen({
                       top: cropBoxTop,
                       width: Math.max(
                         0,
-                        containRect.left +
-                        containRect.width -
-                        (cropBoxLeft + cropBoxW),
+                        containRect.left + containRect.width - (cropBoxLeft + cropBoxW),
                       ),
                       height: cropBoxH,
                     },
@@ -6314,12 +6038,7 @@ export default function CreateScreen({
                 <View
                   style={[
                     styles.cropOverlay,
-                    {
-                      left: cropBoxLeft,
-                      top: cropBoxTop,
-                      width: cropBoxW,
-                      height: cropBoxH,
-                    },
+                    { left: cropBoxLeft, top: cropBoxTop, width: cropBoxW, height: cropBoxH },
                   ]}
                   {...cropMovePan.panHandlers}
                 >
@@ -6333,12 +6052,7 @@ export default function CreateScreen({
                   {...cropTopPan.panHandlers}
                   style={[
                     styles.cropEdgeTouch,
-                    {
-                      left: cropBoxLeft + 22,
-                      top: cropBoxTop - 16,
-                      width: Math.max(24, cropBoxW - 44),
-                      height: 32,
-                    },
+                    { left: cropBoxLeft + 22, top: cropBoxTop - 16, width: Math.max(24, cropBoxW - 44), height: 32 },
                   ]}
                 >
                   <View style={styles.cropEdgePillH} />
@@ -6348,12 +6062,7 @@ export default function CreateScreen({
                   {...cropBottomPan.panHandlers}
                   style={[
                     styles.cropEdgeTouch,
-                    {
-                      left: cropBoxLeft + 22,
-                      top: cropBoxTop + cropBoxH - 16,
-                      width: Math.max(24, cropBoxW - 44),
-                      height: 32,
-                    },
+                    { left: cropBoxLeft + 22, top: cropBoxTop + cropBoxH - 16, width: Math.max(24, cropBoxW - 44), height: 32 },
                   ]}
                 >
                   <View style={styles.cropEdgePillH} />
@@ -6363,12 +6072,7 @@ export default function CreateScreen({
                   {...cropLeftPan.panHandlers}
                   style={[
                     styles.cropEdgeTouch,
-                    {
-                      left: cropBoxLeft - 16,
-                      top: cropBoxTop + 22,
-                      width: 32,
-                      height: Math.max(24, cropBoxH - 44),
-                    },
+                    { left: cropBoxLeft - 16, top: cropBoxTop + 22, width: 32, height: Math.max(24, cropBoxH - 44) },
                   ]}
                 >
                   <View style={styles.cropEdgePillV} />
@@ -6378,12 +6082,7 @@ export default function CreateScreen({
                   {...cropRightPan.panHandlers}
                   style={[
                     styles.cropEdgeTouch,
-                    {
-                      left: cropBoxLeft + cropBoxW - 16,
-                      top: cropBoxTop + 22,
-                      width: 32,
-                      height: Math.max(24, cropBoxH - 44),
-                    },
+                    { left: cropBoxLeft + cropBoxW - 16, top: cropBoxTop + 22, width: 32, height: Math.max(24, cropBoxH - 44) },
                   ]}
                 >
                   <View style={styles.cropEdgePillV} />
@@ -6391,43 +6090,28 @@ export default function CreateScreen({
 
                 <View
                   {...cropTLPan.panHandlers}
-                  style={[
-                    styles.cropCornerTouch,
-                    { left: cropBoxLeft - 14, top: cropBoxTop - 14 },
-                  ]}
+                  style={[styles.cropCornerTouch, { left: cropBoxLeft - 14, top: cropBoxTop - 14 }]}
                 >
                   <View style={styles.cropBracketTL} />
                 </View>
 
                 <View
                   {...cropTRPan.panHandlers}
-                  style={[
-                    styles.cropCornerTouch,
-                    { left: cropBoxLeft + cropBoxW - 30, top: cropBoxTop - 14 },
-                  ]}
+                  style={[styles.cropCornerTouch, { left: cropBoxLeft + cropBoxW - 30, top: cropBoxTop - 14 }]}
                 >
                   <View style={styles.cropBracketTR} />
                 </View>
 
                 <View
                   {...cropBLPan.panHandlers}
-                  style={[
-                    styles.cropCornerTouch,
-                    { left: cropBoxLeft - 14, top: cropBoxTop + cropBoxH - 30 },
-                  ]}
+                  style={[styles.cropCornerTouch, { left: cropBoxLeft - 14, top: cropBoxTop + cropBoxH - 30 }]}
                 >
                   <View style={styles.cropBracketBL} />
                 </View>
 
                 <View
                   {...cropBRPan.panHandlers}
-                  style={[
-                    styles.cropCornerTouch,
-                    {
-                      left: cropBoxLeft + cropBoxW - 30,
-                      top: cropBoxTop + cropBoxH - 30,
-                    },
-                  ]}
+                  style={[styles.cropCornerTouch, { left: cropBoxLeft + cropBoxW - 30, top: cropBoxTop + cropBoxH - 30 }]}
                 >
                   <View style={styles.cropBracketBR} />
                 </View>
@@ -6437,35 +6121,21 @@ export default function CreateScreen({
 
           <View style={styles.cropBottomBar}>
             <View style={styles.cropPresetRow}>
-              <Pressable
-                style={styles.cropPresetChip}
-                onPress={() => applyCropAspectPreset(null)}
-              >
+              <Pressable style={styles.cropPresetChip} onPress={() => applyCropAspectPreset(null)}>
                 <Text style={styles.cropPresetText}>Free</Text>
               </Pressable>
-              <Pressable
-                style={styles.cropPresetChip}
-                onPress={() => applyCropAspectPreset(1)}
-              >
+              <Pressable style={styles.cropPresetChip} onPress={() => applyCropAspectPreset(1)}>
                 <Text style={styles.cropPresetText}>1:1</Text>
               </Pressable>
-              <Pressable
-                style={styles.cropPresetChip}
-                onPress={() => applyCropAspectPreset(0.8)}
-              >
+              <Pressable style={styles.cropPresetChip} onPress={() => applyCropAspectPreset(0.8)}>
                 <Text style={styles.cropPresetText}>4:5</Text>
               </Pressable>
-              <Pressable
-                style={styles.cropPresetChip}
-                onPress={() => applyCropAspectPreset(16 / 9)}
-              >
+              <Pressable style={styles.cropPresetChip} onPress={() => applyCropAspectPreset(16 / 9)}>
                 <Text style={styles.cropPresetText}>16:9</Text>
               </Pressable>
               <Pressable
                 style={styles.cropPresetChip}
-                onPress={() =>
-                  setCropRect({ x: 0, y: 0, width: 1, height: 1 })
-                }
+                onPress={() => setCropRect({ x: 0, y: 0, width: 1, height: 1 })}
               >
                 <Text style={styles.cropPresetText}>Full</Text>
               </Pressable>
@@ -6479,11 +6149,7 @@ export default function CreateScreen({
               >
                 <Text style={styles.cropBtnText}>Cancel</Text>
               </Pressable>
-              <Pressable
-                style={styles.cropBtn}
-                onPress={applyCrop}
-                disabled={isCropping}
-              >
+              <Pressable style={styles.cropBtn} onPress={applyCrop} disabled={isCropping}>
                 {isCropping ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
@@ -6495,7 +6161,7 @@ export default function CreateScreen({
         </View>
       </Modal>
 
-      {/* ================= LIGHT CANVAS-MATCHED LAYERS MODAL ================= */}
+      {/* ================= LAYERS MODAL ================= */}
       <Modal
         visible={showLayerModal}
         animationType="slide"
@@ -6510,9 +6176,7 @@ export default function CreateScreen({
                 <Icon name="layers-outline" size={20} color={PURPLE_COLOR} />
                 <Text style={styles.sheetTitle}>Layers</Text>
                 <View style={styles.layerCountBadge}>
-                  <Text style={styles.layerCountText}>
-                    {canvasLayers.length}
-                  </Text>
+                  <Text style={styles.layerCountText}>{canvasLayers.length}</Text>
                 </View>
               </View>
 
@@ -6532,8 +6196,7 @@ export default function CreateScreen({
               {[...canvasLayers].reverse().map(layer => {
                 const isSelected = layer.id === selectedLayerId;
                 const isBg = layer.type === 'background';
-                const canReorder =
-                  layer.type === 'text' || layer.type === 'sticker';
+                const canReorder = layer.type === 'text' || layer.type === 'sticker';
                 return (
                   <Pressable
                     key={layer.id}
@@ -6577,22 +6240,14 @@ export default function CreateScreen({
                               onPress={() => handleMoveLayer(layer.id, 'up')}
                               hitSlop={4}
                             >
-                              <Icon
-                                name="chevron-up"
-                                size={15}
-                                color="#374151"
-                              />
+                              <Icon name="chevron-up" size={15} color="#374151" />
                             </Pressable>
                             <Pressable
                               style={styles.layerActionIconBtn}
                               onPress={() => handleMoveLayer(layer.id, 'down')}
                               hitSlop={4}
                             >
-                              <Icon
-                                name="chevron-down"
-                                size={15}
-                                color="#374151"
-                              />
+                              <Icon name="chevron-down" size={15} color="#374151" />
                             </Pressable>
                           </>
                         )}
@@ -6603,11 +6258,7 @@ export default function CreateScreen({
                           hitSlop={4}
                         >
                           <Icon
-                            name={
-                              layer.isHidden
-                                ? 'eye-off-outline'
-                                : 'eye-outline'
-                            }
+                            name={layer.isHidden ? 'eye-off-outline' : 'eye-outline'}
                             size={15}
                             color={layer.isHidden ? '#9CA3AF' : PURPLE_COLOR}
                           />
@@ -6619,11 +6270,7 @@ export default function CreateScreen({
                           hitSlop={4}
                         >
                           <Icon
-                            name={
-                              layer.isLocked
-                                ? 'lock-closed-outline'
-                                : 'lock-open-outline'
-                            }
+                            name={layer.isLocked ? 'lock-closed-outline' : 'lock-open-outline'}
                             size={15}
                             color={layer.isLocked ? '#D97706' : '#6B7280'}
                           />
@@ -6634,11 +6281,7 @@ export default function CreateScreen({
                           onPress={() => handleDeleteLayer(layer.id)}
                           hitSlop={4}
                         >
-                          <Icon
-                            name="trash-outline"
-                            size={15}
-                            color={DELETE_COLOR}
-                          />
+                          <Icon name="trash-outline" size={15} color={DELETE_COLOR} />
                         </Pressable>
                       </View>
                     )}
@@ -6650,7 +6293,7 @@ export default function CreateScreen({
         </View>
       </Modal>
 
-      {/* ================= LIGHT CANVAS-MATCHED WATERMARK MODAL ================= */}
+      {/* ================= WATERMARK MODAL ================= */}
       <Modal
         visible={showWatermarkModal}
         animationType="slide"
@@ -6662,11 +6305,7 @@ export default function CreateScreen({
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <View style={styles.sheetTitleRow}>
-                <Icon
-                  name="color-fill-outline"
-                  size={20}
-                  color={PURPLE_COLOR}
-                />
+                <Icon name="color-fill-outline" size={20} color={PURPLE_COLOR} />
                 <Text style={styles.sheetTitle}>Watermark</Text>
               </View>
 
@@ -6698,9 +6337,7 @@ export default function CreateScreen({
               <Text style={styles.wmLightLabel}>Type</Text>
               <View style={styles.chipRow}>
                 <Pressable
-                  onPress={() =>
-                    setWatermarkConfig(prev => ({ ...prev, type: 'text' }))
-                  }
+                  onPress={() => setWatermarkConfig(prev => ({ ...prev, type: 'text' }))}
                   style={[
                     styles.wmLightChip,
                     watermarkConfig.type === 'text' && styles.wmLightChipActive,
@@ -6709,15 +6346,12 @@ export default function CreateScreen({
                   <Icon
                     name="text-outline"
                     size={15}
-                    color={
-                      watermarkConfig.type === 'text' ? '#FFFFFF' : '#1F2937'
-                    }
+                    color={watermarkConfig.type === 'text' ? '#FFFFFF' : '#1F2937'}
                   />
                   <Text
                     style={[
                       styles.wmLightChipText,
-                      watermarkConfig.type === 'text' &&
-                      styles.wmLightChipTextActive,
+                      watermarkConfig.type === 'text' && styles.wmLightChipTextActive,
                     ]}
                   >
                     Text
@@ -6740,15 +6374,12 @@ export default function CreateScreen({
                   <Icon
                     name="image-outline"
                     size={15}
-                    color={
-                      watermarkConfig.type === 'image' ? '#FFFFFF' : '#1F2937'
-                    }
+                    color={watermarkConfig.type === 'image' ? '#FFFFFF' : '#1F2937'}
                   />
                   <Text
                     style={[
                       styles.wmLightChipText,
-                      watermarkConfig.type === 'image' &&
-                      styles.wmLightChipTextActive,
+                      watermarkConfig.type === 'image' && styles.wmLightChipTextActive,
                     ]}
                   >
                     Image / Logo
@@ -6776,31 +6407,22 @@ export default function CreateScreen({
                     {logoUri && (
                       <Pressable
                         onPress={() =>
-                          setWatermarkConfig(prev => ({
-                            ...prev,
-                            imageUri: logoUri,
-                          }))
+                          setWatermarkConfig(prev => ({ ...prev, imageUri: logoUri }))
                         }
                         style={[
                           styles.wmLightChip,
-                          watermarkConfig.imageUri === logoUri &&
-                          styles.wmLightChipActive,
+                          watermarkConfig.imageUri === logoUri && styles.wmLightChipActive,
                         ]}
                       >
                         <Icon
                           name="business-outline"
                           size={14}
-                          color={
-                            watermarkConfig.imageUri === logoUri
-                              ? '#FFFFFF'
-                              : '#1F2937'
-                          }
+                          color={watermarkConfig.imageUri === logoUri ? '#FFFFFF' : '#1F2937'}
                         />
                         <Text
                           style={[
                             styles.wmLightChipText,
-                            watermarkConfig.imageUri === logoUri &&
-                            styles.wmLightChipTextActive,
+                            watermarkConfig.imageUri === logoUri && styles.wmLightChipTextActive,
                           ]}
                         >
                           Business Logo
@@ -6808,18 +6430,9 @@ export default function CreateScreen({
                       </Pressable>
                     )}
 
-                    <Pressable
-                      onPress={pickWatermarkImage}
-                      style={styles.wmLightChip}
-                    >
-                      <Icon
-                        name="images-outline"
-                        size={14}
-                        color={PURPLE_COLOR}
-                      />
-                      <Text style={styles.wmLightChipText}>
-                        Choose from Gallery
-                      </Text>
+                    <Pressable onPress={pickWatermarkImage} style={styles.wmLightChip}>
+                      <Icon name="images-outline" size={14} color={PURPLE_COLOR} />
+                      <Text style={styles.wmLightChipText}>Choose from Gallery</Text>
                     </Pressable>
                   </View>
                 </>
@@ -6847,15 +6460,9 @@ export default function CreateScreen({
                         <Pressable
                           key={pos.key}
                           onPress={() =>
-                            setWatermarkConfig(prev => ({
-                              ...prev,
-                              position: pos.key,
-                            }))
+                            setWatermarkConfig(prev => ({ ...prev, position: pos.key }))
                           }
-                          style={[
-                            styles.wmLightChip,
-                            active && styles.wmLightChipActive,
-                          ]}
+                          style={[styles.wmLightChip, active && styles.wmLightChipActive]}
                         >
                           <Text
                             style={[
@@ -6915,16 +6522,10 @@ export default function CreateScreen({
                       onPress={() =>
                         setWatermarkConfig(prev => ({ ...prev, rotation: deg }))
                       }
-                      style={[
-                        styles.wmLightChip,
-                        active && styles.wmLightChipActive,
-                      ]}
+                      style={[styles.wmLightChip, active && styles.wmLightChipActive]}
                     >
                       <Text
-                        style={[
-                          styles.wmLightChipText,
-                          active && styles.wmLightChipTextActive,
-                        ]}
+                        style={[styles.wmLightChipText, active && styles.wmLightChipTextActive]}
                       >
                         {deg}°
                       </Text>
@@ -6939,14 +6540,11 @@ export default function CreateScreen({
                   <View style={styles.colorPaletteGrid}>
                     {WATERMARK_COLORS.map(c => {
                       const isSel =
-                        (watermarkConfig.color ?? '#6B7280').toUpperCase() ===
-                        c.toUpperCase();
+                        (watermarkConfig.color ?? '#6B7280').toUpperCase() === c.toUpperCase();
                       return (
                         <Pressable
                           key={c}
-                          onPress={() =>
-                            setWatermarkConfig(prev => ({ ...prev, color: c }))
-                          }
+                          onPress={() => setWatermarkConfig(prev => ({ ...prev, color: c }))}
                           style={[
                             styles.colorSwatch,
                             { backgroundColor: c, borderColor: '#CBD5E1' },
@@ -6970,24 +6568,15 @@ export default function CreateScreen({
               <Text style={styles.wmLightLabel}>Opacity</Text>
               <View style={styles.chipRow}>
                 {[0.15, 0.28, 0.45, 0.65, 0.9].map(op => {
-                  const active =
-                    Math.abs((watermarkConfig.opacity ?? 0.28) - op) < 0.05;
+                  const active = Math.abs((watermarkConfig.opacity ?? 0.28) - op) < 0.05;
                   return (
                     <Pressable
                       key={op}
-                      onPress={() =>
-                        setWatermarkConfig(prev => ({ ...prev, opacity: op }))
-                      }
-                      style={[
-                        styles.wmLightChip,
-                        active && styles.wmLightChipActive,
-                      ]}
+                      onPress={() => setWatermarkConfig(prev => ({ ...prev, opacity: op }))}
+                      style={[styles.wmLightChip, active && styles.wmLightChipActive]}
                     >
                       <Text
-                        style={[
-                          styles.wmLightChipText,
-                          active && styles.wmLightChipTextActive,
-                        ]}
+                        style={[styles.wmLightChipText, active && styles.wmLightChipTextActive]}
                       >
                         {Math.round(op * 100)}%
                       </Text>
@@ -6997,10 +6586,7 @@ export default function CreateScreen({
               </View>
             </ScrollView>
 
-            <Pressable
-              style={styles.wmDoneBtn}
-              onPress={() => setShowWatermarkModal(false)}
-            >
+            <Pressable style={styles.wmDoneBtn} onPress={() => setShowWatermarkModal(false)}>
               <Text style={styles.wmDoneBtnText}>Done</Text>
             </Pressable>
           </View>
@@ -7024,9 +6610,7 @@ export default function CreateScreen({
         visible={showSubscriptionModal}
         onClose={() => setShowSubscriptionModal(false)}
         initialReason="limit_reached"
-        onSubscribed={status =>
-          setIsSubscribedUser(Boolean(status?.isSubscribed))
-        }
+        onSubscribed={status => setIsSubscribedUser(Boolean(status?.isSubscribed))}
       />
     </View>
   );
